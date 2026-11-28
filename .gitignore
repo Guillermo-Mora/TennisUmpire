@@ -26,3 +26,5 @@ local.properties
 /.qwen/skills/openspec-propose/SKILL.md
 /.qwen/skills/openspec-sync-specs/SKILL.md
 /.qwen/skills/openspec-update-change/SKILL.md
+/openspec/changes/archive/.gitkeep
+/openspec/specs/.gitkeep
