@@ -13,3 +13,16 @@
 .externalNativeBuild
 .cxx
 local.properties
+/openspec/config.yaml
+/.qwen/commands/opsx-apply.md
+/.qwen/commands/opsx-archive.md
+/.qwen/commands/opsx-explore.md
+/.qwen/commands/opsx-propose.md
+/.qwen/commands/opsx-sync.md
+/.qwen/commands/opsx-update.md
+/.qwen/skills/openspec-apply-change/SKILL.md
+/.qwen/skills/openspec-archive-change/SKILL.md
+/.qwen/skills/openspec-explore/SKILL.md
+/.qwen/skills/openspec-propose/SKILL.md
+/.qwen/skills/openspec-sync-specs/SKILL.md
+/.qwen/skills/openspec-update-change/SKILL.md
