@@ -19,17 +19,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.guimor.tennisumpire.ui.components.player.CardBottomSheet
 import com.guimor.tennisumpire.ui.components.top_bar.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.components.top_bar.TitleCustomTopAppBar
+import com.guimor.tennisumpire.ui.icons.more_vertIcon
 import com.guimor.tennisumpire.ui.icons.starFilledIcon
 import com.guimor.tennisumpire.ui.icons.starIcon
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RuleTitleCard(
     ruleName: String?,
     isFavourite: Boolean?,
     onClickToggleAddRuleToFavourites: () -> Unit,
-    ) {
+    onClickEditRule: (() -> Unit)? = null,
+    onClickDeleteRule: (() -> Unit)? = null,
+) {
+    val hasEditOrDelete = onClickEditRule != null || onClickDeleteRule != null
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -68,6 +75,26 @@ fun RuleTitleCard(
             modifier = Modifier
                 .weight(1f)
         ) {
+            if (hasEditOrDelete) {
+                CardBottomSheet(
+                    registryName = ruleName ?: "",
+                    onClickDelete = onClickDeleteRule!!,
+                    onClickEdit = onClickEditRule!!,
+                    detailsSection = null,
+                    button = { onOpenBottomSheet ->
+                        IconButton(
+                            onClick = onOpenBottomSheet,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = more_vertIcon,
+                                contentDescription = "More options",
+                                tint = LocalContentColor.current
+                            )
+                        }
+                    }
+                )
+            }
             IconButton(
                 onClick = { onClickToggleAddRuleToFavourites() },
                 modifier = Modifier
@@ -89,17 +116,38 @@ fun RuleTitleCard(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Preview
-private fun RuleTitleCardPreview() {
+@Preview(name = "RuleTitleCard without edit/delete")
+private fun RuleTitleCardWithoutCallbacksPreview() {
     Scaffold(
         topBar = {
             TitleCustomTopAppBar(
                 titleContent = {
-
                     RuleTitleCard(
                         ruleName = "Normal rule loooooooong",
                         onClickToggleAddRuleToFavourites = {},
                         isFavourite = false,
+                    )
+                },
+                navigationIcon = { NavigateBackIconButton(onNavigateBack = {}) },
+            )
+        }
+    ) { paddingValues -> Column(modifier = Modifier.padding(paddingValues)) {} }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+@Preview(name = "RuleTitleCard with edit/delete")
+private fun RuleTitleCardWithCallbacksPreview() {
+    Scaffold(
+        topBar = {
+            TitleCustomTopAppBar(
+                titleContent = {
+                    RuleTitleCard(
+                        ruleName = "Normal rule loooooooong",
+                        onClickToggleAddRuleToFavourites = {},
+                        isFavourite = false,
+                        onClickEditRule = {},
+                        onClickDeleteRule = {}
                     )
                 },
                 navigationIcon = { NavigateBackIconButton(onNavigateBack = {}) },

@@ -132,12 +132,22 @@ fun NavigationRoot(
         }
         entry<NavRoutesRoot.PlayerProfile> { navEntry ->
             val playerUid = navEntry.playerUid
+            val resultBus = LocalResultEventBus.current
             PlayerProfileScreen(
                 onNavigateBack = navigator::goBack,
                 playerProfileViewModel = viewModel(
                     factory = PlayerProfileViewModel
                         .Factory(playerUid = playerUid)
-                )
+                ),
+                onNavigateToEditPlayer = { playerUid ->
+                    navigator.navigate(NavRoutesRoot.EditPlayer(playerUid))
+                },
+                onOperationSuccess = { result ->
+                    resultBus.sendResult(
+                        resultKey = "result",
+                        result = result
+                    )
+                }
             )
         }
         entry<NavRoutesRoot.NewRule> {
@@ -182,6 +192,9 @@ fun NavigationRoot(
                     factory = RuleDetailsViewModel
                         .Factory(ruleUid = ruleUid)
                 ),
+                onNavigateToEditRule = { ruleUid ->
+                    navigator.navigate(NavRoutesRoot.EditRule(ruleUid))
+                },
                 onOperationSuccess = { result ->
                     resultBus.sendResult(
                         resultKey = "result",

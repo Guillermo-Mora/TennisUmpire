@@ -7,12 +7,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.guimor.tennisumpire.dependency_injection.MyApplication
 import com.guimor.tennisumpire.room_database.rule.RuleRepository
-import com.guimor.tennisumpire.ui.screen.main.navigation_bar_screens.rules.RulesUiState
+import com.guimor.tennisumpire.domain.operation_result.result_type.ResultType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class RuleDetailsViewModel(
@@ -38,6 +39,29 @@ class RuleDetailsViewModel(
 
     fun toggleAddRuleToFavourites() {
         viewModelScope.launch { ruleRepository.toggleAddRulesToFavourites(ruleUid) }
+    }
+
+    fun deleteRule(ruleUid: Int) {
+        viewModelScope.launch {
+            val ruleName = ruleRepository.getRule(ruleUid).name
+            ruleRepository.deleteRule(ruleUid).also { messageResult ->
+                _uiState.update { state ->
+                    state.copy(
+                        messageResult = messageResult,
+                        ruleName = ruleName
+                    )
+                }
+            }
+        }
+    }
+
+    fun resetMessageResult() {
+        _uiState.update { state ->
+            state.copy(
+                messageResult = null,
+                ruleName = null
+            )
+        }
     }
 
     companion object {

@@ -56,7 +56,7 @@ fun CardBottomSheet(
     onClickDelete: () -> Unit,
     onClickEdit: () -> Unit,
     detailsSection: DetailsSection? = null,
-    content: @Composable () -> Unit,
+    content: @Composable () -> Unit = {},
     button: @Composable (onOpenBottomSheet: () -> Unit) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState()
@@ -303,8 +303,8 @@ data class DetailsSection(
 )
 
 @Composable
-@Preview
-fun CardBottomSheetPreview() {
+@Preview(name = "CardBottomSheet with content")
+fun CardBottomSheetWithContentPreview() {
     Scaffold { paddingValues ->
         Column(
             modifier = Modifier
@@ -339,6 +339,26 @@ fun CardBottomSheetPreview() {
                         onClickToggleAddPlayerToFavourites = { }
                     )
                 },
+            ) {
+
+            }
+        }
+    }
+}
+
+@Composable
+@Preview(name = "CardBottomSheet without content")
+fun CardBottomSheetWithoutContentPreview() {
+    Scaffold { paddingValues ->
+        Column(
+            modifier = Modifier
+                .padding(paddingValues)
+                .fillMaxSize()
+        ) {
+            CardBottomSheet(
+                registryName = "Guillermo Mora",
+                onClickDelete = {},
+                onClickEdit = {},
             ) {
 
             }

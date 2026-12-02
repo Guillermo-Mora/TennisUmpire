@@ -13,11 +13,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,9 +33,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.result.LocalResultEventBus
+import androidx.navigation3.runtime.result.ResultEffect
 import androidx.navigation3.ui.NavDisplay
 import com.guimor.tennisumpire.R
+import com.guimor.tennisumpire.domain.ui_messages.ResultWithUiText
+import com.guimor.tennisumpire.domain.ui_messages.toResultWithUiText
 import com.guimor.tennisumpire.ui.components.player.PlayerTitleCard
+import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarHost
+import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarVisuals
 import com.guimor.tennisumpire.ui.components.top_bar.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.components.top_bar.TitleCustomTopAppBar
 import com.guimor.tennisumpire.ui.navigation.Navigator
@@ -47,7 +56,9 @@ import com.guimor.tennisumpire.ui.screen.player_profile.tabs.statistics.Statisti
 @Composable
 fun PlayerProfileScreen(
     onNavigateBack: () -> Unit,
-    playerProfileViewModel: PlayerProfileViewModel
+    playerProfileViewModel: PlayerProfileViewModel,
+    onNavigateToEditPlayer: (playerUid: Int) -> Unit,
+    onOperationSuccess: (resultWithUiText: ResultWithUiText) -> Unit,
 ) {
     BackHandler { onNavigateBack() }
     val uiState by playerProfileViewModel.uiState.collectAsState()
@@ -75,6 +86,22 @@ fun PlayerProfileScreen(
     }
     val startDestination = Destination.DETAILS
     var selectedDestination by rememberSaveable { mutableIntStateOf(startDestination.ordinal) }
+    val snackBarHostState = remember { SnackbarHostState() }
+
+    // Observe delete result and show snackbar + navigate back
+    LaunchedEffect(uiState.messageResult) {
+        uiState.messageResult?.let { messageResult ->
+            onOperationSuccess(
+                messageResult.toResultWithUiText(
+                    R.string.player,
+                    uiState.playerOperationAbbreviatedName
+                )
+            )
+            playerProfileViewModel.resetMessageResult()
+            onNavigateBack()
+        }
+    }
+
     Scaffold(
         topBar = {
             TitleCustomTopAppBar(
@@ -82,6 +109,8 @@ fun PlayerProfileScreen(
                     PlayerTitleCard(
                         player = uiState.player,
                         onClickToggleAddPlayerToFavourites = { playerProfileViewModel.toggleAddPlayerToFavourites() },
+                        onClickEditPlayer = { onNavigateToEditPlayer(uiState.player?.uid ?: 0) },
+                        onClickDeletePlayer = { playerProfileViewModel.deletePlayer(uiState.player?.uid ?: 0) },
                     )
                 },
                 navigationIcon = {
@@ -99,7 +128,8 @@ fun PlayerProfileScreen(
                     subtitleContentColor = TopAppBarDefaults.topAppBarColors().subtitleContentColor
                 )
             )
-        }
+        },
+        snackbarHost = { OperationSnackBarHost(snackBarHostState = snackBarHostState) }
     ) { paddingValues ->
         Column(
             modifier = Modifier

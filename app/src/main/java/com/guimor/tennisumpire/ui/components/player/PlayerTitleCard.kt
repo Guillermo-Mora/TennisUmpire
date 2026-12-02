@@ -34,12 +34,23 @@ import com.guimor.tennisumpire.room_database.player.Player
 import com.guimor.tennisumpire.ui.icons.personFilledIcon
 import com.guimor.tennisumpire.ui.icons.starFilledIcon
 import com.guimor.tennisumpire.ui.icons.starIcon
+import com.guimor.tennisumpire.ui.icons.more_vertIcon
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.ui.tooling.preview.Preview
+import java.time.LocalDate
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerTitleCard(
     player: Player?,
     onClickToggleAddPlayerToFavourites: () -> Unit,
+    onClickEditPlayer: (() -> Unit)? = null,
+    onClickDeletePlayer: (() -> Unit)? = null,
 ) {
+    val hasEditOrDelete = onClickEditPlayer != null || onClickDeletePlayer != null
+    val registryName = player?.let { "${it.firstName.first()}. ${it.lastName}" } ?: ""
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -163,6 +174,26 @@ fun PlayerTitleCard(
             modifier = Modifier
                 .weight(1f)
         ) {
+            if (hasEditOrDelete) {
+                CardBottomSheet(
+                    registryName = registryName,
+                    onClickDelete = onClickDeletePlayer!!,
+                    onClickEdit = onClickEditPlayer!!,
+                    detailsSection = null,
+                    button = { onOpenBottomSheet ->
+                        IconButton(
+                            onClick = onOpenBottomSheet,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = more_vertIcon,
+                                contentDescription = "More options",
+                                tint = LocalContentColor.current
+                            )
+                        }
+                    }
+                )
+            }
             IconButton(
                 onClick = { onClickToggleAddPlayerToFavourites() },
                 modifier = Modifier
@@ -179,5 +210,71 @@ fun PlayerTitleCard(
                 )
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+@Preview(name = "PlayerTitleCard without edit/delete")
+fun PlayerTitleCardWithoutCallbacksPreview() {
+    Scaffold(
+        topBar = {
+            androidx.compose.material3.TopAppBar(
+                title = {
+                    PlayerTitleCard(
+                        player = Player(
+                            uid = 1,
+                            firstName = "Guillermo",
+                            lastName = "Mora",
+                            birthdate = LocalDate.of(1990, 1, 1),
+                            height = 180f,
+                            weight = 75f,
+                            country = null,
+                            gender = com.guimor.tennisumpire.domain.model.player.PlayerGender.MALE,
+                            dominantHand = com.guimor.tennisumpire.domain.model.player.PlayerDominantHand.RIGHT,
+                            backhand = com.guimor.tennisumpire.domain.model.player.PlayerBackhand.TWO_HANDED,
+                            photo = null
+                        ),
+                        onClickToggleAddPlayerToFavourites = {}
+                    )
+                }
+            )
+        }
+    ) { paddingValues ->
+        androidx.compose.foundation.layout.Box(modifier = Modifier.padding(paddingValues).fillMaxSize())
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+@Preview(name = "PlayerTitleCard with edit/delete")
+fun PlayerTitleCardWithCallbacksPreview() {
+    Scaffold(
+        topBar = {
+            androidx.compose.material3.TopAppBar(
+                title = {
+                    PlayerTitleCard(
+                        player = Player(
+                            uid = 1,
+                            firstName = "Guillermo",
+                            lastName = "Mora",
+                            birthdate = LocalDate.of(1990, 1, 1),
+                            height = 180f,
+                            weight = 75f,
+                            country = null,
+                            gender = com.guimor.tennisumpire.domain.model.player.PlayerGender.MALE,
+                            dominantHand = com.guimor.tennisumpire.domain.model.player.PlayerDominantHand.RIGHT,
+                            backhand = com.guimor.tennisumpire.domain.model.player.PlayerBackhand.TWO_HANDED,
+                            photo = null
+                        ),
+                        onClickToggleAddPlayerToFavourites = {},
+                        onClickEditPlayer = {},
+                        onClickDeletePlayer = {}
+                    )
+                }
+            )
+        }
+    ) { paddingValues ->
+        androidx.compose.foundation.layout.Box(modifier = Modifier.padding(paddingValues).fillMaxSize())
     }
 }
