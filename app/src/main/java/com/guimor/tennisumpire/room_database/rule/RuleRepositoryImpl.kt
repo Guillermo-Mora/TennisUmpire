@@ -2,9 +2,9 @@ package com.guimor.tennisumpire.room_database.rule
 
 import android.database.sqlite.SQLiteConstraintException
 import androidx.paging.PagingSource
-import com.guimor.tennisumpire.domain.operation_result.result_type.DatabaseError
-import com.guimor.tennisumpire.domain.operation_result.result_type.ResultType
-import com.guimor.tennisumpire.domain.operation_result.result_type.DatabaseSuccess
+import com.guimor.tennisumpire.domain.operation_result.MutationResult
+import com.guimor.tennisumpire.domain.operation_result.OperationError
+import com.guimor.tennisumpire.domain.operation_result.OperationResult
 import kotlinx.coroutines.flow.Flow
 
 class RuleRepositoryImpl(
@@ -16,13 +16,13 @@ class RuleRepositoryImpl(
 
     override suspend fun insertRule(
         rule: Rule
-    ): ResultType {
-        try {
+    ): MutationResult {
+        return try {
             ruleDao.insertRule(rule)
+            OperationResult.Success(Unit)
         } catch (_: SQLiteConstraintException) {
-            return DatabaseError.REGISTRY_ALREADY_EXISTS
+            OperationResult.Failure(OperationError.AlreadyExists)
         }
-        return DatabaseSuccess.REGISTRY_CREATED
     }
 
     override suspend fun getRule(
@@ -33,22 +33,23 @@ class RuleRepositoryImpl(
 
     override suspend fun deleteRule(
         ruleUid: Int
-    ): ResultType {
-        ruleDao.deleteRule(ruleUid).also { deletedRows ->
-            return if (deletedRows >= 1) DatabaseSuccess.REGISTRY_DELETED
-            else DatabaseError.REGISTRY_NOT_EXISTS
+    ): MutationResult {
+        return if (ruleDao.deleteRule(ruleUid) >= 1) {
+            OperationResult.Success(Unit)
+        } else {
+            OperationResult.Failure(OperationError.NotFound)
         }
     }
 
     override suspend fun editRule(
         rule: Rule
-    ): ResultType {
-        try {
+    ): MutationResult {
+        return try {
             ruleDao.editRule(rule)
+            OperationResult.Success(Unit)
         } catch (_: SQLiteConstraintException) {
-            return DatabaseError.REGISTRY_ALREADY_EXISTS
+            OperationResult.Failure(OperationError.AlreadyExists)
         }
-        return DatabaseSuccess.REGISTRY_EDITED
     }
 
     override fun getRuleFlow(ruleUid: Int): Flow<Rule> {

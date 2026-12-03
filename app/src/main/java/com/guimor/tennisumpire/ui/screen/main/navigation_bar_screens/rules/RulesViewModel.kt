@@ -10,16 +10,21 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.guimor.tennisumpire.dependency_injection.MyApplication
+import com.guimor.tennisumpire.domain.operation_result.OperationResult
 import com.guimor.tennisumpire.room_database.rule.Rule
 import com.guimor.tennisumpire.room_database.rule.RuleRepository
+import com.guimor.tennisumpire.ui.messages.EntityType
+import com.guimor.tennisumpire.ui.messages.OperationAction
+import com.guimor.tennisumpire.ui.messages.OperationMessages
+import com.guimor.tennisumpire.ui.messages.UiMessageManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class RulesViewModel(
     private val ruleRepository: RuleRepository,
+    private val uiMessageManager: UiMessageManager,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(RulesUiState())
     val uiState = _uiState.asStateFlow()
@@ -37,23 +42,23 @@ class RulesViewModel(
     fun deleteRule(ruleUid: Int) {
         viewModelScope.launch {
             val ruleName = ruleRepository.getRule(ruleUid).name
-            ruleRepository.deleteRule(ruleUid).also { messageResult ->
-                _uiState.update { state ->
-                    state.copy(
-                        messageResult = messageResult,
-                        ruleName = ruleName
+            when (val result = ruleRepository.deleteRule(ruleUid)) {
+                is OperationResult.Success -> uiMessageManager.show(
+                    OperationMessages.success(
+                        entityType = EntityType.RULE,
+                        action = OperationAction.DELETED,
+                        name = ruleName
                     )
-                }
-            }
-        }
-    }
+                )
 
-    fun resetMessageResult() {
-        _uiState.update { state ->
-            state.copy(
-                messageResult = null,
-                ruleName = null
-            )
+                is OperationResult.Failure -> uiMessageManager.show(
+                    OperationMessages.error(
+                        entityType = EntityType.RULE,
+                        error = result.error,
+                        name = ruleName
+                    )
+                )
+            }
         }
     }
 
@@ -61,8 +66,10 @@ class RulesViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val ruleRepository = MyApplication.appModule.ruleRepository
+                val uiMessageManager = MyApplication.appModule.uiMessageManager
                 RulesViewModel(
                     ruleRepository = ruleRepository,
+                    uiMessageManager = uiMessageManager,
                 )
             }
         }

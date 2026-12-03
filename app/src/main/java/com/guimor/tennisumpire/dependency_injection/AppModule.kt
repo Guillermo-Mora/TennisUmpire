@@ -10,6 +10,7 @@ import com.guimor.tennisumpire.preferences_data_store.UserPreferencesRepository
 import com.guimor.tennisumpire.room_database.AppDatabase
 import com.guimor.tennisumpire.room_database.player.PlayerRepositoryImpl
 import com.guimor.tennisumpire.room_database.rule.RuleRepositoryImpl
+import com.guimor.tennisumpire.ui.messages.UiMessageManager
 
 interface AppModule {
     val db : AppDatabase
@@ -17,6 +18,7 @@ interface AppModule {
     val playerRepository: PlayerRepositoryImpl
     val ruleRepository: RuleRepositoryImpl
     val appFileManager: AppFileManager
+    val uiMessageManager: UiMessageManager
 }
 
 class AppModuleImpl(
@@ -39,4 +41,5 @@ class AppModuleImpl(
     )
     override val appFileManager: AppFileManager =
         AppFileManager(context = appContext)
+    override val uiMessageManager: UiMessageManager = UiMessageManager()
 }

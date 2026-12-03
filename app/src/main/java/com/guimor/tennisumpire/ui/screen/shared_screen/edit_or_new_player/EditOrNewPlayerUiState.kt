@@ -1,7 +1,6 @@
 package com.guimor.tennisumpire.ui.screen.shared_screen.edit_or_new_player
 
 import android.net.Uri
-import com.guimor.tennisumpire.domain.operation_result.result_type.ResultType
 import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
@@ -24,6 +23,5 @@ data class EditOrNewPlayerUiState(
     val playerDominantHand: PlayerDominantHand? = null,
     val playerBackhand: PlayerBackhand? = null,
     val playerPhotoUri: Uri? = null,
-    val operationResult: ResultType? = null,
     val favourite: Boolean = false
 ) : BaseUiState()

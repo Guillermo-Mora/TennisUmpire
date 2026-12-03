@@ -35,6 +35,7 @@ import com.guimor.tennisumpire.domain.model.StoredIn
 import com.guimor.tennisumpire.ui.icons.add_a_photoIcon
 import com.guimor.tennisumpire.ui.icons.add_photo_alternateIcon
 import com.guimor.tennisumpire.ui.icons.cancelIcon
+import com.guimor.tennisumpire.ui.messages.OperationMessages
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,10 +52,13 @@ fun AddPhotoAlertDialog(
             MyApplication.appModule.appFileManager.createTempFileAndGetUri(
                 storedIn = StoredIn.CAMERA_CACHE,
                 originalFileUri = uri
-            ).also {
-                when (it) {
-                    is OperationResult.ErrorOperation -> return@let
-                    is OperationResult.SuccessOperation -> setPhoto(it.value)
+            ).also { result ->
+                when (result) {
+                    is OperationResult.Failure -> MyApplication.appModule.uiMessageManager.show(
+                        OperationMessages.fileError(result.error)
+                    )
+
+                    is OperationResult.Success -> setPhoto(result.value)
                 }
             }
         }
@@ -134,8 +138,14 @@ fun AddPhotoAlertDialog(
                                         storedIn = StoredIn.CAMERA_CACHE,
                                     ).let {
                                         when (it) {
-                                            is OperationResult.ErrorOperation -> return@TextButton
-                                            is OperationResult.SuccessOperation -> it.value
+                                            is OperationResult.Failure -> {
+                                                MyApplication.appModule.uiMessageManager.show(
+                                                    OperationMessages.fileError(it.error)
+                                                )
+                                                return@TextButton
+                                            }
+
+                                            is OperationResult.Success -> it.value
                                         }
                                     }
                                 cameraPhotoUri?.let { cameraLauncher.launch(input = it) }

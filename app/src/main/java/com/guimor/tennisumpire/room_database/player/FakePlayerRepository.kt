@@ -6,8 +6,8 @@ import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
-import com.guimor.tennisumpire.domain.operation_result.result_type.DatabaseSuccess
-import com.guimor.tennisumpire.domain.operation_result.result_type.ResultType
+import com.guimor.tennisumpire.domain.operation_result.MutationResult
+import com.guimor.tennisumpire.domain.operation_result.OperationResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
@@ -56,8 +56,8 @@ class FakePlayerRepository : PlayerRepository {
         }
     }
 
-    override suspend fun insertPlayer(player: Player): ResultType {
-        return DatabaseSuccess.REGISTRY_CREATED
+    override suspend fun insertPlayer(player: Player): MutationResult {
+        return OperationResult.Success(Unit)
     }
 
     override suspend fun getPlayer(playerUid: Int): Player {
@@ -94,12 +94,12 @@ class FakePlayerRepository : PlayerRepository {
         )
     }
 
-    override suspend fun deletePlayer(playerUid: Int): ResultType {
-        return DatabaseSuccess.REGISTRY_DELETED
+    override suspend fun deletePlayer(playerUid: Int): MutationResult {
+        return OperationResult.Success(Unit)
     }
 
-    override suspend fun editPlayer(player: Player): ResultType {
-        return DatabaseSuccess.REGISTRY_EDITED
+    override suspend fun editPlayer(player: Player): MutationResult {
+        return OperationResult.Success(Unit)
     }
 
     override suspend fun toggleAddPlayerToFavourites(playerUid: Int) {}

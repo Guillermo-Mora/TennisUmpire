@@ -24,9 +24,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.domain.ui_messages.toUiText
-import com.guimor.tennisumpire.domain.ui_messages.value
+import com.guimor.tennisumpire.domain.ui_messages.asString
 import com.guimor.tennisumpire.ui.icons.errorIcon
+import com.guimor.tennisumpire.ui.messages.toUiText
 import com.guimor.tennisumpire.ui.model.FormFieldData
 
 @Composable
@@ -79,7 +79,7 @@ fun FormTextField(
             supportingText = {
                 Text(
                     if (required && formFieldData.error == null) stringResource(R.string.required)
-                    else if (formFieldData.error != null) formFieldData.error.toUiText().value
+                    else if (formFieldData.error != null) formFieldData.error.toUiText().asString()
                     else ""
                 )
             },

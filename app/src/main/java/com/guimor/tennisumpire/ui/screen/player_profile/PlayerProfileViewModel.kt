@@ -6,19 +6,28 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.guimor.tennisumpire.dependency_injection.MyApplication
+import com.guimor.tennisumpire.domain.operation_result.OperationResult
 import com.guimor.tennisumpire.room_database.player.PlayerRepository
+import com.guimor.tennisumpire.ui.effects.UiEffect
+import com.guimor.tennisumpire.ui.effects.UiEffectChannel
+import com.guimor.tennisumpire.ui.messages.EntityType
+import com.guimor.tennisumpire.ui.messages.OperationAction
+import com.guimor.tennisumpire.ui.messages.OperationMessages
+import com.guimor.tennisumpire.ui.messages.UiMessageManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class PlayerProfileViewModel(
     private val playerRepository: PlayerRepository,
+    private val uiMessageManager: UiMessageManager,
     val playerUid: Int
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PlayerProfileUiState())
+    private val uiEffects = UiEffectChannel()
+    val effects = uiEffects.effects
     private val _player = playerRepository.getPlayerFlow(playerUid)
         .stateIn(
             scope = viewModelScope,
@@ -46,23 +55,26 @@ class PlayerProfileViewModel(
             val playerAbbreviatedName = playerRepository.getPlayer(playerUid).let {
                 "${it.firstName.first().uppercase()}. ${it.lastName}"
             }
-            playerRepository.deletePlayer(playerUid).also { messageResult ->
-                _uiState.update { state ->
-                    state.copy(
-                        operationResult = messageResult,
-                        playerOperationAbbreviatedName = playerAbbreviatedName
+            when (val result = playerRepository.deletePlayer(playerUid)) {
+                is OperationResult.Success -> {
+                    uiMessageManager.show(
+                        OperationMessages.success(
+                            entityType = EntityType.PLAYER,
+                            action = OperationAction.DELETED,
+                            name = playerAbbreviatedName
+                        )
                     )
+                    uiEffects.send(UiEffect.NavigateBack)
                 }
-            }
-        }
-    }
 
-    fun resetMessageResult() {
-        _uiState.update { state ->
-            state.copy(
-                operationResult = null,
-                playerOperationAbbreviatedName = null
-            )
+                is OperationResult.Failure -> uiMessageManager.show(
+                    OperationMessages.error(
+                        entityType = EntityType.PLAYER,
+                        error = result.error,
+                        name = playerAbbreviatedName
+                    )
+                )
+            }
         }
     }
 
@@ -72,8 +84,10 @@ class PlayerProfileViewModel(
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val playerRepository = MyApplication.appModule.playerRepository
+                val uiMessageManager = MyApplication.appModule.uiMessageManager
                 PlayerProfileViewModel(
                     playerRepository = playerRepository,
+                    uiMessageManager = uiMessageManager,
                     playerUid = playerUid,
                 )
             }

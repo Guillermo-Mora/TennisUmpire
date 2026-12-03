@@ -4,18 +4,23 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.runtime.result.LocalResultEventBus
-import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.guimor.tennisumpire.dependency_injection.MyApplication
 import com.guimor.tennisumpire.preferences_data_store.PreferencesDataStoreViewModel
-import com.guimor.tennisumpire.ui.components.snackbar_host.ResultKeys
+import com.guimor.tennisumpire.ui.components.snackbar_host.LocalSnackbarHostState
+import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarVisuals
 import com.guimor.tennisumpire.ui.screen.edit_player.EditPlayerScreen
 import com.guimor.tennisumpire.ui.screen.edit_rule.EditRuleScreen
 import com.guimor.tennisumpire.ui.screen.main.MainScreen
@@ -32,6 +37,7 @@ import com.guimor.tennisumpire.ui.screen.rule_details.RuleDetailsViewModel
 import com.guimor.tennisumpire.ui.screen.settings.SettingsRoot
 import com.guimor.tennisumpire.ui.screen.shared_screen.edit_or_new_player.EditOrNewPlayerViewModel
 import com.guimor.tennisumpire.ui.screen.shared_screen.edit_or_new_rule.EditOrNewRuleViewModel
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.runBlocking
 
 @Composable
@@ -55,6 +61,23 @@ fun NavigationRoot(
             )
     )
     val navigator = remember { Navigator(navigationState) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val uiMessageManager = MyApplication.appModule.uiMessageManager
+    val context = LocalContext.current
+    LaunchedEffect(uiMessageManager) {
+        uiMessageManager.messages.collect { message ->
+            snackbarHostState.showSnackbar(
+                visuals = OperationSnackBarVisuals(
+                    uiMessage = message,
+                    duration = SnackbarDuration.Short,
+                    message = context.getString(
+                        message.text.resourceId,
+                        *message.text.args.toTypedArray()
+                    )
+                )
+            )
+        }
+    }
     val entryProvider = entryProvider {
         entry<NavRoutesRoot.OnBoarding> {
             OnBoardingScreen(
@@ -71,12 +94,9 @@ fun NavigationRoot(
                 onNavigateToNewMatch = { navigator.navigate(NavRoutesRoot.NewMatch) },
                 onNavigateToNewResult = { navigator.navigate(NavRoutesRoot.NewResult) },
                 onNavigateToNewPlayer = { navigator.navigate(NavRoutesRoot.NewPlayer) },
-                onNavigateToEditPlayer = { playerUid, previousScreen ->
+                onNavigateToEditPlayer = { playerUid ->
                     navigator.navigate(
-                        NavRoutesRoot.EditPlayer(
-                            playerUid,
-                            previousScreen
-                        )
+                        NavRoutesRoot.EditPlayer(playerUid)
                     )
                 },
                 onNavigateToPlayerProfile = { playerUid ->
@@ -107,30 +127,14 @@ fun NavigationRoot(
             )
         }
         entry<NavRoutesRoot.NewPlayer> {
-            val resultBus = LocalResultEventBus.current
             NewPlayerScreen(
-                onOperationSuccess = { result ->
-                    resultBus.sendResult(
-                        resultKey = ResultKeys.MAIN,
-                        result = result
-                    )
-                },
                 newPlayerViewModel = viewModel(factory = EditOrNewPlayerViewModel.Factory()),
                 onNavigateBack = navigator::goBack,
             )
         }
         entry<NavRoutesRoot.EditPlayer> { navEntry ->
-            val resultBus = LocalResultEventBus.current
             val playerUid = navEntry.playerUid
-            val previousScreen = navEntry.previousScreen
             EditPlayerScreen(
-                onOperationSuccess = { result ->
-                    resultBus.sendResult(
-                        resultKey = if (previousScreen == "profile") ResultKeys.PLAYER_PROFILE
-                        else ResultKeys.MAIN,
-                        result = result
-                    )
-                },
                 editPlayerViewModel = viewModel(
                     factory = EditOrNewPlayerViewModel
                         .Factory(playerUid = playerUid),
@@ -140,7 +144,6 @@ fun NavigationRoot(
         }
         entry<NavRoutesRoot.PlayerProfile> { navEntry ->
             val playerUid = navEntry.playerUid
-            val resultBus = LocalResultEventBus.current
             PlayerProfileScreen(
                 onNavigateBack = navigator::goBack,
                 playerProfileViewModel = viewModel(
@@ -149,56 +152,32 @@ fun NavigationRoot(
                 ),
                 onNavigateToEditPlayer = { playerUid ->
                     navigator.navigate(
-                        route = NavRoutesRoot.EditPlayer(
-                            playerUid = playerUid,
-                            previousScreen = "profile"
-                        )
-                    )
-                },
-                onOperationSuccess = { result ->
-                    resultBus.sendResult(
-                        resultKey = ResultKeys.MAIN,
-                        result = result
+                        route = NavRoutesRoot.EditPlayer(playerUid = playerUid)
                     )
                 }
             )
         }
         entry<NavRoutesRoot.NewRule> {
-            val resultBus = LocalResultEventBus.current
             NewRuleScreen(
                 onNavigateBack = navigator::goBack,
                 newRuleViewModel = viewModel(
                     factory = EditOrNewRuleViewModel
                         .Factory()
-                ),
-                onOperationSuccess = { result ->
-                    resultBus.sendResult(
-                        resultKey = ResultKeys.MAIN,
-                        result = result
-                    )
-                }
+                )
             )
         }
         entry<NavRoutesRoot.EditRule> { navEntry ->
-            val resultBus = LocalResultEventBus.current
             val ruleUid = navEntry.ruleUid
             EditRuleScreen(
                 onNavigateBack = navigator::goBack,
                 editRuleViewModel = viewModel(
                     factory = EditOrNewRuleViewModel
                         .Factory(ruleUid = ruleUid)
-                ),
-                onOperationSuccess = { result ->
-                    resultBus.sendResult(
-                        resultKey = ResultKeys.MAIN,
-                        result = result
-                    )
-                }
+                )
             )
         }
         entry<NavRoutesRoot.RuleDetails> { navEntry ->
             val ruleUid = navEntry.ruleUid
-            val resultBus = LocalResultEventBus.current
             RuleDetailsScreen(
                 onNavigateBack = navigator::goBack,
                 ruleDetailsViewModel = viewModel(
@@ -207,39 +186,34 @@ fun NavigationRoot(
                 ),
                 onNavigateToEditRule = { ruleUid ->
                     navigator.navigate(NavRoutesRoot.EditRule(ruleUid))
-                },
-                onOperationSuccess = { result ->
-                    resultBus.sendResult(
-                        resultKey = ResultKeys.MAIN,
-                        result = result
-                    )
                 }
             )
         }
     }
-    NavDisplay(
-        entries = rememberDecoratedNavEntries(
-            entries = navigationState.toEntries(entryProvider),
-            entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                //Each entry with its own ViewModelStoreOwner. So ViewModels get destroyed on
-                // back navigation (When it gets cleared from the backstack)
-                rememberViewModelStoreNavEntryDecorator(),
-                rememberResultEventBusNavEntryDecorator()
-            )
-        ),
-        onBack = navigator::goBack,
-        transitionSpec = {
-            slideInHorizontally { it } + fadeIn() togetherWith
-                    slideOutHorizontally { -it }
-        },
-        popTransitionSpec = {
-            slideInHorizontally { -it } + fadeIn() togetherWith
-                    slideOutHorizontally { it }
-        },
-        predictivePopTransitionSpec = {
-            slideInHorizontally { -it } + fadeIn() togetherWith
-                    slideOutHorizontally { it }
-        },
-    )
+    CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
+        NavDisplay(
+            entries = rememberDecoratedNavEntries(
+                entries = navigationState.toEntries(entryProvider),
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    //Each entry with its own ViewModelStoreOwner. So ViewModels get destroyed on
+                    // back navigation (When it gets cleared from the backstack)
+                    rememberViewModelStoreNavEntryDecorator(),
+                )
+            ),
+            onBack = navigator::goBack,
+            transitionSpec = {
+                slideInHorizontally { it } + fadeIn() togetherWith
+                        slideOutHorizontally { -it }
+            },
+            popTransitionSpec = {
+                slideInHorizontally { -it } + fadeIn() togetherWith
+                        slideOutHorizontally { it }
+            },
+            predictivePopTransitionSpec = {
+                slideInHorizontally { -it } + fadeIn() togetherWith
+                        slideOutHorizontally { it }
+            },
+        )
+    }
 }

@@ -15,9 +15,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -26,40 +23,25 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
-import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.domain.ui_messages.ResultWithUiText
-import com.guimor.tennisumpire.domain.ui_messages.toResultWithUiText
 import com.guimor.tennisumpire.room_database.player.FakePlayerRepository
 import com.guimor.tennisumpire.ui.components.player.PlayerListCard
 import com.guimor.tennisumpire.ui.components.text.textEmptyListAction
 import com.guimor.tennisumpire.ui.icons.person_addIcon
+import com.guimor.tennisumpire.ui.messages.UiMessageManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayersScreen(
     onNavigateBack: () -> Unit,
-    onNavigateToEditPlayer: (Int, String) -> Unit,
+    onNavigateToEditPlayer: (Int) -> Unit,
     onNavigateToPlayerProfile: (Int) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     viewModel: PlayersViewModel = viewModel(factory = PlayersViewModel.Factory),
-    onOperationResult: (ResultWithUiText) -> Unit,
 ) {
     //Importante saber esto para más adelante
     //Si añades búsqueda o filtros: deberás recrear el Pager con flatMapLatest
     // sobre el texto de búsqueda, y pasar el parámetro al DAO.
     BackHandler { onNavigateBack() }
-    val uiState by viewModel.uiState.collectAsState()
-    LaunchedEffect(uiState.messageResult) {
-        uiState.messageResult?.let { messageResult ->
-            onOperationResult(
-                messageResult.toResultWithUiText(
-                    R.string.player,
-                    uiState.playerOperationAbbreviatedName
-                )
-            )
-            viewModel.resetMessageResult()
-        }
-    }
     val players = viewModel.players.collectAsLazyPagingItems()
     Column(
         modifier = Modifier
@@ -95,7 +77,7 @@ fun PlayersScreen(
                         },
                         onClickPlayerProfile = { onNavigateToPlayerProfile(player.uid) },
                         onClickDeletePlayer = { viewModel.deletePlayer(playerUid = player.uid) },
-                        onClickEditPlayer = { onNavigateToEditPlayer(player.uid, "list") }
+                        onClickEditPlayer = { onNavigateToEditPlayer(player.uid) }
                     )
                     //Spacer so on the last registry you can access the actions button. Because
                     // the floating action button can cover it otherwise.
@@ -122,12 +104,12 @@ fun PlayersScreenPreview() {
                 scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
                 viewModel = viewModel {
                     PlayersViewModel(
-                        playerRepository = FakePlayerRepository()
+                        playerRepository = FakePlayerRepository(),
+                        uiMessageManager = UiMessageManager()
                     )
                 },
-                onNavigateToEditPlayer = { _, _ -> },
+                onNavigateToEditPlayer = { _ -> },
                 onNavigateToPlayerProfile = {},
-                onOperationResult = {},
             )
         }
     }

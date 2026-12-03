@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.core.content.FileProvider
-import com.guimor.tennisumpire.domain.operation_result.result_type.FileManagerError
+import com.guimor.tennisumpire.domain.operation_result.OperationError
 import com.guimor.tennisumpire.domain.operation_result.OperationResult
 import com.guimor.tennisumpire.domain.model.StoredIn
 import java.io.File
@@ -21,8 +21,8 @@ class AppFileManager(
     ): OperationResult<Uri> {
         val storageDir = getStorageDir(storedIn).let {
             when (it) {
-                is OperationResult.ErrorOperation -> return it
-                is OperationResult.SuccessOperation -> it.value
+                is OperationResult.Failure -> return it
+                is OperationResult.Success -> it.value
             }
         }
         val file = File.createTempFile(
@@ -37,9 +37,9 @@ class AppFileManager(
                 file
             )
         } catch (_: IllegalArgumentException) {
-            return OperationResult.ErrorOperation(FileManagerError.FILE_DOESNT_EXISTS)
+            return OperationResult.Failure(OperationError.FileNotFound)
         }
-        return OperationResult.SuccessOperation(uri)
+        return OperationResult.Success(uri)
     }
 
     fun createTempFileAndGetUri(
@@ -48,8 +48,8 @@ class AppFileManager(
     ): OperationResult<Uri> {
         val storageDir = getStorageDir(storedIn).let {
             when (it) {
-                is OperationResult.ErrorOperation -> return it
-                is OperationResult.SuccessOperation -> it.value
+                is OperationResult.Failure -> return it
+                is OperationResult.Success -> it.value
             }
         }
         val file =
@@ -60,12 +60,12 @@ class AppFileManager(
         val input = try {
             context.contentResolver.openInputStream(originalFileUri)
         } catch (_: FileNotFoundException) {
-            return OperationResult.ErrorOperation(FileManagerError.FILE_DOESNT_EXISTS)
+            return OperationResult.Failure(OperationError.FileNotFound)
         }
         input.use { inputStream ->
             file.outputStream().use { outputStream ->
-                inputStream?.copyTo(outputStream) ?: return OperationResult.ErrorOperation(
-                    FileManagerError.FILE_DOESNT_EXISTS
+                inputStream?.copyTo(outputStream) ?: return OperationResult.Failure(
+                    OperationError.FileNotFound
                 )
             }
         }
@@ -76,9 +76,9 @@ class AppFileManager(
                 file
             )
         } catch (_: IllegalArgumentException) {
-            return OperationResult.ErrorOperation(FileManagerError.FILE_DOESNT_EXISTS)
+            return OperationResult.Failure(OperationError.FileNotFound)
         }
-        return OperationResult.SuccessOperation(uri)
+        return OperationResult.Success(uri)
     }
 
     fun persistFileAndGetUri(
@@ -87,8 +87,8 @@ class AppFileManager(
     ): OperationResult<Uri> {
         val storageDir = getStorageDir(storedIn).let {
             when (it) {
-                is OperationResult.ErrorOperation -> return it
-                is OperationResult.SuccessOperation -> it.value
+                is OperationResult.Failure -> return it
+                is OperationResult.Success -> it.value
             }
         }
         val file =
@@ -99,12 +99,12 @@ class AppFileManager(
         val input = try {
             context.contentResolver.openInputStream(tempFileUri)
         } catch (_: FileNotFoundException) {
-            return OperationResult.ErrorOperation(FileManagerError.FILE_DOESNT_EXISTS)
+            return OperationResult.Failure(OperationError.FileNotFound)
         }
         input.use { inputStream ->
             file.outputStream().use { outputStream ->
-                inputStream?.copyTo(outputStream) ?: return OperationResult.ErrorOperation(
-                    FileManagerError.FILE_DOESNT_EXISTS
+                inputStream?.copyTo(outputStream) ?: return OperationResult.Failure(
+                    OperationError.FileNotFound
                 )
             }
         }
@@ -115,9 +115,9 @@ class AppFileManager(
                 file
             )
         } catch (_: IllegalArgumentException) {
-            return OperationResult.ErrorOperation(FileManagerError.FILE_DOESNT_EXISTS)
+            return OperationResult.Failure(OperationError.FileNotFound)
         }
-        return OperationResult.SuccessOperation(uri)
+        return OperationResult.Success(uri)
     }
 
     fun deleteFileIfExists(
@@ -140,9 +140,9 @@ class AppFileManager(
             storedIn.pathName
         ).also {
             if (!it.exists())
-                if (!it.mkdirs()) return OperationResult.ErrorOperation(FileManagerError.CANT_CREATE_DIRECTORY)
+                if (!it.mkdirs()) return OperationResult.Failure(OperationError.CannotCreateDirectory)
         }
-        return OperationResult.SuccessOperation(file)
+        return OperationResult.Success(file)
     }
 
     fun deviceHasCamera() =

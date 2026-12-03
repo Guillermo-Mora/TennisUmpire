@@ -30,8 +30,7 @@ sealed interface NavRoutesRoot {
 
     @Serializable
     data class EditPlayer(
-        val playerUid: Int,
-        val previousScreen: String
+        val playerUid: Int
     ) :
         NavKey
 

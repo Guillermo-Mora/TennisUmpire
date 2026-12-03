@@ -7,8 +7,8 @@ import com.guimor.tennisumpire.domain.model.rule.RuleSetDecider
 import com.guimor.tennisumpire.domain.model.rule.RuleSetType
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
 import com.guimor.tennisumpire.domain.model.rule.RuleTiebreakDecider
-import com.guimor.tennisumpire.domain.operation_result.result_type.DatabaseSuccess
-import com.guimor.tennisumpire.domain.operation_result.result_type.ResultType
+import com.guimor.tennisumpire.domain.operation_result.MutationResult
+import com.guimor.tennisumpire.domain.operation_result.OperationResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
@@ -29,8 +29,8 @@ class FakeRuleRepository: RuleRepository {
         }
     }
 
-    override suspend fun insertRule(rule: Rule): ResultType {
-        return DatabaseSuccess.REGISTRY_EDITED
+    override suspend fun insertRule(rule: Rule): MutationResult {
+        return OperationResult.Success(Unit)
     }
 
     override suspend fun getRule(ruleUid: Int): Rule {
@@ -51,12 +51,12 @@ class FakeRuleRepository: RuleRepository {
         )
     }
 
-    override suspend fun deleteRule(ruleUid: Int): ResultType {
-        return DatabaseSuccess.REGISTRY_DELETED
+    override suspend fun deleteRule(ruleUid: Int): MutationResult {
+        return OperationResult.Success(Unit)
     }
 
-    override suspend fun editRule(rule: Rule): ResultType {
-        return DatabaseSuccess.REGISTRY_EDITED
+    override suspend fun editRule(rule: Rule): MutationResult {
+        return OperationResult.Success(Unit)
     }
 
     override fun getRuleFlow(ruleUid: Int): Flow<Rule> {

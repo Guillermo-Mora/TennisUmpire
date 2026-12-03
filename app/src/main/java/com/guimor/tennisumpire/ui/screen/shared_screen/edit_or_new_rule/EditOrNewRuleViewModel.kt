@@ -12,11 +12,17 @@ import com.guimor.tennisumpire.domain.model.rule.RuleSetDecider
 import com.guimor.tennisumpire.domain.model.rule.RuleSetType
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
 import com.guimor.tennisumpire.domain.model.rule.RuleTiebreakDecider
-import com.guimor.tennisumpire.domain.operation_result.result_type.FormatError
-import com.guimor.tennisumpire.domain.operation_result.result_type.ResultType
+import com.guimor.tennisumpire.domain.operation_result.OperationResult
+import com.guimor.tennisumpire.domain.validation.ValidationError
 import com.guimor.tennisumpire.room_database.rule.Rule
 import com.guimor.tennisumpire.room_database.rule.RuleRepository
 import com.guimor.tennisumpire.room_database.rule.SetRules
+import com.guimor.tennisumpire.ui.effects.UiEffect
+import com.guimor.tennisumpire.ui.effects.UiEffectChannel
+import com.guimor.tennisumpire.ui.messages.EntityType
+import com.guimor.tennisumpire.ui.messages.OperationAction
+import com.guimor.tennisumpire.ui.messages.OperationMessages
+import com.guimor.tennisumpire.ui.messages.UiMessageManager
 import com.guimor.tennisumpire.ui.model.FormFieldData
 import com.guimor.tennisumpire.view_model.ViewModelHelper
 import com.guimor.tennisumpire.view_model.validationDebounce
@@ -27,14 +33,13 @@ import kotlinx.coroutines.launch
 
 class EditOrNewRuleViewModel(
     private val ruleRepository: RuleRepository,
+    private val uiMessageManager: UiMessageManager,
     private val ruleUid: Int? = null
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(EditOrNewRuleUiState())
     val uiState = _uiState.asStateFlow()
-
-    fun resetOperationResult() {
-        _uiState.update { state -> state.copy(operationResult = null) }
-    }
+    private val uiEffects = UiEffectChannel()
+    val effects = uiEffects.effects
 
     fun canIncrementNumber(currentValue: Int): Boolean {
         return currentValue < MAX_NUMBER
@@ -77,7 +82,7 @@ class EditOrNewRuleViewModel(
             required = true,
             ViewModelHelper.ValidationRule(
                 condition = String::isBlank,
-                error = FormatError.IS_BLANK
+                error = ValidationError.IS_BLANK
             )
         ) { _uiState.update { state -> state.copy(ruleName = it) } }
     }
@@ -286,12 +291,33 @@ class EditOrNewRuleViewModel(
         if (firstErrorFieldID != null) return firstErrorFieldID
         viewModelScope.launch {
             val rule = getCleanedRule(uiState.value)
-            val operationResult: ResultType =
-                if (ruleUid != null)
+            val isEditing = ruleUid != null
+            val result =
+                if (isEditing)
                     ruleRepository.editRule(rule)
                 else
                     ruleRepository.insertRule(rule)
-            _uiState.update { state -> state.copy(operationResult = operationResult) }
+            when (result) {
+                is OperationResult.Success -> {
+                    uiMessageManager.show(
+                        OperationMessages.success(
+                            entityType = EntityType.RULE,
+                            action = if (isEditing) OperationAction.UPDATED
+                            else OperationAction.CREATED,
+                            name = rule.name
+                        )
+                    )
+                    uiEffects.send(UiEffect.NavigateBack)
+                }
+
+                is OperationResult.Failure -> uiMessageManager.show(
+                    OperationMessages.error(
+                        entityType = EntityType.RULE,
+                        error = result.error,
+                        name = rule.name
+                    )
+                )
+            }
         }
         return null
     }
@@ -454,8 +480,10 @@ class EditOrNewRuleViewModel(
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val ruleRepository = MyApplication.appModule.ruleRepository
+                val uiMessageManager = MyApplication.appModule.uiMessageManager
                 EditOrNewRuleViewModel(
                     ruleRepository = ruleRepository,
+                    uiMessageManager = uiMessageManager,
                     ruleUid = ruleUid
                 )
             }

@@ -15,7 +15,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -29,14 +28,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.ui.NavDisplay
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.ui.components.navigation_bar.BaseNavigationBarItem
 import com.guimor.tennisumpire.ui.components.navigation_bar.BaseNavigationBarItemData
+import com.guimor.tennisumpire.ui.components.snackbar_host.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarHost
-import com.guimor.tennisumpire.ui.components.snackbar_host.ResultEffectShow
-import com.guimor.tennisumpire.ui.components.snackbar_host.ResultKeys
 import com.guimor.tennisumpire.ui.components.top_bar.MainTopAppBar
 import com.guimor.tennisumpire.ui.icons.assignmentFilledIcon
 import com.guimor.tennisumpire.ui.icons.assignmentIcon
@@ -85,7 +82,7 @@ fun MainScreen(
     onNavigateToNewMatch: () -> Unit,
     onNavigateToNewResult: () -> Unit,
     onNavigateToNewPlayer: () -> Unit,
-    onNavigateToEditPlayer: (Int, String) -> Unit,
+    onNavigateToEditPlayer: (Int) -> Unit,
     onNavigateToPlayerProfile: (Int) -> Unit,
     onNavigateToNewRule: () -> Unit,
     onNavigateToEditRule: (Int) -> Unit,
@@ -149,34 +146,20 @@ fun MainScreen(
             )
         }
         entry<NavRoutesMain.Players> {
-            val resultBus = LocalResultEventBus.current
             PlayersScreen(
                 scrollBehavior = playersScrollBehavior,
-                onOperationResult = { result ->
-                    resultBus.sendResult(
-                        resultKey = ResultKeys.MAIN,
-                        result = result
-                    )
-                },
                 onNavigateBack = {
                     mainViewModel.changeMainScreen(navigator.goBackAndGetNewRoute())
                 },
-                onNavigateToEditPlayer = { playerUid, previousScreen -> onNavigateToEditPlayer(playerUid, previousScreen) },
+                onNavigateToEditPlayer = { playerUid -> onNavigateToEditPlayer(playerUid) },
                 onNavigateToPlayerProfile = { playerUid -> onNavigateToPlayerProfile(playerUid) }
             )
         }
         entry<NavRoutesMain.Rules> {
-            val resultBus = LocalResultEventBus.current
             RulesScreen(
                 scrollBehavior = rulesScrollBehavior,
                 onNavigateBack = {
                     mainViewModel.changeMainScreen(navigator.goBackAndGetNewRoute())
-                },
-                onOperationResult = { result ->
-                    resultBus.sendResult(
-                        resultKey = ResultKeys.MAIN,
-                        result = result
-                    )
                 },
                 viewModel = viewModel(factory = RulesViewModel.Factory),
                 onNavigateToEditRule = { ruleUid -> onNavigateToEditRule(ruleUid) },
@@ -184,16 +167,13 @@ fun MainScreen(
             )
         }
     }
-    val snackBarHostState = remember { SnackbarHostState() }
     val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
-    ResultEffectShow(
-        snackBarHostState = snackBarHostState,
-        resultKey = ResultKeys.MAIN
-    )
 
     fun isScreenSelected(route: NavKey) = navigationState.topLevelRoute == route
     Scaffold(
-        snackbarHost = { OperationSnackBarHost(snackBarHostState = snackBarHostState) },
+        snackbarHost = {
+            OperationSnackBarHost(snackBarHostState = LocalSnackbarHostState.current)
+        },
         topBar = {
             MainTopAppBar(
                 title = stringResource(uiState.mainScreenData.title),

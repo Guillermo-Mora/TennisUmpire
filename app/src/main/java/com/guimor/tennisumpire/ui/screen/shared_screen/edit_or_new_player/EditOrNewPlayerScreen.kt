@@ -22,8 +22,6 @@ import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -31,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -41,27 +38,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
-import com.guimor.tennisumpire.domain.operation_result.result_type.SuccessResult
-import com.guimor.tennisumpire.domain.ui_messages.ResultWithUiText
-import com.guimor.tennisumpire.domain.ui_messages.toResultWithUiText
 import com.guimor.tennisumpire.ui.components.form.AddPhotoAlertDialog
 import com.guimor.tennisumpire.ui.components.form.FormDateField
 import com.guimor.tennisumpire.ui.components.form.FormDropDownMenuWithSearch
 import com.guimor.tennisumpire.ui.components.form.FormSingleChoiceSegmentedButtonRow
 import com.guimor.tennisumpire.ui.components.form.FormTextField
+import com.guimor.tennisumpire.ui.components.snackbar_host.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarHost
-import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarVisuals
 import com.guimor.tennisumpire.ui.components.spacer.BigSpacer
 import com.guimor.tennisumpire.ui.components.spacer.DefaultSpacer
 import com.guimor.tennisumpire.ui.components.top_bar.MainTopAppBar
 import com.guimor.tennisumpire.ui.components.top_bar.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.components.transformation.HeightVisualTransformation
 import com.guimor.tennisumpire.ui.components.transformation.WeightVisualTransformation
+import com.guimor.tennisumpire.ui.effects.UiEffect
 import com.guimor.tennisumpire.ui.icons.add_photo_alternateIcon
 import com.guimor.tennisumpire.ui.icons.cakeIcon
 import com.guimor.tennisumpire.ui.icons.femaleIcon
@@ -80,7 +74,6 @@ import com.guimor.tennisumpire.ui.model.SegmentedButtonOption
 fun EditOrNewPlayerScreen(
     onNavigateBack: () -> Unit,
     editPlayerViewModel: EditOrNewPlayerViewModel,
-    onOperationSuccess: (resultWithUiText: ResultWithUiText) -> Unit,
     title: String,
     buttonText: String,
 ) {
@@ -90,31 +83,10 @@ fun EditOrNewPlayerScreen(
     val uiState by editPlayerViewModel.uiState.collectAsState()
     val lazyListState = rememberLazyListState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val snackBarHostState = remember { SnackbarHostState() }
-    LaunchedEffect(uiState.operationResult) {
-        uiState.operationResult?.let { operationResult ->
-            val playerAbbreviatedName = "${
-                uiState.playerFirstName.value.first().uppercase()
-            }. ${uiState.playerLastName.value}"
-            if (operationResult is SuccessResult) {
-                onOperationSuccess(
-                    operationResult.toResultWithUiText(
-                        R.string.player,
-                        playerAbbreviatedName
-                    )
-                )
-                onNavigateBack()
-            } else {
-                snackBarHostState.showSnackbar(
-                    visuals = OperationSnackBarVisuals(
-                        resultWithUiText = operationResult.toResultWithUiText(
-                            R.string.player,
-                            playerAbbreviatedName
-                        ),
-                        duration = SnackbarDuration.Short,
-                    ),
-                )
-                editPlayerViewModel.resetOperationResult()
+    LaunchedEffect(editPlayerViewModel) {
+        editPlayerViewModel.effects.collect { effect ->
+            when (effect) {
+                UiEffect.NavigateBack -> onNavigateBack()
             }
         }
     }
@@ -168,7 +140,9 @@ fun EditOrNewPlayerScreen(
         ),
     )
     Scaffold(
-        snackbarHost = { OperationSnackBarHost(snackBarHostState = snackBarHostState) },
+        snackbarHost = {
+            OperationSnackBarHost(snackBarHostState = LocalSnackbarHostState.current)
+        },
         topBar = {
             MainTopAppBar(
                 title = title,

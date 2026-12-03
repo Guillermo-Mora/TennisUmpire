@@ -9,29 +9,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
-import androidx.navigation3.runtime.result.LocalResultEventBus
-import androidx.navigation3.runtime.result.ResultEffect
-import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.domain.ui_messages.ResultWithUiText
-import com.guimor.tennisumpire.domain.ui_messages.toResultWithUiText
 import com.guimor.tennisumpire.ui.components.rule.RuleDetailsCard
 import com.guimor.tennisumpire.ui.components.rule.RuleTitleCard
+import com.guimor.tennisumpire.ui.components.snackbar_host.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarHost
-import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarVisuals
 import com.guimor.tennisumpire.ui.components.top_bar.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.components.top_bar.TitleCustomTopAppBar
+import com.guimor.tennisumpire.ui.effects.UiEffect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,24 +32,15 @@ fun RuleDetailsScreen(
     onNavigateBack: () -> Unit,
     ruleDetailsViewModel: RuleDetailsViewModel,
     onNavigateToEditRule: (ruleUid: Int) -> Unit,
-    onOperationSuccess: (resultWithUiText: ResultWithUiText) -> Unit,
 ) {
     BackHandler { onNavigateBack() }
     val uiState by ruleDetailsViewModel.uiState.collectAsState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val snackBarHostState = remember { SnackbarHostState() }
-
-    // Observe delete result and show snackbar + navigate back
-    LaunchedEffect(uiState.messageResult) {
-        uiState.messageResult?.let { messageResult ->
-            onOperationSuccess(
-                messageResult.toResultWithUiText(
-                    R.string.rule,
-                    uiState.ruleName
-                )
-            )
-            ruleDetailsViewModel.resetMessageResult()
-            onNavigateBack()
+    LaunchedEffect(ruleDetailsViewModel) {
+        ruleDetailsViewModel.effects.collect { effect ->
+            when (effect) {
+                UiEffect.NavigateBack -> onNavigateBack()
+            }
         }
     }
 
@@ -78,7 +62,9 @@ fun RuleDetailsScreen(
         },
         modifier = Modifier
             .nestedScroll(scrollBehavior.nestedScrollConnection),
-        snackbarHost = { OperationSnackBarHost(snackBarHostState = snackBarHostState) }
+        snackbarHost = {
+            OperationSnackBarHost(snackBarHostState = LocalSnackbarHostState.current)
+        }
     ) { paddingValues ->
         Column(
             modifier = Modifier

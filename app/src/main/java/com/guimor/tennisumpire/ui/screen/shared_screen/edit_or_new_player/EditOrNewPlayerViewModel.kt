@@ -7,16 +7,22 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.guimor.tennisumpire.dependency_injection.MyApplication
-import com.guimor.tennisumpire.domain.operation_result.result_type.FormatError
 import com.guimor.tennisumpire.domain.operation_result.OperationResult
 import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
 import com.guimor.tennisumpire.domain.model.StoredIn
+import com.guimor.tennisumpire.domain.validation.ValidationError
 import com.guimor.tennisumpire.domain.validation.ValidationRules.isNotNumberGreaterThanZero
 import com.guimor.tennisumpire.room_database.player.Player
 import com.guimor.tennisumpire.room_database.player.PlayerRepositoryImpl
+import com.guimor.tennisumpire.ui.effects.UiEffect
+import com.guimor.tennisumpire.ui.effects.UiEffectChannel
+import com.guimor.tennisumpire.ui.messages.EntityType
+import com.guimor.tennisumpire.ui.messages.OperationAction
+import com.guimor.tennisumpire.ui.messages.OperationMessages
+import com.guimor.tennisumpire.ui.messages.UiMessageManager
 import com.guimor.tennisumpire.ui.model.FormFieldData
 import com.guimor.tennisumpire.ui.model.FormFieldDataType
 import com.guimor.tennisumpire.ui.model.getValueOrNull
@@ -35,10 +41,13 @@ class EditOrNewPlayerViewModel(
     override val _uiState: MutableStateFlow<EditOrNewPlayerUiState> = MutableStateFlow(EditOrNewPlayerUiState()),
     override val uiState: StateFlow<EditOrNewPlayerUiState> = _uiState.asStateFlow(),
     private val playerRepository: PlayerRepositoryImpl,
+    private val uiMessageManager: UiMessageManager,
     private val playerUid: Int? = null
 ) : ViewModel(),
     UiStateHolder<EditOrNewPlayerUiState>,
     ValidatableForm {
+    private val uiEffects = UiEffectChannel()
+    val effects = uiEffects.effects
     val debounceValidatePlayerFirstName = validationDebounce { validatePlayerFirstName() }
     val debounceValidatePlayerLastName = validationDebounce { validatePlayerLastName() }
     val debounceValidatePlayerHeight = validationDebounce { validatePlayerHeight() }
@@ -56,6 +65,9 @@ class EditOrNewPlayerViewModel(
             ::validatePlayerWeight,
             onNoErrors = {
                 viewModelScope.launch {
+                    val playerAbbreviatedName = "${
+                        uiState.value.playerFirstName.value.first().uppercase()
+                    }. ${uiState.value.playerLastName.value}"
                     val playerPhotoPersistedUri = uiState.value.playerPhotoUri
                         ?.let { playerPhotoUri ->
                             when (val result =
@@ -66,33 +78,56 @@ class EditOrNewPlayerViewModel(
                                     tempFileUri = playerPhotoUri,
                                 )
                             ) {
-                                is OperationResult.ErrorOperation -> {
-                                    _uiState.update { state -> state.copy(operationResult = result.error) }
+                                is OperationResult.Failure -> {
+                                    uiMessageManager.show(
+                                        OperationMessages.error(
+                                            entityType = EntityType.PLAYER,
+                                            error = result.error,
+                                            name = playerAbbreviatedName
+                                        )
+                                    )
                                     return@launch
                                 }
 
-                                is OperationResult.SuccessOperation -> result.value
+                                is OperationResult.Success -> result.value
                             }
                         }
-                    val operationResult = if (playerUid != null) {
-                        playerRepository.editPlayer(
-                            player = createPlayer(playerPhotoPersistedUri = playerPhotoPersistedUri)
-                        )
+                    val isEditing = playerUid != null
+                    val player = createPlayer(playerPhotoPersistedUri = playerPhotoPersistedUri)
+                    val result = if (isEditing) {
+                        playerRepository.editPlayer(player = player)
                     } else {
-                        playerRepository.insertPlayer(
-                            player = createPlayer(playerPhotoPersistedUri = playerPhotoPersistedUri)
-                        )
+                        playerRepository.insertPlayer(player = player)
                     }
-                    if (operationResult is Error) {
-                        playerPhotoPersistedUri?.let {
-                            MyApplication.appModule.appFileManager.deleteFileIfExists(it)
+                    when (result) {
+                        is OperationResult.Success -> {
+                            uiState.value.oldPlayerEditPhotoUri?.let { oldPlayerEditPhotoUri ->
+                                MyApplication.appModule.appFileManager.deleteFileIfExists(oldPlayerEditPhotoUri)
+                            }
+                            uiMessageManager.show(
+                                OperationMessages.success(
+                                    entityType = EntityType.PLAYER,
+                                    action = if (isEditing) OperationAction.UPDATED
+                                    else OperationAction.CREATED,
+                                    name = playerAbbreviatedName
+                                )
+                            )
+                            uiEffects.send(UiEffect.NavigateBack)
                         }
-                    } else {
-                        uiState.value.oldPlayerEditPhotoUri?.let { oldPlayerEditPhotoUri ->
-                            MyApplication.appModule.appFileManager.deleteFileIfExists(oldPlayerEditPhotoUri)
+
+                        is OperationResult.Failure -> {
+                            playerPhotoPersistedUri?.let {
+                                MyApplication.appModule.appFileManager.deleteFileIfExists(it)
+                            }
+                            uiMessageManager.show(
+                                OperationMessages.error(
+                                    entityType = EntityType.PLAYER,
+                                    error = result.error,
+                                    name = playerAbbreviatedName
+                                )
+                            )
                         }
                     }
-                    _uiState.update { state -> state.copy(operationResult = operationResult) }
                 }
             },
             navigateToFirstError = { firstErrorPosition ->
@@ -103,10 +138,6 @@ class EditOrNewPlayerViewModel(
 
     fun resetScrollToError() {
         _uiState.update { state -> state.copy(scrollToErrorSection = -1) }
-    }
-
-    fun resetOperationResult() {
-        _uiState.update { state -> state.copy(operationResult = null) }
     }
 
     fun setPlayerFirstName(newValue: String) {
@@ -218,7 +249,7 @@ class EditOrNewPlayerViewModel(
             required = true,
             ViewModelHelper.ValidationRule(
                 condition = String::isBlank,
-                error = FormatError.IS_BLANK
+                error = ValidationError.IS_BLANK
             )
         ) { _uiState.update { state -> state.copy(playerFirstName = it) } }
     }
@@ -229,7 +260,7 @@ class EditOrNewPlayerViewModel(
             required = true,
             ViewModelHelper.ValidationRule(
                 condition = String::isBlank,
-                error = FormatError.IS_BLANK
+                error = ValidationError.IS_BLANK
             )
         ) { _uiState.update { state -> state.copy(playerLastName = it) } }
     }
@@ -242,7 +273,7 @@ class EditOrNewPlayerViewModel(
             required = true,
             ViewModelHelper.ValidationRuleType(
                 condition = {it.year == 2026},
-                error = FormatError.IS_BLANK
+                error = ValidationError.IS_BLANK
             )
         )?.let { _uiState.update { state -> state.copy(playerBirthdate = it) } }
     }
@@ -254,7 +285,7 @@ class EditOrNewPlayerViewModel(
             required = false,
             ViewModelHelper.ValidationRule(
                 condition = { it.isNotNumberGreaterThanZero() },
-                error = FormatError.INVALID_NUMBER
+                error = ValidationError.INVALID_NUMBER
             )
         ) { _uiState.update { state -> state.copy(playerHeight = it) } }
     }
@@ -265,7 +296,7 @@ class EditOrNewPlayerViewModel(
             required = false,
             ViewModelHelper.ValidationRule(
                 condition = { it.isNotNumberGreaterThanZero() },
-                error = FormatError.INVALID_NUMBER
+                error = ValidationError.INVALID_NUMBER
             )
         ) { _uiState.update { state -> state.copy(playerWeight = it) } }
     }
@@ -320,8 +351,10 @@ class EditOrNewPlayerViewModel(
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val playerRepository = MyApplication.appModule.playerRepository
+                val uiMessageManager = MyApplication.appModule.uiMessageManager
                 EditOrNewPlayerViewModel(
                     playerRepository = playerRepository,
+                    uiMessageManager = uiMessageManager,
                     playerUid = playerUid
                 )
             }

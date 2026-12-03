@@ -1,19 +1,18 @@
 package com.guimor.tennisumpire.view_model
 
-import com.guimor.tennisumpire.domain.operation_result.result_type.ErrorResult
-import com.guimor.tennisumpire.domain.operation_result.result_type.FormatError
+import com.guimor.tennisumpire.domain.validation.ValidationError
 import com.guimor.tennisumpire.ui.model.FormFieldData
 import com.guimor.tennisumpire.ui.model.FormFieldDataType
 
 object ViewModelHelper {
     data class ValidationRule(
         val condition: (fieldValue: String) -> Boolean,
-        val error: ErrorResult
+        val error: ValidationError
     )
 
     data class ValidationRuleType<T>(
         val condition: (fieldValue: T) -> Boolean,
-        val error: ErrorResult
+        val error: ValidationError
     )
 
     private fun validateField(
@@ -23,7 +22,7 @@ object ViewModelHelper {
     ): FormFieldData? {
         val fieldValue = formFieldData.value
         if (!required && fieldValue.isEmpty()) return null
-        if (required && fieldValue.isEmpty()) return formFieldData.copy(error = FormatError.IS_REQUIRED)
+        if (required && fieldValue.isEmpty()) return formFieldData.copy(error = ValidationError.IS_REQUIRED)
         validationRules.forEach {
             if (it.condition(fieldValue)) {
                 return formFieldData.copy(error = it.error)
@@ -39,7 +38,7 @@ object ViewModelHelper {
     ): FormFieldDataType<T>? {
         val fieldValue = formFieldData.value
         if (!required && fieldValue == null) return null
-        if (required && fieldValue == null) return formFieldData.copy(error = FormatError.IS_REQUIRED)
+        if (required && fieldValue == null) return formFieldData.copy(error = ValidationError.IS_REQUIRED)
         if (fieldValue == null) return null
         validationRules.forEach {
             if (it.condition(fieldValue)) {

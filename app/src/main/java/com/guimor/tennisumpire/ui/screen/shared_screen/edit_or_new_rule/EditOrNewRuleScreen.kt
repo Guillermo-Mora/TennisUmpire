@@ -18,8 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -44,22 +42,21 @@ import com.guimor.tennisumpire.domain.model.rule.RuleSetType
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType.BEST_OF
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType.FIXED_QUANTITY
 import com.guimor.tennisumpire.domain.model.rule.RuleTiebreakDecider
-import com.guimor.tennisumpire.domain.operation_result.result_type.SuccessResult
-import com.guimor.tennisumpire.domain.ui_messages.ResultWithUiText
-import com.guimor.tennisumpire.domain.ui_messages.toResultWithUiText
 import com.guimor.tennisumpire.room_database.rule.FakeRuleRepository
 import com.guimor.tennisumpire.ui.components.form.FormInformativeText
 import com.guimor.tennisumpire.ui.components.form.FormNumberPicker
 import com.guimor.tennisumpire.ui.components.form.FormSingleChoiceSegmentedButtonRow
 import com.guimor.tennisumpire.ui.components.form.FormSwitch
 import com.guimor.tennisumpire.ui.components.form.FormTextField
+import com.guimor.tennisumpire.ui.components.snackbar_host.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarHost
-import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarVisuals
 import com.guimor.tennisumpire.ui.components.spacer.BigSpacer
 import com.guimor.tennisumpire.ui.components.spacer.DefaultSpacer
 import com.guimor.tennisumpire.ui.components.top_bar.MainTopAppBar
 import com.guimor.tennisumpire.ui.components.top_bar.NavigateBackIconButton
+import com.guimor.tennisumpire.ui.effects.UiEffect
 import com.guimor.tennisumpire.ui.icons.assignmentIcon
+import com.guimor.tennisumpire.ui.messages.UiMessageManager
 import com.guimor.tennisumpire.ui.model.SegmentedButtonOption
 import kotlinx.coroutines.launch
 
@@ -68,7 +65,6 @@ import kotlinx.coroutines.launch
 fun EditOrNewRuleScreen(
     onNavigateBack: () -> Unit,
     editOrNewRuleViewModel: EditOrNewRuleViewModel,
-    onOperationSuccess: (resultWithUiText: ResultWithUiText) -> Unit,
     title: String,
     buttonText: String,
 ) {
@@ -77,29 +73,11 @@ fun EditOrNewRuleScreen(
     }
     val uiState by editOrNewRuleViewModel.uiState.collectAsState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val snackBarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(uiState.operationResult) {
-        uiState.operationResult?.let { operationResult ->
-            if (operationResult is SuccessResult) {
-                onOperationSuccess(
-                    operationResult.toResultWithUiText(
-                        R.string.rule,
-                        uiState.ruleName.value
-                    )
-                )
-                onNavigateBack()
-            } else {
-                snackBarHostState.showSnackbar(
-                    visuals = OperationSnackBarVisuals(
-                        resultWithUiText = operationResult.toResultWithUiText(
-                            R.string.rule,
-                            uiState.ruleName.value
-                        ),
-                        duration = SnackbarDuration.Short,
-                    ),
-                )
-                editOrNewRuleViewModel.resetOperationResult()
+    LaunchedEffect(editOrNewRuleViewModel) {
+        editOrNewRuleViewModel.effects.collect { effect ->
+            when (effect) {
+                UiEffect.NavigateBack -> onNavigateBack()
             }
         }
     }
@@ -115,7 +93,9 @@ fun EditOrNewRuleScreen(
     )
     val ruleNameRequester = remember { BringIntoViewRequester() }
     Scaffold(
-        snackbarHost = { OperationSnackBarHost(snackBarHostState = snackBarHostState) },
+        snackbarHost = {
+            OperationSnackBarHost(snackBarHostState = LocalSnackbarHostState.current)
+        },
         topBar = {
             MainTopAppBar(
                 title = title,
@@ -508,10 +488,10 @@ private fun EditOrNewRuleScreenPreview() {
             onNavigateBack = {},
             editOrNewRuleViewModel = viewModel {
                 EditOrNewRuleViewModel(
-                    ruleRepository = FakeRuleRepository()
+                    ruleRepository = FakeRuleRepository(),
+                    uiMessageManager = UiMessageManager()
                 )
             },
-            onOperationSuccess = {},
             title = "New Rule",
             buttonText = "Create rule"
         )
