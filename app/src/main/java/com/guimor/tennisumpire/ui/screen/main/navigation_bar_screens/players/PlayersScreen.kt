@@ -95,7 +95,7 @@ fun PlayersScreen(
                         },
                         onClickPlayerProfile = { onNavigateToPlayerProfile(player.uid) },
                         onClickDeletePlayer = { viewModel.deletePlayer(playerUid = player.uid) },
-                        onClickEditPlayer = { onNavigateToEditPlayer(player.uid) }
+                        onClickEditPlayer = { onNavigateToEditPlayer(player.uid, "list") }
                     )
                     //Spacer so on the last registry you can access the actions button. Because
                     // the floating action button can cover it otherwise.
@@ -125,7 +125,7 @@ fun PlayersScreenPreview() {
                         playerRepository = FakePlayerRepository()
                     )
                 },
-                onNavigateToEditPlayer = {},
+                onNavigateToEditPlayer = { _, _ -> },
                 onNavigateToPlayerProfile = {},
                 onOperationResult = {},
             )
