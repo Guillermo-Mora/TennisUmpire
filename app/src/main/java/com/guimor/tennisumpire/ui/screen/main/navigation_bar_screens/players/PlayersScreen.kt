@@ -38,11 +38,11 @@ import com.guimor.tennisumpire.ui.icons.person_addIcon
 @Composable
 fun PlayersScreen(
     onNavigateBack: () -> Unit,
-    onNavigateToEditPlayer: (playerUid: Int) -> Unit,
-    onNavigateToPlayerProfile: (playerUid: Int) -> Unit,
+    onNavigateToEditPlayer: (Int, String) -> Unit,
+    onNavigateToPlayerProfile: (Int) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     viewModel: PlayersViewModel = viewModel(factory = PlayersViewModel.Factory),
-    onOperationResult: (resultWithUiText: ResultWithUiText) -> Unit,
+    onOperationResult: (ResultWithUiText) -> Unit,
 ) {
     //Importante saber esto para más adelante
     //Si añades búsqueda o filtros: deberás recrear el Pager con flatMapLatest

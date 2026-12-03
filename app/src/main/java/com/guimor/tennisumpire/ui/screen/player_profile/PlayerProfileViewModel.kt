@@ -7,7 +7,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.guimor.tennisumpire.dependency_injection.MyApplication
 import com.guimor.tennisumpire.room_database.player.PlayerRepository
-import com.guimor.tennisumpire.domain.operation_result.result_type.ResultType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -42,7 +41,7 @@ class PlayerProfileViewModel(
         }
     }
 
-    fun deletePlayer(playerUid: Int) {
+    fun deletePlayer() {
         viewModelScope.launch {
             val playerAbbreviatedName = playerRepository.getPlayer(playerUid).let {
                 "${it.firstName.first().uppercase()}. ${it.lastName}"
@@ -50,7 +49,7 @@ class PlayerProfileViewModel(
             playerRepository.deletePlayer(playerUid).also { messageResult ->
                 _uiState.update { state ->
                     state.copy(
-                        messageResult = messageResult,
+                        operationResult = messageResult,
                         playerOperationAbbreviatedName = playerAbbreviatedName
                     )
                 }
@@ -61,7 +60,7 @@ class PlayerProfileViewModel(
     fun resetMessageResult() {
         _uiState.update { state ->
             state.copy(
-                messageResult = null,
+                operationResult = null,
                 playerOperationAbbreviatedName = null
             )
         }

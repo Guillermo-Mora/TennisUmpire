@@ -31,7 +31,7 @@ class PlayerRepositoryImpl(
         return playerDao.getPlayer(playerUid)
     }
 
-    override fun getPlayerFlow(playerUid: Int): Flow<Player> {
+    override fun getPlayerFlow(playerUid: Int): Flow<Player?> {
         return playerDao.getPlayerFlow(playerUid)
     }
 

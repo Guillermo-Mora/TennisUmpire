@@ -7,9 +7,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
@@ -30,18 +28,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.result.LocalResultEventBus
-import androidx.navigation3.runtime.result.ResultEffect
 import androidx.navigation3.ui.NavDisplay
 import com.guimor.tennisumpire.R
+import com.guimor.tennisumpire.domain.operation_result.result_type.DatabaseSuccess
+import com.guimor.tennisumpire.domain.operation_result.result_type.SuccessResult
 import com.guimor.tennisumpire.domain.ui_messages.ResultWithUiText
 import com.guimor.tennisumpire.domain.ui_messages.toResultWithUiText
 import com.guimor.tennisumpire.ui.components.player.PlayerTitleCard
 import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarHost
 import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarVisuals
+import com.guimor.tennisumpire.ui.components.snackbar_host.ResultEffectShow
+import com.guimor.tennisumpire.ui.components.snackbar_host.ResultKeys
 import com.guimor.tennisumpire.ui.components.top_bar.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.components.top_bar.TitleCustomTopAppBar
 import com.guimor.tennisumpire.ui.navigation.Navigator
@@ -88,29 +87,42 @@ fun PlayerProfileScreen(
     var selectedDestination by rememberSaveable { mutableIntStateOf(startDestination.ordinal) }
     val snackBarHostState = remember { SnackbarHostState() }
 
+    ResultEffectShow(
+        snackBarHostState = snackBarHostState,
+        resultKey = ResultKeys.PLAYER_PROFILE
+    )
+
     // Observe delete result and show snackbar + navigate back
-    LaunchedEffect(uiState.messageResult) {
-        uiState.messageResult?.let { messageResult ->
-            onOperationSuccess(
-                messageResult.toResultWithUiText(
-                    R.string.player,
-                    uiState.playerOperationAbbreviatedName
-                )
-            )
+    LaunchedEffect(uiState.operationResult) {
+        uiState.operationResult?.let { operationResult ->
+            if (operationResult is SuccessResult) {
+                when(operationResult) {
+                    DatabaseSuccess.REGISTRY_DELETED -> {
+                        onOperationSuccess(
+                            operationResult.toResultWithUiText(
+                                R.string.player,
+                                uiState.playerOperationAbbreviatedName
+                            )
+                        )
+                        onNavigateBack()
+                    }
+                    else -> {}
+                }
+            }
             playerProfileViewModel.resetMessageResult()
-            onNavigateBack()
         }
     }
 
     Scaffold(
+        snackbarHost = { OperationSnackBarHost(snackBarHostState = snackBarHostState) },
         topBar = {
             TitleCustomTopAppBar(
                 titleContent = {
                     PlayerTitleCard(
                         player = uiState.player,
                         onClickToggleAddPlayerToFavourites = { playerProfileViewModel.toggleAddPlayerToFavourites() },
-                        onClickEditPlayer = { onNavigateToEditPlayer(uiState.player?.uid ?: 0) },
-                        onClickDeletePlayer = { playerProfileViewModel.deletePlayer(uiState.player?.uid ?: 0) },
+                        onClickEditPlayer = { onNavigateToEditPlayer(playerProfileViewModel.playerUid) },
+                        onClickDeletePlayer = { playerProfileViewModel.deletePlayer() },
                     )
                 },
                 navigationIcon = {
@@ -129,7 +141,6 @@ fun PlayerProfileScreen(
                 )
             )
         },
-        snackbarHost = { OperationSnackBarHost(snackBarHostState = snackBarHostState) }
     ) { paddingValues ->
         Column(
             modifier = Modifier

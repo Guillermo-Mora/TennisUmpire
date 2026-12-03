@@ -15,6 +15,7 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.guimor.tennisumpire.preferences_data_store.PreferencesDataStoreViewModel
+import com.guimor.tennisumpire.ui.components.snackbar_host.ResultKeys
 import com.guimor.tennisumpire.ui.screen.edit_player.EditPlayerScreen
 import com.guimor.tennisumpire.ui.screen.edit_rule.EditRuleScreen
 import com.guimor.tennisumpire.ui.screen.main.MainScreen
@@ -70,8 +71,13 @@ fun NavigationRoot(
                 onNavigateToNewMatch = { navigator.navigate(NavRoutesRoot.NewMatch) },
                 onNavigateToNewResult = { navigator.navigate(NavRoutesRoot.NewResult) },
                 onNavigateToNewPlayer = { navigator.navigate(NavRoutesRoot.NewPlayer) },
-                onNavigateToEditPlayer = { playerUid ->
-                    navigator.navigate(NavRoutesRoot.EditPlayer(playerUid))
+                onNavigateToEditPlayer = { playerUid, previousScreen ->
+                    navigator.navigate(
+                        NavRoutesRoot.EditPlayer(
+                            playerUid,
+                            previousScreen
+                        )
+                    )
                 },
                 onNavigateToPlayerProfile = { playerUid ->
                     navigator.navigate(NavRoutesRoot.PlayerProfile(playerUid))
@@ -105,7 +111,7 @@ fun NavigationRoot(
             NewPlayerScreen(
                 onOperationSuccess = { result ->
                     resultBus.sendResult(
-                        resultKey = "result",
+                        resultKey = ResultKeys.MAIN,
                         result = result
                     )
                 },
@@ -116,10 +122,12 @@ fun NavigationRoot(
         entry<NavRoutesRoot.EditPlayer> { navEntry ->
             val resultBus = LocalResultEventBus.current
             val playerUid = navEntry.playerUid
+            val previousScreen = navEntry.previousScreen
             EditPlayerScreen(
                 onOperationSuccess = { result ->
                     resultBus.sendResult(
-                        resultKey = "result",
+                        resultKey = if (previousScreen == "profile") ResultKeys.PLAYER_PROFILE
+                        else ResultKeys.MAIN,
                         result = result
                     )
                 },
@@ -140,11 +148,16 @@ fun NavigationRoot(
                         .Factory(playerUid = playerUid)
                 ),
                 onNavigateToEditPlayer = { playerUid ->
-                    navigator.navigate(NavRoutesRoot.EditPlayer(playerUid))
+                    navigator.navigate(
+                        route = NavRoutesRoot.EditPlayer(
+                            playerUid = playerUid,
+                            previousScreen = "profile"
+                        )
+                    )
                 },
                 onOperationSuccess = { result ->
                     resultBus.sendResult(
-                        resultKey = "result",
+                        resultKey = ResultKeys.MAIN,
                         result = result
                     )
                 }
@@ -160,7 +173,7 @@ fun NavigationRoot(
                 ),
                 onOperationSuccess = { result ->
                     resultBus.sendResult(
-                        resultKey = "result",
+                        resultKey = ResultKeys.MAIN,
                         result = result
                     )
                 }
@@ -177,7 +190,7 @@ fun NavigationRoot(
                 ),
                 onOperationSuccess = { result ->
                     resultBus.sendResult(
-                        resultKey = "result",
+                        resultKey = ResultKeys.MAIN,
                         result = result
                     )
                 }
@@ -197,7 +210,7 @@ fun NavigationRoot(
                 },
                 onOperationSuccess = { result ->
                     resultBus.sendResult(
-                        resultKey = "result",
+                        resultKey = ResultKeys.MAIN,
                         result = result
                     )
                 }

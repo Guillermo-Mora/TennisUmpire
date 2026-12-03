@@ -6,6 +6,6 @@ import com.guimor.tennisumpire.ui_state.BaseUiState
 
 data class PlayerProfileUiState(
     val player: Player? = null,
-    val messageResult: ResultType? = null,
+    val operationResult: ResultType? = null,
     val playerOperationAbbreviatedName: String? = null
 ) : BaseUiState()

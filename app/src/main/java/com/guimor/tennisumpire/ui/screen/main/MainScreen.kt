@@ -15,7 +15,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -31,14 +30,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.result.LocalResultEventBus
-import androidx.navigation3.runtime.result.ResultEffect
 import androidx.navigation3.ui.NavDisplay
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.domain.ui_messages.ResultWithUiText
 import com.guimor.tennisumpire.ui.components.navigation_bar.BaseNavigationBarItem
 import com.guimor.tennisumpire.ui.components.navigation_bar.BaseNavigationBarItemData
 import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarHost
-import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarVisuals
+import com.guimor.tennisumpire.ui.components.snackbar_host.ResultEffectShow
+import com.guimor.tennisumpire.ui.components.snackbar_host.ResultKeys
 import com.guimor.tennisumpire.ui.components.top_bar.MainTopAppBar
 import com.guimor.tennisumpire.ui.icons.assignmentFilledIcon
 import com.guimor.tennisumpire.ui.icons.assignmentIcon
@@ -87,11 +85,11 @@ fun MainScreen(
     onNavigateToNewMatch: () -> Unit,
     onNavigateToNewResult: () -> Unit,
     onNavigateToNewPlayer: () -> Unit,
-    onNavigateToEditPlayer: (playerUid: Int) -> Unit,
-    onNavigateToPlayerProfile: (playerUid: Int) -> Unit,
+    onNavigateToEditPlayer: (Int, String) -> Unit,
+    onNavigateToPlayerProfile: (Int) -> Unit,
     onNavigateToNewRule: () -> Unit,
-    onNavigateToEditRule: (ruleUid: Int) -> Unit,
-    onNavigateToRuleDetails: (ruleUid: Int) -> Unit
+    onNavigateToEditRule: (Int) -> Unit,
+    onNavigateToRuleDetails: (Int) -> Unit
 ) {
     val topLevelRoutes = setOf(
         NavRoutesMain.Matches,
@@ -156,14 +154,14 @@ fun MainScreen(
                 scrollBehavior = playersScrollBehavior,
                 onOperationResult = { result ->
                     resultBus.sendResult(
-                        resultKey = "result",
+                        resultKey = ResultKeys.MAIN,
                         result = result
                     )
                 },
                 onNavigateBack = {
                     mainViewModel.changeMainScreen(navigator.goBackAndGetNewRoute())
                 },
-                onNavigateToEditPlayer = { playerUid -> onNavigateToEditPlayer(playerUid) },
+                onNavigateToEditPlayer = { playerUid, previousScreen -> onNavigateToEditPlayer(playerUid, previousScreen) },
                 onNavigateToPlayerProfile = { playerUid -> onNavigateToPlayerProfile(playerUid) }
             )
         }
@@ -176,7 +174,7 @@ fun MainScreen(
                 },
                 onOperationResult = { result ->
                     resultBus.sendResult(
-                        resultKey = "result",
+                        resultKey = ResultKeys.MAIN,
                         result = result
                     )
                 },
@@ -188,14 +186,10 @@ fun MainScreen(
     }
     val snackBarHostState = remember { SnackbarHostState() }
     val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
-    ResultEffect<ResultWithUiText>(resultKey = "result") { result ->
-        snackBarHostState.showSnackbar(
-            visuals = OperationSnackBarVisuals(
-                resultWithUiText = result,
-                duration = SnackbarDuration.Short
-            ),
-        )
-    }
+    ResultEffectShow(
+        snackBarHostState = snackBarHostState,
+        resultKey = ResultKeys.MAIN
+    )
 
     fun isScreenSelected(route: NavKey) = navigationState.topLevelRoute == route
     Scaffold(

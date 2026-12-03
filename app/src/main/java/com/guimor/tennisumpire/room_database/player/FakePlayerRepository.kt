@@ -76,7 +76,7 @@ class FakePlayerRepository : PlayerRepository {
         )
     }
 
-    override fun getPlayerFlow(playerUid: Int): Flow<Player> {
+    override fun getPlayerFlow(playerUid: Int): Flow<Player?> {
         return flowOf(
             Player(
                 uid = 19,

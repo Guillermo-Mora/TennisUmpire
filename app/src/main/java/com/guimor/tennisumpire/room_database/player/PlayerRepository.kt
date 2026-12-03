@@ -8,7 +8,7 @@ interface PlayerRepository {
     fun getAllPlayers(): PagingSource<Int, Player>
     suspend fun insertPlayer(player: Player): ResultType
     suspend fun getPlayer(playerUid: Int): Player
-    fun getPlayerFlow(playerUid: Int): Flow<Player>
+    fun getPlayerFlow(playerUid: Int): Flow<Player?>
     suspend fun deletePlayer(playerUid: Int): ResultType
     suspend fun editPlayer(player: Player): ResultType
     suspend fun toggleAddPlayerToFavourites(playerUid: Int)
