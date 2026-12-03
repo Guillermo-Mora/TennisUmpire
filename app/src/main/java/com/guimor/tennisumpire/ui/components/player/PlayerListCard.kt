@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
 import com.guimor.tennisumpire.room_database.player.Player
 import com.guimor.tennisumpire.ui.icons.article_personIcon
@@ -99,7 +100,7 @@ fun PlayerListCard(
                     ) {
                         AsyncImage(
                             model = it,
-                            contentDescription = "Player image",
+                            contentDescription = stringResource(R.string.content_description_player_image),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxSize()
@@ -109,7 +110,7 @@ fun PlayerListCard(
                     }
                 } ?: Icon(
                     imageVector = personFilledIcon,
-                    contentDescription = "Player image",
+                    contentDescription = stringResource(R.string.content_description_player_image),
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier
                         .fillMaxSize()
@@ -133,7 +134,11 @@ fun PlayerListCard(
                         .height(23.dp)
                 ) {
                     Text(
-                        text = "${player.firstName.first()}. ${player.lastName}",
+                        text = stringResource(
+                            R.string.player_short_name,
+                            player.firstName.first().toString(),
+                            player.lastName
+                        ),
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1,
                         fontWeight = FontWeight.SemiBold,
@@ -163,7 +168,7 @@ fun PlayerListCard(
                                     PlayerGender.MALE -> maleIcon
                                     PlayerGender.FEMALE -> femaleIcon
                                 },
-                                contentDescription = "Player gender",
+                                contentDescription = stringResource(R.string.content_description_player_gender),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .size(15.dp)
@@ -187,7 +192,7 @@ fun PlayerListCard(
                         ) {
                             Image(
                                 painter = painterResource(country.flag),
-                                contentDescription = "Country",
+                                contentDescription = stringResource(R.string.content_description_country),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -226,7 +231,7 @@ fun PlayerListCard(
                         ) {
                             Icon(
                                 imageVector = cakeFilledIcon,
-                                contentDescription = "Player age",
+                                contentDescription = stringResource(R.string.content_description_player_age),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .size(15.dp)
@@ -258,7 +263,7 @@ fun PlayerListCard(
                     imageVector =
                         if (player.favourite) starFilledIcon
                         else starIcon,
-                    contentDescription = "Toggle add to favourites",
+                    contentDescription = stringResource(R.string.content_description_toggle_favourite),
                     tint =
                         if (player.favourite) MaterialTheme.colorScheme.tertiary
                         else LocalContentColor.current,
@@ -270,7 +275,7 @@ fun PlayerListCard(
                     onClickDelete = { onClickDeletePlayer?.invoke() },
                     onClickEdit = { onClickEditPlayer?.invoke() },
                     detailsSection = DetailsSection(
-                        text = "Profile",
+                        text = R.string.player_profile,
                         icon = article_personIcon,
                         onClickDetails = {onClickPlayerProfile?.invoke()}
                     ),
@@ -294,7 +299,7 @@ fun PlayerListCard(
                     ) {
                         Icon(
                             imageVector = more_vertIcon,
-                            contentDescription = "Player options"
+                            contentDescription = stringResource(R.string.content_description_player_options)
                         )
                     }
                 }

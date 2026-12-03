@@ -18,11 +18,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.room_database.player.FakePlayerRepository
 import com.guimor.tennisumpire.ui.components.player.PlayerListCard
 import com.guimor.tennisumpire.ui.components.text.textEmptyListAction
@@ -43,6 +45,8 @@ fun PlayersScreen(
     // sobre el texto de búsqueda, y pasar el parámetro al DAO.
     BackHandler { onNavigateBack() }
     val players = viewModel.players.collectAsLazyPagingItems()
+    val noPlayersTitle = stringResource(R.string.no_players_yet)
+    val tapToAddPlayerText = stringResource(R.string.tap_to_add_player)
     Column(
         modifier = Modifier
             .fillMaxWidth(),
@@ -58,8 +62,8 @@ fun PlayersScreen(
         ) {
             textEmptyListAction(
                 itemCount = players.itemCount,
-                title = "No players yet",
-                actionText = "Tap the+button to add a player",
+                title = noPlayersTitle,
+                actionText = tapToAddPlayerText,
                 icon = person_addIcon
             )
             items(

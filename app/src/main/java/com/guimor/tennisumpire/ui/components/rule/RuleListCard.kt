@@ -17,8 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.room_database.rule.Rule
 import com.guimor.tennisumpire.ui.components.player.CardBottomSheet
 import com.guimor.tennisumpire.ui.components.player.DetailsSection
@@ -84,7 +86,7 @@ fun RuleListCard(
                     imageVector =
                         if (rule.favourite) starFilledIcon
                         else starIcon,
-                    contentDescription = "Toggle add to favourites",
+                    contentDescription = stringResource(R.string.content_description_toggle_favourite),
                     tint =
                         if (rule.favourite) MaterialTheme.colorScheme.tertiary
                         else LocalContentColor.current,
@@ -96,7 +98,7 @@ fun RuleListCard(
                     onClickDelete = { onClickDeleteRule?.invoke() },
                     onClickEdit = { onClickEditRule?.invoke() },
                     detailsSection = DetailsSection(
-                        text = "Details",
+                        text = R.string.details,
                         icon = articleIcon,
                         onClickDetails = { onClickRuleDetails?.invoke() }
                     ),
@@ -120,7 +122,7 @@ fun RuleListCard(
                     ) {
                         Icon(
                             imageVector = more_vertIcon,
-                            contentDescription = "Rule options"
+                            contentDescription = stringResource(R.string.content_description_rule_options)
                         )
                     }
                 }

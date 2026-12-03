@@ -21,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
@@ -42,25 +43,25 @@ fun PlayerFullProfileCard(
 ) {
     DetailsCard {
         DetailsCardEntry(
-            definition = "Full name"
+            definition = stringResource(R.string.player_full_name)
         ) {
             TextOneLine("${player?.firstName} ${player?.lastName}")
         }
         player?.gender?.let { gender ->
             DetailsCardEntry(
-                definition = "Gender"
+                definition = stringResource(R.string.player_gender)
             ) {
                 Icon(
                     imageVector = if (gender == PlayerGender.MALE) maleIcon else femaleIcon,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp)
                 )
-                TextOneLine(if (gender == PlayerGender.MALE) "Male" else "Female")
+                TextOneLine(stringResource(gender.displayName))
             }
         }
         player?.country?.let { country ->
             DetailsCardEntry(
-                definition = "Country"
+                definition = stringResource(R.string.player_country)
             ) {
                 Box(
                     modifier = Modifier
@@ -68,7 +69,7 @@ fun PlayerFullProfileCard(
                 ) {
                     Image(
                         painter = painterResource(country.flag),
-                        contentDescription = "Country",
+                        contentDescription = stringResource(R.string.content_description_country),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxSize()
@@ -79,30 +80,52 @@ fun PlayerFullProfileCard(
             }
         }
         player?.birthdate?.let { birthdate ->
-            val age = Period.between(birthdate, LocalDate.now()).years.toString()
+            val age = Period.between(birthdate, LocalDate.now()).years
             DetailsCardEntry(
-                definition = "Age"
+                definition = stringResource(R.string.player_age)
             ) {
-                TextOneLine("$age (${birthdate.format(DateTimeFormatter.ofPattern("yyyy/MM/dd"))})")
+                TextOneLine(
+                    stringResource(
+                        R.string.player_age_with_birthdate,
+                        age,
+                        birthdate.format(
+                            DateTimeFormatter.ofPattern(
+                                stringResource(R.string.date_display_pattern)
+                            )
+                        )
+                    )
+                )
             }
         }
         player?.height?.let { height ->
             DetailsCardEntry(
-                definition = "Height"
+                definition = stringResource(R.string.player_height)
             ) {
-                TextOneLine("$height cm")
+                TextOneLine(
+                    stringResource(
+                        R.string.measurement_value_with_unit,
+                        height.toString(),
+                        stringResource(R.string.unit_centimeters)
+                    )
+                )
             }
         }
         player?.weight?.let { weight ->
             DetailsCardEntry(
-                definition = "Weight"
+                definition = stringResource(R.string.player_weight)
             ) {
-                TextOneLine("$weight kg")
+                TextOneLine(
+                    stringResource(
+                        R.string.measurement_value_with_unit,
+                        weight.toString(),
+                        stringResource(R.string.unit_kilograms)
+                    )
+                )
             }
         }
         player?.dominantHand?.let { dominantHand ->
             DetailsCardEntry(
-                definition = "Dominant hand"
+                definition = stringResource(R.string.player_dominant_hand)
             ) {
                 Icon(
                     imageVector = pan_toolIcon,
@@ -111,21 +134,21 @@ fun PlayerFullProfileCard(
                     else Modifier.size(18.dp),
                     contentDescription = null,
                 )
-                TextOneLine(if (dominantHand == PlayerDominantHand.RIGHT) "Right" else "Left")
+                TextOneLine(stringResource(dominantHand.displayName))
             }
         }
         player?.backhand?.let { backhand ->
             DetailsCardEntry(
-                definition = "Backhand"
+                definition = stringResource(R.string.player_backhand)
             ) {
                 Icon(
                     imageVector = if (backhand == PlayerBackhand.TWO_HANDED) sign_languageIcon
                     else pan_toolIcon,
-                    contentDescription = "Male",
+                    contentDescription = null,
                     modifier = Modifier
                         .size(18.dp)
                 )
-                TextOneLine(if (backhand == PlayerBackhand.TWO_HANDED) "Two-Handed" else "One-Handed")
+                TextOneLine(stringResource(backhand.displayName))
             }
         }
     }

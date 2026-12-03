@@ -133,15 +133,15 @@ fun EditOrNewRuleScreen(
                         formFieldData = uiState.ruleName,
                         icon = assignmentIcon,
                         onValueChange = editOrNewRuleViewModel::setRuleName,
-                        label = "Rule name",
-                        placeholder = "My rule",
+                        label = stringResource(R.string.rule_name),
+                        placeholder = stringResource(R.string.rule_name_placeholder),
                         required = true,
                         modifier = Modifier
                             .bringIntoViewRequester(ruleNameRequester)
                     )
                     DefaultSpacer()
                     FormSingleChoiceSegmentedButtonRow(
-                        label = "Sets quantity",
+                        label = stringResource(R.string.rule_sets_quantity),
                         selectedOption = uiState.ruleSetsQuantityType,
                         options = ruleSetsQuantityTypeOptions,
                         onClick = editOrNewRuleViewModel::setSetsQuantityType,
@@ -189,10 +189,10 @@ fun EditOrNewRuleScreen(
                 HorizontalDivider()
                 RuleSection {
                     DefaultSpacer()
-                    SectionHeaderText("Deciding set rules")
+                    SectionHeaderText(stringResource(R.string.rule_deciding_set_rules))
                     DefaultSpacer()
                     FormSwitch(
-                        label = "Deciding set rules are different",
+                        label = stringResource(R.string.rule_deciding_set_rules_are_different),
                         checked = uiState.areDecidingSetRulesDifferent,
                         enabled = uiState.ruleSetsQuantityType == BEST_OF &&
                                 uiState.ruleSetsQuantity > 1,
@@ -306,68 +306,72 @@ private fun SetsSection(
     canDecrementNumber: (Int) -> Boolean,
     canIncrementNumber: (Int) -> Boolean
 ) {
-    val prefix = "Deciding set - "
     fun stringValue(common: String, deciding: String) = if (isDecidingSet) deciding else common
     val setTypeOptions = listOf(
         SegmentedButtonOption(
-            label = stringResource(R.string.games),
+            label = stringResource(RuleSetType.GAMES.displayName),
             value = RuleSetType.GAMES
         ),
         SegmentedButtonOption(
-            label = stringResource(R.string.tiebreak),
+            label = stringResource(RuleSetType.TIEBREAK.displayName),
             value = RuleSetType.TIEBREAK
         ),
     )
     val setDeciderOptions = listOf(
         SegmentedButtonOption(
-            label = "Tiebreak",
+            label = stringResource(RuleSetDecider.TIEBREAK.displayName),
             value = RuleSetDecider.TIEBREAK
         ),
         SegmentedButtonOption(
-            label = "2 games difference",
+            label = stringResource(RuleSetDecider.TWO_GAMES_DIFFERENCE.displayName),
             value = RuleSetDecider.TWO_GAMES_DIFFERENCE
         ),
     )
     val onGameDeuceOptions = listOf(
         SegmentedButtonOption(
-            label = stringResource(R.string.advantage),
+            label = stringResource(RuleOnGameDeuce.ADVANTAGE.displayName),
             value = RuleOnGameDeuce.ADVANTAGE
         ),
         SegmentedButtonOption(
-            label = stringResource(R.string.golden_point),
+            label = stringResource(RuleOnGameDeuce.GOLDEN_POINT.displayName),
             value = RuleOnGameDeuce.GOLDEN_POINT
         ),
         SegmentedButtonOption(
-            label = stringResource(R.string.star_point),
+            label = stringResource(RuleOnGameDeuce.STAR_POINT.displayName),
             value = RuleOnGameDeuce.STAR_POINT
         ),
     )
     val tiebreakDeciderOptions = listOf(
         SegmentedButtonOption(
-            label = "Two points difference",
+            label = stringResource(RuleTiebreakDecider.TWO_POINTS_DIFFERENCE.displayName),
             value = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE
         ),
         SegmentedButtonOption(
-            label = "Golden point",
+            label = stringResource(RuleTiebreakDecider.GOLDEN_POINT.displayName),
             value = RuleTiebreakDecider.GOLDEN_POINT
         ),
     )
     val servingOrderOptionsSets = listOf<SegmentedButtonOption<RuleServerChangesOn>>(
         SegmentedButtonOption(
-            label = "Every N",
+            label = stringResource(R.string.rule_serving_order_every_n),
             value = RuleServerChangesOn.EveryQuantity(1)
         ),
         SegmentedButtonOption(
-            label = "1st once, then every N",
+            label = stringResource(R.string.rule_serving_order_one_then_every_n),
             value = RuleServerChangesOn.OneThenEveryQuantity(2)
         ),
     )
     RuleSection {
         DefaultSpacer()
-        SectionHeaderText(stringValue(common = "Sets rules", deciding = "${prefix}Set rules"))
+        SectionHeaderText(
+            stringValue(
+                common = stringResource(R.string.rule_sets_rules),
+                deciding = stringResource(R.string.rule_deciding_set_sets_rules)
+            )
+        )
         DefaultSpacer()
         FormSingleChoiceSegmentedButtonRow(
-            label = "Sets type",
+            label = stringResource(R.string.rule_sets_type),
             selectedOption = setType,
             options = setTypeOptions,
             onClick = { setSetType(it) },
@@ -377,20 +381,20 @@ private fun SetsSection(
             FormNumberPicker(
                 value = gamesPerSet,
                 onValueChange = { setGamesPerSet(it) },
-                label = "Games per set",
+                label = stringResource(R.string.rule_games_per_set),
                 enabledRemove = canDecrementNumber(gamesPerSet),
                 enabledAdd = canIncrementNumber(gamesPerSet),
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
-                label = "Set decider on maximum games draw",
+                label = stringResource(R.string.rule_set_decider_on_max_games_draw),
                 selectedOption = setDecider,
                 options = setDeciderOptions,
                 onClick = { setSetDecider(it) },
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
-                label = "Serve rotation",
+                label = stringResource(R.string.rule_serve_rotation),
                 selectedOption = setsServerChangesOn,
                 options = servingOrderOptionsSets,
                 onClick = { setSetsServerChangesOn(it) },
@@ -411,23 +415,21 @@ private fun SetsSection(
             DefaultSpacer()
             SectionHeaderText(
                 stringValue(
-                    common = "Games rules",
-                    deciding = "${prefix}Games rules"
+                    common = stringResource(R.string.rule_games_rules),
+                    deciding = stringResource(R.string.rule_deciding_set_games_rules)
                 )
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
-                label = "On 40-40",
+                label = stringResource(R.string.rule_on_40_40),
                 selectedOption = onGameDeuce,
                 options = onGameDeuceOptions,
                 onClick = { setOnGameDeuce(it) },
             )
             DefaultSpacer()
             FormInformativeText(
-                title = "How they work",
-                text = """- Golden point: the winner of the next point wins the game.
-                    |- Star point: on the third deuce, golden point is played.
-                """.trimMargin()
+                title = stringResource(R.string.rule_how_they_work),
+                text = stringResource(R.string.rule_how_they_work_body)
             )
             DefaultSpacer()
         }
@@ -440,28 +442,28 @@ private fun SetsSection(
             DefaultSpacer()
             SectionHeaderText(
                 stringValue(
-                    common = "Tiebreaks rules",
-                    deciding = "${prefix}Tiebreak rules"
+                    common = stringResource(R.string.rule_tiebreaks_rules),
+                    deciding = stringResource(R.string.rule_deciding_set_tiebreak_rules)
                 )
             )
             DefaultSpacer()
             FormNumberPicker(
                 value = pointsPerTiebreak,
                 onValueChange = { setPointsPerTiebreak(it) },
-                label = "Points per tiebreak",
+                label = stringResource(R.string.rule_points_per_tiebreak),
                 enabledRemove = canDecrementNumber(pointsPerTiebreak),
                 enabledAdd = canIncrementNumber(pointsPerTiebreak),
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
-                label = "Tiebreak decider on maximum points draw",
+                label = stringResource(R.string.rule_tiebreak_decider_on_max_points_draw),
                 selectedOption = tieBreakDecider,
                 options = tiebreakDeciderOptions,
                 onClick = { setTiebreakDecider(it) },
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
-                label = "Serve rotation",
+                label = stringResource(R.string.rule_serve_rotation),
                 selectedOption = tiebreaksServerChangesOn,
                 options = servingOrderOptionsSets,
                 onClick = { setTiebreaksServerChangesOn(it) },

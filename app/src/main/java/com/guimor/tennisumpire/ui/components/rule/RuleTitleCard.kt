@@ -15,10 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.ui.components.player.CardBottomSheet
 import com.guimor.tennisumpire.ui.components.top_bar.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.components.top_bar.TitleCustomTopAppBar
@@ -84,7 +86,7 @@ fun RuleTitleCard(
                     imageVector =
                         if (isFavourite == true) starFilledIcon
                         else starIcon,
-                    contentDescription = "Toggle add to favourites",
+                    contentDescription = stringResource(R.string.content_description_toggle_favourite),
                     tint =
                         if (isFavourite == true) MaterialTheme.colorScheme.tertiary
                         else LocalContentColor.current,
@@ -103,7 +105,7 @@ fun RuleTitleCard(
                         ) {
                             Icon(
                                 imageVector = more_vertIcon,
-                                contentDescription = "More options",
+                                contentDescription = stringResource(R.string.content_description_more_options),
                                 tint = LocalContentColor.current
                             )
                         }

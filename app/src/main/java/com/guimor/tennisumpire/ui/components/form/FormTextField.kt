@@ -71,7 +71,7 @@ fun FormTextField(
                 label?.let { label ->
                     Row {
                         Text(label)
-                        if (required) Text(" *")
+                        if (required) Text(stringResource(R.string.form_required_indicator))
                     }
                 }
             },

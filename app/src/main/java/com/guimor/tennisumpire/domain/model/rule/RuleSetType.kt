@@ -1,6 +1,9 @@
 package com.guimor.tennisumpire.domain.model.rule
 
-enum class RuleSetType {
-    GAMES,
-    TIEBREAK
+import androidx.annotation.StringRes
+import com.guimor.tennisumpire.R
+
+enum class RuleSetType(@param:StringRes val displayName: Int) {
+    GAMES(R.string.games),
+    TIEBREAK(R.string.tiebreak)
 }

@@ -20,9 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.ui_messages.asString
 import com.guimor.tennisumpire.ui.icons.check_circleIcon
 import com.guimor.tennisumpire.ui.icons.closeIcon
@@ -90,7 +92,7 @@ fun OperationSnackBarHost(
                 ) {
                     Icon(
                         imageVector = closeIcon,
-                        contentDescription = "Close message",
+                        contentDescription = stringResource(R.string.content_description_close_message),
                         tint = MaterialTheme.colorScheme.background
                     )
                 }

@@ -24,7 +24,10 @@
 
 - En las páginas de detalle, arriba en el header debe mostrarse el botón interactuable de 3 puntos, para poder desde ahí acceder a editar/eliminar (El de detalle no se mostrará evidentemente). [Hecho]
 
-- Convertir todos los strings a string resources.
+- Convertir todos los strings a string resources. [Hecho]
+- Traducir a Español todos los strings que sean de tipo traducir.
+- Limpiar la página de edit/create player para hacerla como la de rule y no usar la lazy column loca.
+- Mejorar la implementación de la página de edit/create rule y hacerla lo más limpia posible.
 
 - Reorganizar código con NavigationRoot, reescribir partes mal hechas, así como la manera en la que manejo los result, y la parte del el player edit/create. Ya que el código está super mal y sucio y ya está empezando a ser difícil de mantener.
 

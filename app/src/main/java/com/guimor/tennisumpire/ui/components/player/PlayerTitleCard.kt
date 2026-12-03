@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.room_database.player.Player
 import com.guimor.tennisumpire.ui.icons.personFilledIcon
 import com.guimor.tennisumpire.ui.icons.starFilledIcon
@@ -49,7 +50,9 @@ fun PlayerTitleCard(
     onClickDeletePlayer: (() -> Unit)? = null,
 ) {
     val hasEditOrDelete = onClickEditPlayer != null || onClickDeletePlayer != null
-    val registryName = player?.let { "${it.firstName.first()}. ${it.lastName}" } ?: ""
+    val registryName = player?.let {
+        stringResource(R.string.player_short_name, it.firstName.first().toString(), it.lastName)
+    } ?: ""
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -83,7 +86,7 @@ fun PlayerTitleCard(
                     ) {
                         AsyncImage(
                             model = it,
-                            contentDescription = "Player image",
+                            contentDescription = stringResource(R.string.content_description_player_image),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxSize()
@@ -93,7 +96,7 @@ fun PlayerTitleCard(
                     }
                 } ?: Icon(
                     imageVector = personFilledIcon,
-                    contentDescription = "Player image",
+                    contentDescription = stringResource(R.string.content_description_player_image),
                     tint = MaterialTheme.colorScheme.background,
                     modifier = Modifier
                         .fillMaxSize()
@@ -118,7 +121,11 @@ fun PlayerTitleCard(
                 ) {
                     Text(
                         text = player?.let { player ->
-                            "${player.firstName.first()}. ${player.lastName}"
+                            stringResource(
+                                R.string.player_short_name,
+                                player.firstName.first().toString(),
+                                player.lastName
+                            )
                         } ?: "",
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1,
@@ -146,7 +153,7 @@ fun PlayerTitleCard(
                         ) {
                             Image(
                                 painter = painterResource(country.flag),
-                                contentDescription = "Country",
+                                contentDescription = stringResource(R.string.content_description_country),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -183,7 +190,7 @@ fun PlayerTitleCard(
                     imageVector =
                         if (player?.favourite == true) starFilledIcon
                         else starIcon,
-                    contentDescription = "Toggle add to favourites",
+                    contentDescription = stringResource(R.string.content_description_toggle_favourite),
                     tint =
                         if (player?.favourite == true) MaterialTheme.colorScheme.tertiary
                         else LocalContentColor.current,
@@ -202,7 +209,7 @@ fun PlayerTitleCard(
                         ) {
                             Icon(
                                 imageVector = more_vertIcon,
-                                contentDescription = "More options",
+                                contentDescription = stringResource(R.string.content_description_more_options),
                                 tint = LocalContentColor.current
                             )
                         }

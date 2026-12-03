@@ -307,4 +307,167 @@
     <string name="dark">Dark</string>
     <string name="light">Light</string>
     <string name="settings">Settings</string>
+    //Shared actions
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="ok">OK</string>
+    <string name="search">Search</string>
+    <string name="search_placeholder">Search...</string>
+    <string name="none">None</string>
+    //Date formats
+    <string name="date_input_pattern">MM/dd/yyyy</string>
+    <string name="date_input_hint">MM/DD/YYYY</string>
+    <string name="date_display_pattern">yyyy/MM/dd</string>
+    //Units
+    <string name="unit_centimeters" translatable="false">cm</string>
+    <string name="unit_kilograms" translatable="false">kg</string>
+    <string name="measurement_value_with_unit">%1$s %2$s</string>
+    //Player
+    <string name="player_full_name">Full name</string>
+    <string name="player_gender">Gender</string>
+    <string name="player_gender_male">Male</string>
+    <string name="player_gender_female">Female</string>
+    <string name="player_birthdate">Birthdate</string>
+    <string name="player_age">Age</string>
+    <string name="player_age_with_birthdate">%1$d (%2$s)</string>
+    <string name="player_height">Height</string>
+    <string name="player_weight">Weight</string>
+    <string name="player_dominant_hand">Dominant hand</string>
+    <string name="player_dominant_hand_left">Left</string>
+    <string name="player_dominant_hand_right">Right</string>
+    <string name="player_backhand">Backhand</string>
+    <string name="player_backhand_one_handed">One-handed</string>
+    <string name="player_backhand_two_handed">Two-handed</string>
+    <string name="player_short_name">%1$s. %2$s</string>
+    <string name="player_first_name">First name</string>
+    <string name="player_first_name_placeholder">William</string>
+    <string name="player_last_name">Last name</string>
+    <string name="player_last_name_placeholder">Smith</string>
+    <string name="player_height_placeholder">180 cm</string>
+    <string name="player_weight_placeholder">85 kg</string>
+    <string name="player_country">Country</string>
+    <string name="player_photo">Player photo</string>
+    <string name="player_add_picture">Add player picture</string>
+    <string name="player_profile">Profile</string>
+    //Height and weight preferences
+    <string name="height_centimeters">Centimeters</string>
+    <string name="height_inches">Inches</string>
+    <string name="weight_kilograms">Kilograms</string>
+    <string name="weight_pounds">Pounds</string>
+    //Rule
+    <string name="rule_name">Rule name</string>
+    <string name="rule_name_placeholder">My rule</string>
+    <string name="rule_sets_quantity">Sets quantity</string>
+    <string name="rule_sets">Sets</string>
+    <string name="rule_deciding_set">Deciding set</string>
+    <string name="rule_deciding_set_rules">Deciding set rules</string>
+    <string name="rule_deciding_set_rules_are_different">Deciding set rules are different</string>
+    <string name="rule_deciding_set_sets_rules">Deciding set - Set rules</string>
+    <string name="rule_deciding_set_games_rules">Deciding set - Games rules</string>
+    <string name="rule_deciding_set_tiebreak_rules">Deciding set - Tiebreak rules</string>
+    <string name="rule_set_type">Set type</string>
+    <string name="rule_sets_type">Sets type</string>
+    <string name="rule_set_decider">Set decider</string>
+    <string name="rule_set_decider_on_max_games_draw">Set decider on maximum games draw</string>
+    <string name="rule_set_decider_two_games_difference">Two games difference</string>
+    <string name="rule_on_game_deuce">On game deuce</string>
+    <string name="rule_on_40_40">On 40-40</string>
+    <string name="rule_serve_rotation">Serve rotation</string>
+    <string name="rule_sets_serving_order">Set serving order</string>
+    <string name="rule_tiebreak_serving_order">Tiebreak serving order</string>
+    <string name="rule_serving_order_every_n">Every N</string>
+    <string name="rule_serving_order_one_then_every_n">1st once, then every N</string>
+    <string name="rule_serving_order_every_quantity">%1$d, %1$d, %1$d...</string>
+    <string name="rule_serving_order_one_then_every_quantity">1, %1$d, %1$d...</string>
+    <string name="rule_tiebreak_decider">Tiebreak decider</string>
+    <string name="rule_tiebreak_decider_on_max_points_draw">Tiebreak decider on maximum points draw</string>
+    <string name="rule_tiebreak_decider_two_points_difference">Two points difference</string>
+    <string name="rule_sets_rules">Sets rules</string>
+    <string name="rule_games_rules">Games rules</string>
+    <string name="rule_tiebreaks_rules">Tiebreaks rules</string>
+    <string name="rule_games_per_set">Games per set</string>
+    <string name="rule_points_per_tiebreak">Points per tiebreak</string>
+    <string name="rule_how_they_work">How they work</string>
+    <string name="rule_how_they_work_body">- Golden point: the winner of the next point wins the game.\n- Star point: on the third deuce, golden point is played.</string>
+    <string name="rule_create">Create rule</string>
+    <string name="rule_edit">Edit rule</string>
+    //Plurals for rule values
+    <plurals name="rule_sets_quantity_best_of">
+        <item quantity="one">Best of %1$d set</item>
+        <item quantity="other">Best of %1$d sets</item>
+    </plurals>
+    <plurals name="rule_sets_quantity_fixed">
+        <item quantity="one">Fixed quantity of %1$d set</item>
+        <item quantity="other">Fixed quantity of %1$d sets</item>
+    </plurals>
+    <plurals name="rule_set_to_games">
+        <item quantity="one">Set to %1$d game</item>
+        <item quantity="other">Set to %1$d games</item>
+    </plurals>
+    <plurals name="rule_tiebreak_to_points">
+        <item quantity="one">Tiebreak to %1$d point</item>
+        <item quantity="other">Tiebreak to %1$d points</item>
+    </plurals>
+    <plurals name="points_count">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
+    <plurals name="games_count">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
+    <plurals name="sets_count">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+    //Onboarding and settings
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_app_subtitle">The ultimate tool for tennis chair umpires</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_track_matches">Track every match with stats and more</string>
+    <string name="onboarding_ready">I am ready</string>
+    <string name="onboarding_preferences_title">Set up your preferences</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_theme">Theme</string>
+    //Empty lists
+    <string name="no_players_yet">No players yet</string>
+    <string name="tap_to_add_player">Tap the + button to add a player</string>
+    <string name="no_rules_yet">No rules yet</string>
+    <string name="tap_to_add_rule">Tap the + button to add a rule</string>
+    //Photo dialog
+    <string name="add_photo_title">Add a photo</string>
+    <string name="select_from_gallery">Select from gallery</string>
+    <string name="take_a_photo">Take a photo</string>
+    <string name="remove_current_photo">Remove current photo</string>
+    //Delete dialog
+    <string name="delete_confirmation_title">Permanently delete %1$s?</string>
+    <string name="delete_confirmation_body">If you press delete, it will be permanently deleted</string>
+    //Form
+    <string name="form_required_indicator"> *</string>
+    <string name="form_number_picker_preview_label">Number picker</string>
+    //Matches and results placeholders
+    <string name="match_placeholder">Match x VS y</string>
+    <string name="result_placeholder">Result x VS y</string>
+    //Accessibility descriptions
+    <string name="content_description_settings">Settings</string>
+    <string name="content_description_navigate_back">Navigate back</string>
+    <string name="content_description_close_message">Close message</string>
+    <string name="content_description_select_date">Select date</string>
+    <string name="content_description_search">Search</string>
+    <string name="content_description_select_none">Select none</string>
+    <string name="content_description_remove">Remove</string>
+    <string name="content_description_add">Add</string>
+    <string name="content_description_toggle_favourite">Toggle add to favourites</string>
+    <string name="content_description_more_options">More options</string>
+    <string name="content_description_player_options">Player options</string>
+    <string name="content_description_rule_options">Rule options</string>
+    <string name="content_description_player_image">Player image</string>
+    <string name="content_description_player_gender">Player gender</string>
+    <string name="content_description_player_age">Player age</string>
+    <string name="content_description_country">Country</string>
+    <string name="content_description_player_photo">Player photo</string>
+    <string name="content_description_add_player_picture">Add player picture</string>
+    <string name="content_description_tennis_chair_umpire">Tennis chair umpire</string>
+    <string name="content_description_empty_list_action">action</string>
 </resources>

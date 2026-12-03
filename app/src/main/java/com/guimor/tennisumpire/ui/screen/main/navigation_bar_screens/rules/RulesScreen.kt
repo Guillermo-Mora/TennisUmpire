@@ -12,9 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.ui.components.rule.RuleListCard
 import com.guimor.tennisumpire.ui.components.spacer.LastRegistrySpacer
 import com.guimor.tennisumpire.ui.components.text.textEmptyListAction
@@ -31,6 +33,8 @@ fun RulesScreen(
 ) {
     BackHandler { onNavigateBack() }
     val rules = viewModel.rules.collectAsLazyPagingItems()
+    val noRulesTitle = stringResource(R.string.no_rules_yet)
+    val tapToAddRuleText = stringResource(R.string.tap_to_add_rule)
     Column(
         modifier = Modifier
             .fillMaxWidth(),
@@ -45,8 +49,8 @@ fun RulesScreen(
         ) {
             textEmptyListAction(
                 itemCount = rules.itemCount,
-                title = "No rules yet",
-                actionText = "Tap the+button to add a rule",
+                title = noRulesTitle,
+                actionText = tapToAddRuleText,
                 icon = add_notesIcon
             )
             items(

@@ -1,6 +1,9 @@
 package com.guimor.tennisumpire.domain.model.rule
 
-enum class RuleTiebreakDecider {
-    TWO_POINTS_DIFFERENCE,
-    GOLDEN_POINT
+import androidx.annotation.StringRes
+import com.guimor.tennisumpire.R
+
+enum class RuleTiebreakDecider(@param:StringRes val displayName: Int) {
+    TWO_POINTS_DIFFERENCE(R.string.rule_tiebreak_decider_two_points_difference),
+    GOLDEN_POINT(R.string.golden_point)
 }

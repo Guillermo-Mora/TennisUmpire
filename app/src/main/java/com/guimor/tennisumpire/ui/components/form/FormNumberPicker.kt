@@ -19,8 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.ui.components.spacer.DefaultSpacer
 import com.guimor.tennisumpire.ui.icons.addIcon
 import com.guimor.tennisumpire.ui.icons.removeIcon
@@ -64,7 +66,7 @@ fun FormNumberPicker(
                 PickerButton(
                     onValueChange = { onValueChange(value - decrementQuantity) },
                     icon = removeIcon,
-                    contentDescription = "Remove",
+                    contentDescription = stringResource(R.string.content_description_remove),
                     enabled = enabledRemove
                 )
                 Text(
@@ -73,7 +75,7 @@ fun FormNumberPicker(
                 PickerButton(
                     onValueChange = { onValueChange(value + incrementQuantity) },
                     icon = addIcon,
-                    contentDescription = "Add",
+                    contentDescription = stringResource(R.string.content_description_add),
                     enabled = enabledAdd
                 )
             }
@@ -118,7 +120,7 @@ fun FormNumberPickerPreview() {
             FormNumberPicker(
                 onValueChange = {},
                 value = 3,
-                label = "Number picker",
+                label = stringResource(R.string.form_number_picker_preview_label),
                 enabledRemove = true,
                 enabledAdd = true,
             )

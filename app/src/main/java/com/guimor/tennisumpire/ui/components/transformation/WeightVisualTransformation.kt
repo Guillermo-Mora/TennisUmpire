@@ -6,7 +6,7 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 
 class WeightVisualTransformation(
-    private val mask: String = "kg"
+    private val mask: String
 ) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         return TransformedText(

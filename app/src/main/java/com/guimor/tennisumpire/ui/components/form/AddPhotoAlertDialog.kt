@@ -27,8 +27,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.dependency_injection.MyApplication
 import com.guimor.tennisumpire.domain.operation_result.OperationResult
 import com.guimor.tennisumpire.domain.model.StoredIn
@@ -103,7 +105,7 @@ fun AddPhotoAlertDialog(
                                 .size(26.dp)
                         )
                         Text(
-                            text = "Add a photo",
+                            text = stringResource(R.string.add_photo_title),
                             fontSize = 22.sp
                         )
                     }
@@ -126,7 +128,7 @@ fun AddPhotoAlertDialog(
                                     imageVector = add_photo_alternateIcon,
                                     contentDescription = null
                                 )
-                                Text("Select from gallery")
+                                Text(stringResource(R.string.select_from_gallery))
                             }
                         }
                         TextButton(
@@ -161,7 +163,7 @@ fun AddPhotoAlertDialog(
                                     imageVector = add_a_photoIcon,
                                     contentDescription = null
                                 )
-                                Text("Take a photo")
+                                Text(stringResource(R.string.take_a_photo))
                             }
                         }
                         TextButton(
@@ -179,7 +181,7 @@ fun AddPhotoAlertDialog(
                                     imageVector = cancelIcon,
                                     contentDescription = null
                                 )
-                                Text("Remove current photo")
+                                Text(stringResource(R.string.remove_current_photo))
                             }
                         }
                     }
@@ -191,7 +193,7 @@ fun AddPhotoAlertDialog(
                         TextButton(
                             onClick = { openDialog = false }
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.cancel))
                         }
                     }
                 }

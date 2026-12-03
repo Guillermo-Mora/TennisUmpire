@@ -55,8 +55,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.guimor.tennisumpire.R
 import androidx.compose.ui.window.PopupProperties
 import com.guimor.tennisumpire.ui.components.spacer.SmallSpacer
 import com.guimor.tennisumpire.ui.icons.cancelIcon
@@ -175,12 +177,12 @@ fun <T>FormDropDownMenuWithSearch(
                     OutlinedTextField(
                         value = searchValue,
                         onValueChange = { searchValue = it },
-                        placeholder = { Text("Search...") },
+                        placeholder = { Text(stringResource(R.string.search_placeholder)) },
                         singleLine = true,
                         leadingIcon = {
                             Icon(
                                 imageVector = searchIcon,
-                                contentDescription = "Search"
+                                contentDescription = stringResource(R.string.content_description_search)
                             )
                         },
                         keyboardOptions = KeyboardOptions(
@@ -214,9 +216,9 @@ fun <T>FormDropDownMenuWithSearch(
                                         ) {
                                             Icon(
                                                 imageVector = cancelIcon,
-                                                contentDescription = "Select none"
+                                                contentDescription = stringResource(R.string.content_description_select_none)
                                             )
-                                            Text("None")
+                                            Text(stringResource(R.string.none))
                                         }
                                     },
                                     onClick = {

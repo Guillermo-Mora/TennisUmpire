@@ -10,7 +10,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.ui.icons.settingsIcon
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,7 +38,7 @@ fun TitleCustomTopAppBar(
                 ) {
                     Icon(
                         imageVector = settingsIcon,
-                        contentDescription = "Settings",
+                        contentDescription = stringResource(R.string.content_description_settings),
                         modifier = Modifier.padding(end = 16.dp)
                     )
                 }

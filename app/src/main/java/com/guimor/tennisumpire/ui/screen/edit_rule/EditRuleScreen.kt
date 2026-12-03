@@ -19,7 +19,7 @@ fun EditRuleScreen(
     EditOrNewRuleScreen(
         onNavigateBack = { onNavigateBack() },
         editOrNewRuleViewModel = editRuleViewModel,
-        title = "Edit rule",
+        title = stringResource(R.string.rule_edit),
         buttonText = stringResource(R.string.save_changes)
     )
 }

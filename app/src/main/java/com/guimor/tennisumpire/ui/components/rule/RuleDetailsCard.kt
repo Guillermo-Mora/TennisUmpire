@@ -9,8 +9,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.model.rule.RuleOnGameDeuce
 import com.guimor.tennisumpire.domain.model.rule.RuleServerChangesOn
 import com.guimor.tennisumpire.domain.model.rule.RuleSetDecider
@@ -29,17 +32,28 @@ fun RuleDetailsCard(
 ) {
     DetailsCard {
         DetailsCardEntry(
-            definition = "Rule name"
+            definition = stringResource(R.string.rule_name)
         ) {
             TextOneLine(rule?.name ?: "")
         }
         DetailsCardEntry(
-            definition = "Sets quantity"
+            definition = stringResource(R.string.rule_sets_quantity)
         ) {
+            val setsQuantity = rule?.setsQuantity ?: 0
             TextOneLine(
                 when (rule?.setsQuantityType) {
-                    RuleSetsQuantityType.BEST_OF -> "Best of ${rule.setsQuantity}"
-                    RuleSetsQuantityType.FIXED_QUANTITY -> "Fixed quantity of ${rule.setsQuantity}"
+                    RuleSetsQuantityType.BEST_OF -> pluralStringResource(
+                        R.plurals.rule_sets_quantity_best_of,
+                        setsQuantity,
+                        setsQuantity
+                    )
+
+                    RuleSetsQuantityType.FIXED_QUANTITY -> pluralStringResource(
+                        R.plurals.rule_sets_quantity_fixed,
+                        setsQuantity,
+                        setsQuantity
+                    )
+
                     else -> ""
                 }
             )
@@ -47,14 +61,14 @@ fun RuleDetailsCard(
     }
     DetailsCard {
         SetDetails(
-            title = "Sets",
+            title = stringResource(R.string.rule_sets),
             setRules = rule?.setRules
         )
     }
     rule?.decidingSetRules?.let { decidingSetRules ->
         DetailsCard {
             SetDetails(
-                title = "Deciding set",
+                title = stringResource(R.string.rule_deciding_set),
                 setRules = decidingSetRules
             )
         }
@@ -66,85 +80,101 @@ private fun SetDetails(
     title: String,
     setRules: SetRules?
 ) {
+    val pointsPerTiebreak = setRules?.pointsPerTiebreak ?: 0
+    val gamesPerSet = setRules?.gamesPerSet ?: 0
     DetailsCardEntry(
         definition = title,
         definitionFontWeight = FontWeight.SemiBold,
         definitionColor = MaterialTheme.colorScheme.primary
     )
     DetailsCardEntry(
-        definition = "Set type"
+        definition = stringResource(R.string.rule_set_type)
     ) {
         TextOneLine(
             when (setRules?.setType) {
-                RuleSetType.TIEBREAK -> "Tiebreak to ${setRules.pointsPerTiebreak} points"
-                RuleSetType.GAMES -> "Set to ${setRules.gamesPerSet} games"
+                RuleSetType.TIEBREAK -> pluralStringResource(
+                    R.plurals.rule_tiebreak_to_points,
+                    pointsPerTiebreak,
+                    pointsPerTiebreak
+                )
+
+                RuleSetType.GAMES -> pluralStringResource(
+                    R.plurals.rule_set_to_games,
+                    gamesPerSet,
+                    gamesPerSet
+                )
+
                 else -> ""
             }
         )
     }
     setRules?.onGameDeuce?.let { onGameDeuce ->
         DetailsCardEntry(
-            definition = "On game deuce"
+            definition = stringResource(R.string.rule_on_game_deuce)
         ) {
-            TextOneLine(
-                when (onGameDeuce) {
-                    RuleOnGameDeuce.ADVANTAGE -> "Advantage"
-                    RuleOnGameDeuce.GOLDEN_POINT -> "Golden point"
-                    RuleOnGameDeuce.STAR_POINT -> "Star point"
-                }
-            )
+            TextOneLine(stringResource(onGameDeuce.displayName))
         }
     }
     setRules?.setDecider?.let { setDecider ->
         DetailsCardEntry(
-            definition = "Set decider"
+            definition = stringResource(R.string.rule_set_decider)
         ) {
             TextOneLine(
                 when (setDecider) {
-                    RuleSetDecider.TIEBREAK -> "Tiebreak to ${setRules.pointsPerTiebreak} points"
-                    RuleSetDecider.TWO_GAMES_DIFFERENCE -> "Two games difference"
+                    RuleSetDecider.TIEBREAK -> pluralStringResource(
+                        R.plurals.rule_tiebreak_to_points,
+                        pointsPerTiebreak,
+                        pointsPerTiebreak
+                    )
+
+                    RuleSetDecider.TWO_GAMES_DIFFERENCE -> stringResource(setDecider.displayName)
                 }
             )
         }
     }
     setRules?.setsServerChangesOn?.let { setsServerChangesOn ->
         DetailsCardEntry(
-            definition = "Set serving order"
+            definition = stringResource(R.string.rule_sets_serving_order)
         ) {
             val quantity = setsServerChangesOn.quantity
             TextOneLine(
                 when (setsServerChangesOn) {
-                    is RuleServerChangesOn.EveryQuantity ->
-                        "$quantity, $quantity, $quantity..."
-                    is RuleServerChangesOn.OneThenEveryQuantity ->
-                        "1, $quantity, $quantity..."
+                    is RuleServerChangesOn.EveryQuantity -> stringResource(
+                        R.string.rule_serving_order_every_quantity,
+                        quantity
+                    )
+
+                    is RuleServerChangesOn.OneThenEveryQuantity -> stringResource(
+                        R.string.rule_serving_order_one_then_every_quantity,
+                        quantity
+                    )
                 }
             )
         }
     }
     setRules?.tiebreakDecider?.let { tiebreakDecider ->
         DetailsCardEntry(
-            definition = "Tiebreak decider"
+            definition = stringResource(R.string.rule_tiebreak_decider)
         ) {
-            TextOneLine(
-                when (tiebreakDecider) {
-                    RuleTiebreakDecider.GOLDEN_POINT -> "Golden point"
-                    RuleTiebreakDecider.TWO_POINTS_DIFFERENCE -> "Two points difference"
-                }
-            )
+            TextOneLine(stringResource(tiebreakDecider.displayName))
         }
     }
     setRules?.tiebreaksServerChangesOn?.let { tiebreaksServerChangesOn ->
         DetailsCardEntry(
-            definition = "Tiebreak serving order"
+            definition = stringResource(R.string.rule_tiebreak_serving_order)
         ) {
             val quantity = tiebreaksServerChangesOn.quantity
             TextOneLine(
                 when (tiebreaksServerChangesOn) {
-                    is RuleServerChangesOn.EveryQuantity ->
-                        "$quantity, $quantity, $quantity..."
-                    is RuleServerChangesOn.OneThenEveryQuantity ->
-                        "1, $quantity, $quantity..."
+                    is RuleServerChangesOn.EveryQuantity -> stringResource(
+                        R.string.rule_serving_order_every_quantity,
+                        quantity
+                    )
+
+                    is RuleServerChangesOn.OneThenEveryQuantity -> stringResource(
+                        R.string.rule_serving_order_one_then_every_quantity,
+                        quantity
+                    )
                 }
             )
         }

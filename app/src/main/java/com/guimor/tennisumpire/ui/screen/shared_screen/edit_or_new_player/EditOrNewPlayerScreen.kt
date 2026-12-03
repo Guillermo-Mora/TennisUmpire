@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
@@ -104,37 +105,37 @@ fun EditOrNewPlayerScreen(
     }
     val playerGenderOptions = listOf(
         SegmentedButtonOption(
-            label = "Male",
+            label = stringResource(PlayerGender.MALE.displayName),
             icon = maleIcon,
             value = PlayerGender.MALE
         ),
         SegmentedButtonOption(
-            label = "Female",
+            label = stringResource(PlayerGender.FEMALE.displayName),
             icon = femaleIcon,
             value = PlayerGender.FEMALE
         ),
     )
     val playerDominantHandOptions = listOf(
         SegmentedButtonOption(
-            label = "Left",
+            label = stringResource(PlayerDominantHand.LEFT.displayName),
             icon = pan_toolIcon,
             mirrorIcon = true,
             value = PlayerDominantHand.LEFT
         ),
         SegmentedButtonOption(
-            label = "Right",
+            label = stringResource(PlayerDominantHand.RIGHT.displayName),
             icon = pan_toolIcon,
             value = PlayerDominantHand.RIGHT
         ),
     )
     val playerBackhandOptions = listOf(
         SegmentedButtonOption(
-            label = "Two-handed",
+            label = stringResource(PlayerBackhand.TWO_HANDED.displayName),
             icon = sign_languageIcon,
             value = PlayerBackhand.TWO_HANDED
         ),
         SegmentedButtonOption(
-            label = "One-handed",
+            label = stringResource(PlayerBackhand.ONE_HANDED.displayName),
             icon = pan_toolIcon,
             value = PlayerBackhand.ONE_HANDED
         ),
@@ -186,14 +187,14 @@ fun EditOrNewPlayerScreen(
                                 modifier = Modifier
                                     .fillMaxSize(),
                                 model = it,
-                                contentDescription = "Player photo",
+                                contentDescription = stringResource(R.string.player_photo),
                                 contentScale = ContentScale.Crop
                             )
                         } ?: Icon(
                             modifier = Modifier
                                 .fillMaxSize(),
                             imageVector = personFilledIcon,
-                            contentDescription = "Player photo",
+                            contentDescription = stringResource(R.string.player_photo),
                             tint = MaterialTheme.colorScheme.secondary
                         )
                     }
@@ -223,7 +224,7 @@ fun EditOrNewPlayerScreen(
                                         .fillMaxSize()
                                         .padding(10.dp),
                                     imageVector = add_photo_alternateIcon,
-                                    contentDescription = "Add player picture"
+                                    contentDescription = stringResource(R.string.content_description_add_player_picture)
                                 )
                             }
                         }
@@ -236,8 +237,8 @@ fun EditOrNewPlayerScreen(
                     formFieldData = uiState.playerFirstName,
                     icon = personIcon,
                     onValueChange = editPlayerViewModel::setPlayerFirstName,
-                    label = "First name",
-                    placeholder = "William",
+                    label = stringResource(R.string.player_first_name),
+                    placeholder = stringResource(R.string.player_first_name_placeholder),
                     required = true,
                 )
                 DefaultSpacer()
@@ -247,8 +248,8 @@ fun EditOrNewPlayerScreen(
                     formFieldData = uiState.playerLastName,
                     iconSpace = true,
                     onValueChange = editPlayerViewModel::setPlayerLastName,
-                    label = "Last name",
-                    placeholder = "Smith",
+                    label = stringResource(R.string.player_last_name),
+                    placeholder = stringResource(R.string.player_last_name_placeholder),
                     required = true
                 )
                 DefaultSpacer()
@@ -258,7 +259,7 @@ fun EditOrNewPlayerScreen(
                     icon = cakeIcon,
                     formFieldDataType = uiState.playerBirthdate,
                     onDateSelected = editPlayerViewModel::setPlayerBirthdate,
-                    label = "Birthdate"
+                    label = stringResource(R.string.player_birthdate)
                 )
                 DefaultSpacer()
             }
@@ -267,10 +268,12 @@ fun EditOrNewPlayerScreen(
                     formFieldData = uiState.playerHeight,
                     icon = straightenIcon,
                     onValueChange = editPlayerViewModel::setPlayerHeight,
-                    label = "Height",
-                    placeholder = "180 cm",
+                    label = stringResource(R.string.player_height),
+                    placeholder = stringResource(R.string.player_height_placeholder),
                     keyboardType = KeyboardType.Decimal,
-                    visualTransformation = HeightVisualTransformation()
+                    visualTransformation = HeightVisualTransformation(
+                        stringResource(R.string.unit_centimeters)
+                    )
                 )
                 DefaultSpacer()
             }
@@ -279,10 +282,12 @@ fun EditOrNewPlayerScreen(
                     formFieldData = uiState.playerWeight,
                     icon = weightIcon,
                     onValueChange = editPlayerViewModel::setPlayerWeight,
-                    label = "Weight",
-                    placeholder = "85 kg",
+                    label = stringResource(R.string.player_weight),
+                    placeholder = stringResource(R.string.player_weight_placeholder),
                     keyboardType = KeyboardType.Decimal,
-                    visualTransformation = WeightVisualTransformation()
+                    visualTransformation = WeightVisualTransformation(
+                        stringResource(R.string.unit_kilograms)
+                    )
                 )
                 DefaultSpacer()
             }
@@ -297,7 +302,7 @@ fun EditOrNewPlayerScreen(
                                 .contains(searchValue.trim(), ignoreCase = true)
                         }
                     },
-                    label = "Country",
+                    label = stringResource(R.string.player_country),
                     onItemSelected = editPlayerViewModel::setPlayerCountry,
                     options = Country.entries,
                     getItemValue = { stringResource(it.displayName) },
@@ -323,7 +328,7 @@ fun EditOrNewPlayerScreen(
             }
             item {
                 FormSingleChoiceSegmentedButtonRow(
-                    label = "Gender",
+                    label = stringResource(R.string.player_gender),
                     selectedOption = uiState.playerGender,
                     options = playerGenderOptions,
                     onClick = editPlayerViewModel::setPlayerGender,
@@ -332,7 +337,7 @@ fun EditOrNewPlayerScreen(
             }
             item {
                 FormSingleChoiceSegmentedButtonRow(
-                    label = "Dominant hand",
+                    label = stringResource(R.string.player_dominant_hand),
                     selectedOption = uiState.playerDominantHand,
                     options = playerDominantHandOptions,
                     onClick = editPlayerViewModel::setPlayerDominantHand,
@@ -341,7 +346,7 @@ fun EditOrNewPlayerScreen(
             }
             item {
                 FormSingleChoiceSegmentedButtonRow(
-                    label = "Backhand",
+                    label = stringResource(R.string.player_backhand),
                     selectedOption = uiState.playerBackhand,
                     options = playerBackhandOptions,
                     onClick = editPlayerViewModel::setPlayerBackhand,

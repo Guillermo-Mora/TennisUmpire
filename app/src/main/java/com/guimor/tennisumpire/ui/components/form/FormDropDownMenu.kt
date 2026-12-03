@@ -29,7 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.guimor.tennisumpire.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,7 +101,7 @@ fun <T>FormDropDownMenu(
                     if (!required) {
                         item {
                             DropdownMenuItem(
-                                text = { Text("None") },
+                                text = { Text(stringResource(R.string.none)) },
                                 onClick = {
                                     onItemSelected(null)
                                     expanded = false

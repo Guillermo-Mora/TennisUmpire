@@ -1,7 +1,10 @@
 package com.guimor.tennisumpire.domain.model.rule
 
-enum class RuleOnGameDeuce {
-    ADVANTAGE,
-    GOLDEN_POINT,
-    STAR_POINT
+import androidx.annotation.StringRes
+import com.guimor.tennisumpire.R
+
+enum class RuleOnGameDeuce(@param:StringRes val displayName: Int) {
+    ADVANTAGE(R.string.advantage),
+    GOLDEN_POINT(R.string.golden_point),
+    STAR_POINT(R.string.star_point)
 }

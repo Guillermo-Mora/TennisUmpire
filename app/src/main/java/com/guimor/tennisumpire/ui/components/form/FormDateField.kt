@@ -51,6 +51,7 @@ fun FormDateField(
 ) {
     var selectedDate by rememberSaveable { mutableStateOf<Long?>(null) }
     var showModal by rememberSaveable { mutableStateOf(false) }
+    val dateInputPattern = stringResource(R.string.date_input_pattern)
     Row(
         modifier = Modifier
             .widthIn(max = 560.dp)
@@ -73,17 +74,17 @@ fun FormDateField(
                 .size(24.dp)
         )
         TextField(
-            value = formFieldDataType.value?.formatDate() ?: "",
+            value = formFieldDataType.value?.formatDate(dateInputPattern) ?: "",
             onValueChange = {},
             label = { Text(label) },
-            placeholder = { Text("MM/DD/YYYY") },
+            placeholder = { Text(stringResource(R.string.date_input_hint)) },
             trailingIcon = {
                 IconButton(
                     onClick = {}
                 ) {
                     Icon(
                         imageVector = date_rangeIcon,
-                        contentDescription = "Select date"
+                        contentDescription = stringResource(R.string.content_description_select_date)
                     )
                 }
             },
@@ -122,8 +123,8 @@ fun FormDateField(
     }
 }
 
-private fun LocalDate.formatDate() =
-    DateTimeFormatter.ofPattern("MM/dd/yyyy").format(this)
+private fun LocalDate.formatDate(pattern: String) =
+    DateTimeFormatter.ofPattern(pattern).format(this)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -141,14 +142,14 @@ fun DatePickerModal(
                     onDismiss()
                 }
             ) {
-                Text("OK")
+                Text(stringResource(R.string.ok))
             }
         },
         dismissButton = {
             TextButton(
                 onClick = { onDismiss() }
             ) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     ) {

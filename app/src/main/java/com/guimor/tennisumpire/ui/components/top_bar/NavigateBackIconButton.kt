@@ -8,7 +8,9 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.ui.icons.arrow_backIcon
 
 @Composable
@@ -27,7 +29,7 @@ fun NavigateBackIconButton(
     ) {
         Icon(
             imageVector = arrow_backIcon,
-            contentDescription = "Navigate back"
+            contentDescription = stringResource(R.string.content_description_navigate_back)
         )
     }
 }

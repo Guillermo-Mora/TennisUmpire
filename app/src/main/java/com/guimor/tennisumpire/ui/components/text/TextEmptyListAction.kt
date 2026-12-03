@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -22,7 +23,6 @@ fun LazyListScope.textEmptyListAction(
     icon: ImageVector
 ) {
     if (itemCount == 0) {
-        val text = actionText.split('+')
         item {
             Column(
                 modifier = Modifier
@@ -34,18 +34,16 @@ fun LazyListScope.textEmptyListAction(
                     fontWeight = FontWeight.SemiBold
                 )
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = text.first()
-                    )
                     Icon(
                         imageVector = icon,
-                        contentDescription = "action",
+                        contentDescription = null,
                         modifier = Modifier
                             .size(24.dp),
                     )
-                    Text(text.last())
+                    Text(text = actionText)
                 }
             }
         }

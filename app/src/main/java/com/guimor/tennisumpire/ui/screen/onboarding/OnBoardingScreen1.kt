@@ -5,8 +5,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.ui.icons.high_chairIcon
 import com.guimor.tennisumpire.ui.components.onboarding.OnBoardingScreenContent
 
@@ -16,22 +18,22 @@ fun OnBoardingScreen1(
     onNextPage: () -> Unit,
 ) {
     OnBoardingScreenContent(
-        buttonText = "Get started",
+        buttonText = stringResource(R.string.onboarding_get_started),
         buttonAction = { onNextPage() }
     ) {
         Icon(
             imageVector = high_chairIcon,
-            contentDescription = "Tennis chair umpire",
+            contentDescription = stringResource(R.string.content_description_tennis_chair_umpire),
             modifier = Modifier
                 .fillMaxSize(0.3F)
         )
         Text(
-            text = "Tennis Umpire",
+            text = stringResource(R.string.app_name),
             fontWeight = FontWeight.Bold,
             fontSize = 40.sp,
         )
         Text(
-            text = "The ultimate tool for tennis chair umpires"
+            text = stringResource(R.string.onboarding_app_subtitle)
         )
     }
 }

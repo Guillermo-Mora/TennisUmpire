@@ -1,5 +1,6 @@
 package com.guimor.tennisumpire.ui.components.player
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,10 +36,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
@@ -89,7 +92,7 @@ fun CardBottomSheet(
                     CardBottomSheetButton(
                         onClick = { showDeleteAlertDialog = true },
                         icon = delete_foreverIcon,
-                        text = "Delete",
+                        text = stringResource(R.string.delete),
                         alertContentColor = true,
                         modifier = Modifier
                             .weight(1f)
@@ -101,7 +104,7 @@ fun CardBottomSheet(
                                 showBottomSheet = false
                             },
                             icon = it.icon,
-                            text = it.text,
+                            text = stringResource(it.text),
                             modifier = Modifier
                                 .weight(1f)
                         )
@@ -124,7 +127,7 @@ fun CardBottomSheet(
                             showBottomSheet = false
                         },
                         icon = editIcon,
-                        text = "Edit",
+                        text = stringResource(R.string.edit),
                         modifier = Modifier
                             .weight(1f)
                     )
@@ -227,29 +230,13 @@ private fun DeleteAlertDialog(
                             .size(26.dp)
                     )
                     Text(
-                        text = "Permanently delete ",
-                        fontSize = 22.sp
+                        text = stringResource(R.string.delete_confirmation_title, registryName),
+                        fontSize = 22.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = registryName,
-                            fontSize = 22.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(
-                                weight = 1f,
-                                fill = false
-                            )
-                        )
-                        Text(
-                            text = "?",
-                            fontSize = 22.sp
-                        )
-                    }
                     Text(
-                        "If you press delete, it will be permanently deleted"
+                        stringResource(R.string.delete_confirmation_body)
                     )
                 }
                 Column(
@@ -270,7 +257,7 @@ private fun DeleteAlertDialog(
                             onDismissRequest()
                         },
                     ) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.cancel))
                     }
                     OutlinedButton(
                         onClick = {
@@ -288,7 +275,7 @@ private fun DeleteAlertDialog(
                             disabledContentColor = ButtonDefaults.outlinedButtonColors().disabledContentColor
                         )
                     ) {
-                        Text("Delete")
+                        Text(stringResource(R.string.delete))
                     }
                 }
             }
@@ -297,7 +284,7 @@ private fun DeleteAlertDialog(
 }
 
 data class DetailsSection(
-    val text: String,
+    @param:StringRes val text: Int,
     val icon: ImageVector,
     val onClickDetails: () -> Unit
 )
