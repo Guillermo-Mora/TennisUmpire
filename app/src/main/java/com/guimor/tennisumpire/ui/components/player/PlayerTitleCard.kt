@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -114,7 +114,7 @@ fun PlayerTitleCard(
                         alignment = Alignment.Start,
                     ),
                     modifier = Modifier
-                        .height(23.dp)
+                        .heightIn(min = 23.dp)
                 ) {
                     Text(
                         text = player?.let { player ->
@@ -137,7 +137,7 @@ fun PlayerTitleCard(
                         alignment = Alignment.CenterHorizontally
                     ),
                     modifier = Modifier
-                        .height(23.dp)
+                        .heightIn(min = 23.dp)
                 ) {
                     player?.country?.let { country ->
                         Box(
@@ -172,8 +172,23 @@ fun PlayerTitleCard(
         Row(
             horizontalArrangement = Arrangement.End,
             modifier = Modifier
-                .weight(1f)
+                .weight(if (hasEditOrDelete) 2f else 1f)
         ) {
+            IconButton(
+                onClick = { onClickToggleAddPlayerToFavourites() },
+                modifier = Modifier
+                    .weight(1f)
+            ) {
+                Icon(
+                    imageVector =
+                        if (player?.favourite == true) starFilledIcon
+                        else starIcon,
+                    contentDescription = "Toggle add to favourites",
+                    tint =
+                        if (player?.favourite == true) MaterialTheme.colorScheme.tertiary
+                        else LocalContentColor.current,
+                )
+            }
             if (hasEditOrDelete) {
                 CardBottomSheet(
                     registryName = registryName,
@@ -194,21 +209,6 @@ fun PlayerTitleCard(
                     }
                 )
             }
-            IconButton(
-                onClick = { onClickToggleAddPlayerToFavourites() },
-                modifier = Modifier
-                    .weight(1f)
-            ) {
-                Icon(
-                    imageVector =
-                        if (player?.favourite == true) starFilledIcon
-                        else starIcon,
-                    contentDescription = "Toggle add to favourites",
-                    tint =
-                        if (player?.favourite == true) MaterialTheme.colorScheme.tertiary
-                        else LocalContentColor.current,
-                )
-            }
         }
     }
 }
@@ -226,6 +226,38 @@ fun PlayerTitleCardWithoutCallbacksPreview() {
                             uid = 1,
                             firstName = "Guillermo",
                             lastName = "Mora",
+                            birthdate = LocalDate.of(1990, 1, 1),
+                            height = 180f,
+                            weight = 75f,
+                            country = null,
+                            gender = com.guimor.tennisumpire.domain.model.player.PlayerGender.MALE,
+                            dominantHand = com.guimor.tennisumpire.domain.model.player.PlayerDominantHand.RIGHT,
+                            backhand = com.guimor.tennisumpire.domain.model.player.PlayerBackhand.TWO_HANDED,
+                            photo = null
+                        ),
+                        onClickToggleAddPlayerToFavourites = {}
+                    )
+                }
+            )
+        }
+    ) { paddingValues ->
+        androidx.compose.foundation.layout.Box(modifier = Modifier.padding(paddingValues).fillMaxSize())
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+@Preview(name = "PlayerTitleCard with descenders and long name")
+fun PlayerTitleCardWithDescendersPreview() {
+    Scaffold(
+        topBar = {
+            androidx.compose.material3.TopAppBar(
+                title = {
+                    PlayerTitleCard(
+                        player = Player(
+                            uid = 2,
+                            firstName = "Joaquín",
+                            lastName = "Gutiérrez Delgado de la Fuente",
                             birthdate = LocalDate.of(1990, 1, 1),
                             height = 180f,
                             weight = 75f,

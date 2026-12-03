@@ -22,11 +22,11 @@
 
 - Terminar de hacer bien la página de detalle de norma. [Hecho]
 
-- En las páginas de detalle, arriba en el header debe mostrarse el botón interactuable de 3 puntos, para poder desde ahí acceder a editar/eliminar (El de detalle no se mostrará evidentemente).
-
-- Reorganizar código con NavigationRoot, reescribir partes mal hechas, así como la manera en la que manejo los result, y la parte del el player edit/create. Ya que el código está super mal y sucio y ya está empezando a ser difícil de mantener.
+- En las páginas de detalle, arriba en el header debe mostrarse el botón interactuable de 3 puntos, para poder desde ahí acceder a editar/eliminar (El de detalle no se mostrará evidentemente). [Hecho]
 
 - Convertir todos los strings a string resources.
+
+- Reorganizar código con NavigationRoot, reescribir partes mal hechas, así como la manera en la que manejo los result, y la parte del el player edit/create. Ya que el código está super mal y sucio y ya está empezando a ser difícil de mantener.
 
 - Hacer que las opciones de longitud/kilos apliquen su funcionalidad correctamente en las vistas.
 

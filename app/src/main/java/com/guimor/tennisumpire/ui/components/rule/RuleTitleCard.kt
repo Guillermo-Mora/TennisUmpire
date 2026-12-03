@@ -73,8 +73,23 @@ fun RuleTitleCard(
         Row(
             horizontalArrangement = Arrangement.End,
             modifier = Modifier
-                .weight(1f)
+                .weight(if (hasEditOrDelete) 2f else 1f)
         ) {
+            IconButton(
+                onClick = { onClickToggleAddRuleToFavourites() },
+                modifier = Modifier
+                    .weight(1f)
+            ) {
+                Icon(
+                    imageVector =
+                        if (isFavourite == true) starFilledIcon
+                        else starIcon,
+                    contentDescription = "Toggle add to favourites",
+                    tint =
+                        if (isFavourite == true) MaterialTheme.colorScheme.tertiary
+                        else LocalContentColor.current,
+                )
+            }
             if (hasEditOrDelete) {
                 CardBottomSheet(
                     registryName = ruleName ?: "",
@@ -93,21 +108,6 @@ fun RuleTitleCard(
                             )
                         }
                     }
-                )
-            }
-            IconButton(
-                onClick = { onClickToggleAddRuleToFavourites() },
-                modifier = Modifier
-                    .weight(1f)
-            ) {
-                Icon(
-                    imageVector =
-                        if (isFavourite == true) starFilledIcon
-                        else starIcon,
-                    contentDescription = "Toggle add to favourites",
-                    tint =
-                        if (isFavourite == true) MaterialTheme.colorScheme.tertiary
-                        else LocalContentColor.current,
                 )
             }
         }
