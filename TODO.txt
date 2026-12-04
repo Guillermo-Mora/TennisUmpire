@@ -29,7 +29,7 @@
 - Limpiar la página de edit/create player para hacerla como la de rule y no usar la lazy column loca. [Hecho]
 - Mejorar la implementación de la página de edit/create rule y hacerla lo más limpia posible. [Hecho]
 
-- Reescribir screen usando archivo Root para cada una.
+- Reescribir screen usando archivo Root para cada una. [Hecho]
 
 - Reorganizar código, archivos, estructura y nomenclatura de estos del proyecto completo. Actualmente la estructura está algo desordenada y peude ser difícil navegarla o entenderla. En este caso, usar la función de explore para plantear la mejor solución.
 
