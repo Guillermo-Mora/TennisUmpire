@@ -36,13 +36,16 @@ fun RuleFormRoot(
     }
     EditOrNewRuleScreen(
         uiState = uiState,
-        viewModel = viewModel,
         title = stringResource(if (isEditing) R.string.rule_edit else R.string.new_rule),
         buttonText = stringResource(
             if (isEditing) R.string.save_changes else R.string.rule_create
         ),
         scrollBehavior = scrollBehavior,
         snackBarHostState = snackBarHostState,
+        globalSetRulesCallbacks = viewModel.globalSetRulesCallbacks,
+        decidingSetRulesCallbacks = viewModel.decidingSetRulesCallbacks,
+        onEvent = viewModel::onEvent,
+        onSave = viewModel::onSave,
         onNavigateBack = onNavigateBack,
     )
 }

@@ -5,21 +5,21 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.guimor.tennisumpire.data.local.rule.Rule
+import com.guimor.tennisumpire.data.local.rule.RuleRepository
 import com.guimor.tennisumpire.di.MyApplication
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.domain.validation.ValidationError
-import com.guimor.tennisumpire.data.local.rule.Rule
-import com.guimor.tennisumpire.data.local.rule.RuleRepository
 import com.guimor.tennisumpire.ui.effects.UiEffect
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
+import com.guimor.tennisumpire.ui.form.FormFieldData
+import com.guimor.tennisumpire.ui.form.ViewModelHelper
+import com.guimor.tennisumpire.ui.form.validationDebounce
 import com.guimor.tennisumpire.ui.message.EntityType
 import com.guimor.tennisumpire.ui.message.OperationAction
 import com.guimor.tennisumpire.ui.message.OperationMessages
 import com.guimor.tennisumpire.ui.message.UiMessageManager
-import com.guimor.tennisumpire.ui.form.FormFieldData
-import com.guimor.tennisumpire.ui.form.ViewModelHelper
-import com.guimor.tennisumpire.ui.form.validationDebounce
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -37,6 +37,22 @@ class EditOrNewRuleViewModel(
 
     val globalSetRulesCallbacks: SetRulesFormCallbacks = setRulesCallbacks(::updateGlobalSetRules)
     val decidingSetRulesCallbacks: SetRulesFormCallbacks = setRulesCallbacks(::updateDecidingSetRules)
+
+    fun onEvent(event: RuleFormEvent) {
+        when (event) {
+            is RuleFormEvent.RuleNameChanged -> setRuleName(event.value)
+            is RuleFormEvent.SetsQuantityTypeChanged -> setSetsQuantityType(event.value)
+            is RuleFormEvent.SetsQuantityChanged -> setSetsQuantity(event.value)
+            is RuleFormEvent.DecidingSetChanged -> setDecidingSet(event.value)
+        }
+    }
+
+    fun onSave(): EditOrNewRuleRequestableFieldIDs? =
+        if (validateRuleName()) EditOrNewRuleRequestableFieldIDs.RULE_NAME
+        else {
+            saveRule()
+            null
+        }
 
     private fun updateGlobalSetRules(transform: (SetRulesFormState) -> SetRulesFormState) {
         _uiState.update { state -> state.copy(globalSetRules = transform(state.globalSetRules)) }
@@ -72,7 +88,8 @@ class EditOrNewRuleViewModel(
     //Normal rules
 
     private val debounceValidateRuleName = validationDebounce { validateRuleName() }
-    fun setRuleName(newName: String) {
+
+    private fun setRuleName(newName: String) {
         _uiState.update { state ->
             state.copy(
                 ruleName = FormFieldData(
@@ -95,7 +112,7 @@ class EditOrNewRuleViewModel(
         ) { _uiState.update { state -> state.copy(ruleName = it) } }
     }
 
-    fun setSetsQuantityType(setsQuantityType: RuleSetsQuantityType) {
+    private fun setSetsQuantityType(setsQuantityType: RuleSetsQuantityType) {
         _uiState.update { state ->
             state.copy(
                 ruleSetsQuantityType = setsQuantityType,
@@ -113,7 +130,7 @@ class EditOrNewRuleViewModel(
         }
     }
 
-    fun setSetsQuantity(newValue: Int) {
+    private fun setSetsQuantity(newValue: Int) {
         _uiState.update { state ->
             state.copy(
                 ruleSetsQuantity = newValue,
@@ -124,20 +141,13 @@ class EditOrNewRuleViewModel(
         }
     }
 
-    fun setDecidingSet(boolean: Boolean) {
+    private fun setDecidingSet(boolean: Boolean) {
         _uiState.update { state ->
             state.copy(
                 areDecidingSetRulesDifferent = boolean
             )
         }
     }
-
-    fun validateForm(): EditOrNewRuleRequestableFieldIDs? =
-        if (validateRuleName()) EditOrNewRuleRequestableFieldIDs.RULE_NAME
-        else {
-            saveRule()
-            null
-        }
 
     private fun saveRule() {
         viewModelScope.launch {

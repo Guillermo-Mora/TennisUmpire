@@ -255,7 +255,7 @@
     <string name="transnistria">Transnistria</string>
     <string name="northern_cyprus">Northern Cyprus</string>
     //
-    <string name="app_name">Tennis Umpire</string>
+    <string name="app_name" translatable="false">Tennis Umpire</string>
     <string name="players">Players</string>
     <string name="results">Results</string>
     <string name="pending_matches">Pending matches</string>
@@ -302,8 +302,8 @@
     <string name="golden_point">Golden point</string>
     <string name="star_point">Star point</string>
     <string name="system">System</string>
-    <string name="english">English</string>
-    <string name="spanish">Español</string>
+    <string name="english" translatable="false">English</string>
+    <string name="spanish" translatable="false">Español</string>
     <string name="dark">Dark</string>
     <string name="light">Light</string>
     <string name="settings">Settings</string>

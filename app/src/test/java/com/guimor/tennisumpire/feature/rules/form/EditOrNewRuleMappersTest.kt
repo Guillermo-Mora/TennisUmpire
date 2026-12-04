@@ -85,6 +85,63 @@ class EditOrNewRuleMappersTest {
     }
 
     @Test
+    fun `tiebreak set keeps the tiebreak serving order and round trips`() {
+        val formState = SetRulesFormState(
+            setType = RuleSetType.TIEBREAK,
+            setDecider = RuleSetDecider.TIEBREAK,
+            pointsPerTiebreak = 7,
+            tiebreakDecider = RuleTiebreakDecider.GOLDEN_POINT,
+            tiebreaksServerChangesOrder = ServerChangesOrder.ONE_THEN_EVERY_QUANTITY,
+            tiebreaksServerChangesQuantity = 4,
+        )
+
+        val setRules = formState.toSetRules()
+
+        assertEquals(RuleSetType.TIEBREAK, setRules.setType)
+        assertNull(setRules.gamesPerSet)
+        assertNull(setRules.setsServerChangesOn)
+        assertEquals(7, setRules.pointsPerTiebreak)
+        assertEquals(RuleTiebreakDecider.GOLDEN_POINT, setRules.tiebreakDecider)
+        assertEquals(
+            RuleServerChangesOn.OneThenEveryQuantity(4),
+            setRules.tiebreaksServerChangesOn
+        )
+
+        val restored = setRules.toFormState()
+
+        assertEquals(RuleSetType.TIEBREAK, restored.setType)
+        assertEquals(7, restored.pointsPerTiebreak)
+        assertEquals(RuleTiebreakDecider.GOLDEN_POINT, restored.tiebreakDecider)
+        assertEquals(
+            ServerChangesOrder.ONE_THEN_EVERY_QUANTITY,
+            restored.tiebreaksServerChangesOrder
+        )
+        assertEquals(4, restored.tiebreaksServerChangesQuantity)
+    }
+
+    @Test
+    fun `server changes round trip for every quantity in both sections`() {
+        val formState = SetRulesFormState(
+            setType = RuleSetType.GAMES,
+            setDecider = RuleSetDecider.TIEBREAK,
+            setsServerChangesOrder = ServerChangesOrder.EVERY_QUANTITY,
+            setsServerChangesQuantity = 5,
+            tiebreaksServerChangesOrder = ServerChangesOrder.ONE_THEN_EVERY_QUANTITY,
+            tiebreaksServerChangesQuantity = 3,
+        )
+
+        val restored = formState.toSetRules().toFormState()
+
+        assertEquals(ServerChangesOrder.EVERY_QUANTITY, restored.setsServerChangesOrder)
+        assertEquals(5, restored.setsServerChangesQuantity)
+        assertEquals(
+            ServerChangesOrder.ONE_THEN_EVERY_QUANTITY,
+            restored.tiebreaksServerChangesOrder
+        )
+        assertEquals(3, restored.tiebreaksServerChangesQuantity)
+    }
+
+    @Test
     fun `missing fields are filled with the previous defaults`() {
         val setRules = SetRules(
             setType = RuleSetType.GAMES,

@@ -1,0 +1,39 @@
+package com.guimor.tennisumpire.testing.builders
+
+import com.guimor.tennisumpire.data.local.rule.Rule
+import com.guimor.tennisumpire.data.local.rule.SetRules
+import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
+
+/**
+ * Configurable test rule with realistic defaults.
+ */
+class RuleBuilder {
+    private var uid: Int = 1
+    private var name: String = "Demo rule"
+    private var setsQuantityType: RuleSetsQuantityType = RuleSetsQuantityType.BEST_OF
+    private var setsQuantity: Int = 3
+    private var setRules: SetRules = SetRulesBuilder().build()
+    private var decidingSetRules: SetRules? = null
+    private var favourite: Boolean = false
+
+    fun withUid(value: Int) = apply { uid = value }
+    fun withName(value: String) = apply { name = value }
+    fun withSetsQuantityType(value: RuleSetsQuantityType) = apply {
+        setsQuantityType = value
+    }
+
+    fun withSetsQuantity(value: Int) = apply { setsQuantity = value }
+    fun withSetRules(value: SetRules) = apply { setRules = value }
+    fun withDecidingSetRules(value: SetRules?) = apply { decidingSetRules = value }
+    fun withFavourite(value: Boolean) = apply { favourite = value }
+
+    fun build(): Rule = Rule(
+        uid = uid,
+        name = name,
+        setsQuantityType = setsQuantityType,
+        setsQuantity = setsQuantity,
+        setRules = setRules,
+        decidingSetRules = decidingSetRules,
+        favourite = favourite,
+    )
+}

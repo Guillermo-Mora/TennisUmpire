@@ -18,7 +18,7 @@ import com.guimor.tennisumpire.ui.icons.assignmentIcon
 @Composable
 fun RuleBasicsSection(
     uiState: EditOrNewRuleUiState,
-    viewModel: EditOrNewRuleViewModel,
+    onEvent: (RuleFormEvent) -> Unit,
     ruleNameRequester: BringIntoViewRequester,
 ) {
     val ruleSetsQuantityTypeOptions = listOf(
@@ -35,7 +35,7 @@ fun RuleBasicsSection(
         FormTextField(
             formFieldData = uiState.ruleName,
             icon = assignmentIcon,
-            onValueChange = viewModel::setRuleName,
+            onValueChange = { onEvent(RuleFormEvent.RuleNameChanged(it)) },
             label = stringResource(R.string.rule_name),
             placeholder = stringResource(R.string.rule_name_placeholder),
             required = true,
@@ -47,12 +47,12 @@ fun RuleBasicsSection(
             label = stringResource(R.string.rule_sets_quantity),
             selectedOption = uiState.ruleSetsQuantityType,
             options = ruleSetsQuantityTypeOptions,
-            onClick = viewModel::setSetsQuantityType,
+            onClick = { onEvent(RuleFormEvent.SetsQuantityTypeChanged(it)) },
         )
         DefaultSpacer()
         FormNumberPicker(
             value = uiState.ruleSetsQuantity,
-            onValueChange = viewModel::setSetsQuantity,
+            onValueChange = { onEvent(RuleFormEvent.SetsQuantityChanged(it)) },
             enabledRemove = RuleFormLimits.canDecrementSets(
                 value = uiState.ruleSetsQuantity,
                 type = uiState.ruleSetsQuantityType

@@ -7,100 +7,141 @@ import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
 import com.guimor.tennisumpire.domain.operationresult.MutationResult
+import com.guimor.tennisumpire.domain.operationresult.OperationError
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
 
-class FakePlayerRepository : PlayerRepository {
+/**
+ * In-memory player repository for previews and tests.
+ *
+ * The no-argument constructor keeps the original preview data. Tests can pass their own
+ * [players], enqueue mutation results and inject failures without touching production code.
+ */
+class FakePlayerRepository(
+    players: List<Player> = defaultPlayers(),
+) : PlayerRepository {
+    private val storedPlayers = players.toMutableList()
+    private val insertResults = ArrayDeque<MutationResult>()
+    private val editResults = ArrayDeque<MutationResult>()
+    private val deleteResults = ArrayDeque<MutationResult>()
+
+    val players: List<Player> get() = storedPlayers.toList()
+
+    fun enqueueInsertResult(result: MutationResult) {
+        insertResults.addLast(result)
+    }
+
+    fun enqueueEditResult(result: MutationResult) {
+        editResults.addLast(result)
+    }
+
+    fun enqueueDeleteResult(result: MutationResult) {
+        deleteResults.addLast(result)
+    }
+
+    fun failNextInsert(error: OperationError = OperationError.Unexpected()) {
+        enqueueInsertResult(OperationResult.Failure(error))
+    }
+
+    fun failNextEdit(error: OperationError = OperationError.Unexpected()) {
+        enqueueEditResult(OperationResult.Failure(error))
+    }
+
+    fun failNextDelete(error: OperationError = OperationError.Unexpected()) {
+        enqueueDeleteResult(OperationResult.Failure(error))
+    }
+
     override fun getAllPlayers(): PagingSource<Int, Player> {
+        val snapshot = storedPlayers.toList()
         return object : PagingSource<Int, Player>() {
-            override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Player> {
-                return LoadResult.Page(
-                    data = listOf(
-                        Player(
-                            uid = 1,
-                            firstName = "Nina",
-                            lastName = "Larsson",
-                            birthdate = LocalDate.of(2005, 9, 7),
-                            height = 179f,
-                            weight = 67f,
-                            country = Country.COLOMBIA,
-                            gender = PlayerGender.FEMALE,
-                            dominantHand = PlayerDominantHand.RIGHT,
-                            backhand = PlayerBackhand.TWO_HANDED,
-                            photo = null
-                        ),
-                        Player(
-                            uid = 2,
-                            firstName = "Guillermo",
-                            lastName = "Mora",
-                            birthdate = LocalDate.of(2005, 9, 7),
-                            height = 179f,
-                            weight = 67f,
-                            country = Country.COOK_ISLANDS,
-                            gender = PlayerGender.MALE,
-                            dominantHand = PlayerDominantHand.LEFT,
-                            backhand = PlayerBackhand.ONE_HANDED,
-                            photo = null
-                        ),
-                    ),
+            override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Player> =
+                LoadResult.Page(
+                    data = snapshot,
                     prevKey = null,
                     nextKey = null
                 )
-            }
 
-            override fun getRefreshKey(state: PagingState<Int, Player>): Int {
-                return 1
-            }
+            override fun getRefreshKey(state: PagingState<Int, Player>): Int = 1
         }
     }
 
     override suspend fun insertPlayer(player: Player): MutationResult {
-        return OperationResult.Success(Unit)
+        val result = insertResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
+        if (result is OperationResult.Success) {
+            storedPlayers += if (player.uid == 0) {
+                player.copy(uid = (storedPlayers.maxOfOrNull { it.uid } ?: 0) + 1)
+            } else {
+                player
+            }
+        }
+        return result
     }
 
-    override suspend fun getPlayer(playerUid: Int): Player {
-        return Player(
-            uid = 19,
-            firstName = "Nina",
-            lastName = "Larsson",
-            birthdate = LocalDate.of(2005, 9, 7),
-            height = 179f,
-            weight = 67f,
-            country = null,
-            gender = PlayerGender.FEMALE,
-            dominantHand = PlayerDominantHand.RIGHT,
-            backhand = PlayerBackhand.TWO_HANDED,
-            photo = null
-        )
-    }
+    override suspend fun getPlayer(playerUid: Int): Player =
+        storedPlayers.firstOrNull { it.uid == playerUid }
+            ?: storedPlayers.firstOrNull()
+            ?: defaultPlayers().first()
 
     override fun getPlayerFlow(playerUid: Int): Flow<Player?> {
-        return flowOf(
+        val player = storedPlayers.firstOrNull { it.uid == playerUid }
+            ?: storedPlayers.firstOrNull()
+            ?: defaultPlayers().first()
+        return flowOf(player)
+    }
+
+    override suspend fun deletePlayer(playerUid: Int): MutationResult {
+        val result = deleteResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
+        if (result is OperationResult.Success) {
+            storedPlayers.removeAll { it.uid == playerUid }
+        }
+        return result
+    }
+
+    override suspend fun editPlayer(player: Player): MutationResult {
+        val result = editResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
+        if (result is OperationResult.Success) {
+            val index = storedPlayers.indexOfFirst { it.uid == player.uid }
+            if (index >= 0) {
+                storedPlayers[index] = player
+            } else {
+                storedPlayers += player
+            }
+        }
+        return result
+    }
+
+    override suspend fun toggleAddPlayerToFavourites(playerUid: Int) {}
+
+    companion object {
+        fun defaultPlayers(): List<Player> = listOf(
             Player(
-                uid = 19,
+                uid = 1,
                 firstName = "Nina",
                 lastName = "Larsson",
                 birthdate = LocalDate.of(2005, 9, 7),
                 height = 179f,
                 weight = 67f,
-                country = null,
+                country = Country.COLOMBIA,
                 gender = PlayerGender.FEMALE,
                 dominantHand = PlayerDominantHand.RIGHT,
                 backhand = PlayerBackhand.TWO_HANDED,
                 photo = null
-            )
+            ),
+            Player(
+                uid = 2,
+                firstName = "Guillermo",
+                lastName = "Mora",
+                birthdate = LocalDate.of(2005, 9, 7),
+                height = 179f,
+                weight = 67f,
+                country = Country.COOK_ISLANDS,
+                gender = PlayerGender.MALE,
+                dominantHand = PlayerDominantHand.LEFT,
+                backhand = PlayerBackhand.ONE_HANDED,
+                photo = null
+            ),
         )
     }
-
-    override suspend fun deletePlayer(playerUid: Int): MutationResult {
-        return OperationResult.Success(Unit)
-    }
-
-    override suspend fun editPlayer(player: Player): MutationResult {
-        return OperationResult.Success(Unit)
-    }
-
-    override suspend fun toggleAddPlayerToFavourites(playerUid: Int) {}
 }

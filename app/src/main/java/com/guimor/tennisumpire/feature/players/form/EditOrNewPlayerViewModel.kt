@@ -2,32 +2,24 @@ package com.guimor.tennisumpire.feature.players.form
 
 import android.net.Uri
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.guimor.tennisumpire.di.MyApplication
-import com.guimor.tennisumpire.domain.operationresult.OperationResult
+import com.guimor.tennisumpire.data.file.PhotoStore
+import com.guimor.tennisumpire.data.local.player.Player
+import com.guimor.tennisumpire.data.local.player.PlayerRepository
 import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
-import com.guimor.tennisumpire.domain.model.StoredIn
-import com.guimor.tennisumpire.domain.validation.ValidationError
-import com.guimor.tennisumpire.domain.validation.ValidationRules.isNotNumberGreaterThanZero
-import com.guimor.tennisumpire.data.local.player.Player
-import com.guimor.tennisumpire.data.local.player.PlayerRepositoryImpl
+import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.ui.effects.UiEffect
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
+import com.guimor.tennisumpire.ui.form.FormFieldData
+import com.guimor.tennisumpire.ui.form.FormFieldDataType
+import com.guimor.tennisumpire.ui.form.validationDebounce
 import com.guimor.tennisumpire.ui.message.EntityType
 import com.guimor.tennisumpire.ui.message.OperationAction
 import com.guimor.tennisumpire.ui.message.OperationMessages
 import com.guimor.tennisumpire.ui.message.UiMessageManager
-import com.guimor.tennisumpire.ui.form.FormFieldData
-import com.guimor.tennisumpire.ui.form.FormFieldDataType
-import com.guimor.tennisumpire.ui.form.getValueOrNull
-import com.guimor.tennisumpire.ui.form.ViewModelHelper
-import com.guimor.tennisumpire.ui.form.validationDebounce
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,7 +28,8 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 class EditOrNewPlayerViewModel(
-    private val playerRepository: PlayerRepositoryImpl,
+    private val playerRepository: PlayerRepository,
+    private val photoStore: PhotoStore,
     private val uiMessageManager: UiMessageManager,
     private val playerUid: Int? = null
 ) : ViewModel() {
@@ -45,11 +38,27 @@ class EditOrNewPlayerViewModel(
     val uiState: StateFlow<EditOrNewPlayerUiState> = _uiState.asStateFlow()
     private val uiEffects = UiEffectChannel()
     val effects = uiEffects.effects
-    val debounceValidatePlayerFirstName = validationDebounce { validatePlayerFirstName() }
-    val debounceValidatePlayerLastName = validationDebounce { validatePlayerLastName() }
-    val debounceValidatePlayerHeight = validationDebounce { validatePlayerHeight() }
-    val debounceValidatePlayerWeight = validationDebounce { validatePlayerWeight() }
-    fun validateForm(): EditOrNewPlayerRequestableFieldIDs? {
+    private val debounceValidatePlayerFirstName = validationDebounce { validatePlayerFirstName() }
+    private val debounceValidatePlayerLastName = validationDebounce { validatePlayerLastName() }
+    private val debounceValidatePlayerHeight = validationDebounce { validatePlayerHeight() }
+    private val debounceValidatePlayerWeight = validationDebounce { validatePlayerWeight() }
+
+    fun onEvent(event: PlayerFormEvent) {
+        when (event) {
+            is PlayerFormEvent.FirstNameChanged -> setPlayerFirstName(event.value)
+            is PlayerFormEvent.LastNameChanged -> setPlayerLastName(event.value)
+            is PlayerFormEvent.BirthdateChanged -> setPlayerBirthdate(event.value)
+            is PlayerFormEvent.HeightChanged -> setPlayerHeight(event.value)
+            is PlayerFormEvent.WeightChanged -> setPlayerWeight(event.value)
+            is PlayerFormEvent.CountryChanged -> setPlayerCountry(event.value)
+            is PlayerFormEvent.GenderChanged -> setPlayerGender(event.value)
+            is PlayerFormEvent.DominantHandChanged -> setPlayerDominantHand(event.value)
+            is PlayerFormEvent.BackhandChanged -> setPlayerBackhand(event.value)
+            is PlayerFormEvent.PhotoChanged -> setPlayerPhoto(event.value)
+        }
+    }
+
+    fun onSave(): EditOrNewPlayerRequestableFieldIDs? {
         var firstErrorFieldID: EditOrNewPlayerRequestableFieldIDs? = null
         if (validatePlayerFirstName() && firstErrorFieldID == null)
             firstErrorFieldID = EditOrNewPlayerRequestableFieldIDs.FIRST_NAME
@@ -72,14 +81,7 @@ class EditOrNewPlayerViewModel(
             }. ${uiState.value.playerLastName.value}"
             val playerPhotoPersistedUri = uiState.value.playerPhotoUri
                 ?.let { playerPhotoUri ->
-                    when (val result =
-                    //Here, I should  put imageResolution to a limit
-                        // and transform images to that limit before saving them
-                        MyApplication.appModule.appFileManager.persistFileAndGetUri(
-                            storedIn = StoredIn.PLAYER_PHOTOS,
-                            tempFileUri = playerPhotoUri,
-                        )
-                    ) {
+                    when (val result = photoStore.persistPhoto(playerPhotoUri)) {
                         is OperationResult.Failure -> {
                             uiMessageManager.show(
                                 OperationMessages.error(
@@ -104,9 +106,7 @@ class EditOrNewPlayerViewModel(
             when (result) {
                 is OperationResult.Success -> {
                     uiState.value.oldPlayerEditPhotoUri?.let { oldPlayerEditPhotoUri ->
-                        MyApplication.appModule.appFileManager.deleteFileIfExists(
-                            oldPlayerEditPhotoUri
-                        )
+                        photoStore.deletePhoto(oldPlayerEditPhotoUri)
                     }
                     uiMessageManager.show(
                         OperationMessages.success(
@@ -121,7 +121,7 @@ class EditOrNewPlayerViewModel(
 
                 is OperationResult.Failure -> {
                     playerPhotoPersistedUri?.let {
-                        MyApplication.appModule.appFileManager.deleteFileIfExists(it)
+                        photoStore.deletePhoto(it)
                     }
                     uiMessageManager.show(
                         OperationMessages.error(
@@ -135,7 +135,7 @@ class EditOrNewPlayerViewModel(
         }
     }
 
-    fun setPlayerFirstName(newValue: String) {
+    private fun setPlayerFirstName(newValue: String) {
         _uiState.update { state ->
             state.copy(
                 playerFirstName = FormFieldData(
@@ -147,7 +147,7 @@ class EditOrNewPlayerViewModel(
         debounceValidatePlayerFirstName()
     }
 
-    fun setPlayerLastName(newValue: String) {
+    private fun setPlayerLastName(newValue: String) {
         _uiState.update { state ->
             state.copy(
                 playerLastName = FormFieldData(
@@ -159,7 +159,7 @@ class EditOrNewPlayerViewModel(
         debounceValidatePlayerLastName()
     }
 
-    fun setPlayerBirthdate(newValue: LocalDate?) {
+    private fun setPlayerBirthdate(newValue: LocalDate?) {
         _uiState.update { state ->
             state.copy(
                 playerBirthdate = FormFieldDataType(
@@ -168,11 +168,9 @@ class EditOrNewPlayerViewModel(
                 )
             )
         }
-        //Test for type validations
-        //validatePlayerBirthdate()
     }
 
-    fun setPlayerHeight(newValue: String) {
+    private fun setPlayerHeight(newValue: String) {
         _uiState.update { state ->
             state.copy(
                 playerHeight = FormFieldData(
@@ -184,7 +182,7 @@ class EditOrNewPlayerViewModel(
         debounceValidatePlayerHeight()
     }
 
-    fun setPlayerWeight(newValue: String) {
+    private fun setPlayerWeight(newValue: String) {
         _uiState.update { state ->
             state.copy(
                 playerWeight = FormFieldData(
@@ -196,7 +194,7 @@ class EditOrNewPlayerViewModel(
         debounceValidatePlayerWeight()
     }
 
-    fun setPlayerCountry(newValue: Country?) {
+    private fun setPlayerCountry(newValue: Country?) {
         _uiState.update { state ->
             state.copy(
                 playerCountry = newValue
@@ -204,7 +202,7 @@ class EditOrNewPlayerViewModel(
         }
     }
 
-    fun setPlayerGender(newValue: PlayerGender) {
+    private fun setPlayerGender(newValue: PlayerGender) {
         _uiState.update { state ->
             state.copy(
                 playerGender =
@@ -213,7 +211,7 @@ class EditOrNewPlayerViewModel(
         }
     }
 
-    fun setPlayerDominantHand(newValue: PlayerDominantHand) {
+    private fun setPlayerDominantHand(newValue: PlayerDominantHand) {
         _uiState.update { state ->
             state.copy(
                 playerDominantHand =
@@ -222,7 +220,7 @@ class EditOrNewPlayerViewModel(
         }
     }
 
-    fun setPlayerBackhand(newValue: PlayerBackhand) {
+    private fun setPlayerBackhand(newValue: PlayerBackhand) {
         _uiState.update { state ->
             state.copy(
                 playerBackhand = if (newValue == uiState.value.playerBackhand) null else newValue
@@ -230,7 +228,7 @@ class EditOrNewPlayerViewModel(
         }
     }
 
-    fun setPlayerPhoto(newValue: Uri?) {
+    private fun setPlayerPhoto(newValue: Uri?) {
         _uiState.update { state ->
             state.copy(
                 playerPhotoUri = newValue
@@ -238,39 +236,25 @@ class EditOrNewPlayerViewModel(
         }
     }
 
-    fun validatePlayerFirstName(): Boolean =
+    private fun validatePlayerFirstName(): Boolean =
         PlayerFormValidator.validateFirstName(uiState.value.playerFirstName)?.let { updatedField ->
             _uiState.update { state -> state.copy(playerFirstName = updatedField) }
             true
         } ?: false
 
-    fun validatePlayerLastName(): Boolean =
+    private fun validatePlayerLastName(): Boolean =
         PlayerFormValidator.validateLastName(uiState.value.playerLastName)?.let { updatedField ->
             _uiState.update { state -> state.copy(playerLastName = updatedField) }
             true
         } ?: false
 
-    //Test for type validations
-    /*
-    fun validatePlayerBirthdate() {
-        ViewModelHelper.validateField(
-            formFieldData = uiState.value.playerBirthdate,
-            required = true,
-            ViewModelHelper.ValidationRuleType(
-                condition = {it.year == 2026},
-                error = ValidationError.IS_BLANK
-            )
-        )?.let { _uiState.update { state -> state.copy(playerBirthdate = it) } }
-    }
-     */
-
-    fun validatePlayerHeight(): Boolean =
+    private fun validatePlayerHeight(): Boolean =
         PlayerFormValidator.validateHeight(uiState.value.playerHeight)?.let { updatedField ->
             _uiState.update { state -> state.copy(playerHeight = updatedField) }
             true
         } ?: false
 
-    fun validatePlayerWeight(): Boolean =
+    private fun validatePlayerWeight(): Boolean =
         PlayerFormValidator.validateWeight(uiState.value.playerWeight)?.let { updatedField ->
             _uiState.update { state -> state.copy(playerWeight = updatedField) }
             true
@@ -305,22 +289,6 @@ class EditOrNewPlayerViewModel(
                         favourite = player.favourite
                     )
                 }
-            }
-        }
-    }
-
-    companion object {
-        fun Factory(
-            playerUid: Int? = null,
-        ): ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val playerRepository = MyApplication.appModule.playerRepository
-                val uiMessageManager = MyApplication.appModule.uiMessageManager
-                EditOrNewPlayerViewModel(
-                    playerRepository = playerRepository,
-                    uiMessageManager = uiMessageManager,
-                    playerUid = playerUid
-                )
             }
         }
     }

@@ -6,6 +6,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.guimor.tennisumpire.data.preferences.dataStore
 import com.guimor.tennisumpire.data.file.AppFileManager
+import com.guimor.tennisumpire.data.file.AppPhotoStore
+import com.guimor.tennisumpire.data.file.PhotoStore
 import com.guimor.tennisumpire.data.preferences.UserPreferencesRepository
 import com.guimor.tennisumpire.data.local.AppDatabase
 import com.guimor.tennisumpire.data.local.player.PlayerRepositoryImpl
@@ -18,6 +20,7 @@ interface AppModule {
     val playerRepository: PlayerRepositoryImpl
     val ruleRepository: RuleRepositoryImpl
     val appFileManager: AppFileManager
+    val photoStore: PhotoStore
     val uiMessageManager: UiMessageManager
 }
 
@@ -41,5 +44,7 @@ class AppModuleImpl(
     )
     override val appFileManager: AppFileManager =
         AppFileManager(context = appContext)
+    override val photoStore: PhotoStore =
+        AppPhotoStore(appFileManager = appFileManager)
     override val uiMessageManager: UiMessageManager = UiMessageManager()
 }

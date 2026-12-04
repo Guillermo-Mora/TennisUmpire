@@ -11,7 +11,8 @@ import com.guimor.tennisumpire.ui.designsystem.FormSwitch
 @Composable
 fun DecidingSetSection(
     uiState: EditOrNewRuleUiState,
-    viewModel: EditOrNewRuleViewModel,
+    onEvent: (RuleFormEvent) -> Unit,
+    decidingSetRulesCallbacks: SetRulesFormCallbacks,
 ) {
     RuleSection {
         DefaultSpacer()
@@ -22,7 +23,7 @@ fun DecidingSetSection(
             checked = uiState.areDecidingSetRulesDifferent,
             enabled = uiState.ruleSetsQuantityType == BEST_OF &&
                     uiState.ruleSetsQuantity > 1,
-            onCheckedChange = viewModel::setDecidingSet
+            onCheckedChange = { onEvent(RuleFormEvent.DecidingSetChanged(it)) }
         )
         DefaultSpacer()
     }
@@ -31,7 +32,7 @@ fun DecidingSetSection(
         SetsSection(
             isDecidingSet = true,
             setRules = uiState.decidingSetRules,
-            callbacks = viewModel.decidingSetRulesCallbacks,
+            callbacks = decidingSetRulesCallbacks,
         )
         HorizontalDivider()
     }

@@ -19,7 +19,7 @@ fun PlayerFormRoot(
     playerUid: Int?,
     onNavigateBack: () -> Unit,
     viewModel: EditOrNewPlayerViewModel = viewModel(
-        factory = EditOrNewPlayerViewModel.Factory(playerUid = playerUid)
+        factory = editOrNewPlayerViewModelFactory(playerUid = playerUid)
     ),
 ) {
     val isEditing = playerUid != null
@@ -36,13 +36,14 @@ fun PlayerFormRoot(
     }
     EditOrNewPlayerScreen(
         uiState = uiState,
-        viewModel = viewModel,
         title = stringResource(if (isEditing) R.string.edit_player else R.string.new_player),
         buttonText = stringResource(
             if (isEditing) R.string.save_changes else R.string.create_player
         ),
         scrollBehavior = scrollBehavior,
         snackBarHostState = snackBarHostState,
+        onEvent = viewModel::onEvent,
+        onSave = viewModel::onSave,
         onNavigateBack = onNavigateBack,
     )
 }

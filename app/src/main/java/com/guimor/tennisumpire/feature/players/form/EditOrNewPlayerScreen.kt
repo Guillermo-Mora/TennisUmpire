@@ -75,11 +75,12 @@ import kotlinx.coroutines.launch
 @Composable
 fun EditOrNewPlayerScreen(
     uiState: EditOrNewPlayerUiState,
-    viewModel: EditOrNewPlayerViewModel,
     title: String,
     buttonText: String,
     scrollBehavior: TopAppBarScrollBehavior,
     snackBarHostState: SnackbarHostState,
+    onEvent: (PlayerFormEvent) -> Unit,
+    onSave: () -> EditOrNewPlayerRequestableFieldIDs?,
     onNavigateBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -189,7 +190,7 @@ fun EditOrNewPlayerScreen(
                 ) {
                     AddPhotoAlertDialog(
                         selectedPhoto = uiState.playerPhotoUri,
-                        setPhoto = viewModel::setPlayerPhoto
+                        setPhoto = { onEvent(PlayerFormEvent.PhotoChanged(it)) }
                     ) { onOpenDialog ->
                         IconButton(
                             modifier = Modifier
@@ -217,7 +218,7 @@ fun EditOrNewPlayerScreen(
             FormTextField(
                 formFieldData = uiState.playerFirstName,
                 icon = personIcon,
-                onValueChange = viewModel::setPlayerFirstName,
+                onValueChange = { onEvent(PlayerFormEvent.FirstNameChanged(it)) },
                 label = stringResource(R.string.player_first_name),
                 placeholder = stringResource(R.string.player_first_name_placeholder),
                 required = true,
@@ -228,7 +229,7 @@ fun EditOrNewPlayerScreen(
             FormTextField(
                 formFieldData = uiState.playerLastName,
                 iconSpace = true,
-                onValueChange = viewModel::setPlayerLastName,
+                onValueChange = { onEvent(PlayerFormEvent.LastNameChanged(it)) },
                 label = stringResource(R.string.player_last_name),
                 placeholder = stringResource(R.string.player_last_name_placeholder),
                 required = true,
@@ -239,14 +240,14 @@ fun EditOrNewPlayerScreen(
             FormDateField(
                 icon = cakeIcon,
                 formFieldDataType = uiState.playerBirthdate,
-                onDateSelected = viewModel::setPlayerBirthdate,
+                onDateSelected = { onEvent(PlayerFormEvent.BirthdateChanged(it)) },
                 label = stringResource(R.string.player_birthdate)
             )
             DefaultSpacer()
             FormTextField(
                 formFieldData = uiState.playerHeight,
                 icon = straightenIcon,
-                onValueChange = viewModel::setPlayerHeight,
+                onValueChange = { onEvent(PlayerFormEvent.HeightChanged(it)) },
                 label = stringResource(R.string.player_height),
                 placeholder = stringResource(R.string.player_height_placeholder),
                 keyboardType = KeyboardType.Decimal,
@@ -260,7 +261,7 @@ fun EditOrNewPlayerScreen(
             FormTextField(
                 formFieldData = uiState.playerWeight,
                 icon = weightIcon,
-                onValueChange = viewModel::setPlayerWeight,
+                onValueChange = { onEvent(PlayerFormEvent.WeightChanged(it)) },
                 label = stringResource(R.string.player_weight),
                 placeholder = stringResource(R.string.player_weight_placeholder),
                 keyboardType = KeyboardType.Decimal,
@@ -282,7 +283,7 @@ fun EditOrNewPlayerScreen(
                     }
                 },
                 label = stringResource(R.string.player_country),
-                onItemSelected = viewModel::setPlayerCountry,
+                onItemSelected = { onEvent(PlayerFormEvent.CountryChanged(it)) },
                 options = Country.entries,
                 getItemValue = { stringResource(it.displayName) },
             ) { option, _ ->
@@ -308,26 +309,26 @@ fun EditOrNewPlayerScreen(
                 label = stringResource(R.string.player_gender),
                 selectedOption = uiState.playerGender,
                 options = playerGenderOptions,
-                onClick = viewModel::setPlayerGender,
+                onClick = { onEvent(PlayerFormEvent.GenderChanged(it)) },
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
                 label = stringResource(R.string.player_dominant_hand),
                 selectedOption = uiState.playerDominantHand,
                 options = playerDominantHandOptions,
-                onClick = viewModel::setPlayerDominantHand,
+                onClick = { onEvent(PlayerFormEvent.DominantHandChanged(it)) },
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
                 label = stringResource(R.string.player_backhand),
                 selectedOption = uiState.playerBackhand,
                 options = playerBackhandOptions,
-                onClick = viewModel::setPlayerBackhand,
+                onClick = { onEvent(PlayerFormEvent.BackhandChanged(it)) },
             )
             BigSpacer()
             Button(
                 onClick = {
-                    val firstError = viewModel.validateForm()
+                    val firstError = onSave()
                     when (firstError) {
                         EditOrNewPlayerRequestableFieldIDs.FIRST_NAME -> {
                             scope.launch { firstNameRequester.bringIntoView() }

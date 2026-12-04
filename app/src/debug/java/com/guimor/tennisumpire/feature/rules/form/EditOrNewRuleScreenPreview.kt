@@ -28,11 +28,14 @@ private fun EditOrNewRuleScreenPreview() {
         val uiState by previewViewModel.uiState.collectAsStateWithLifecycle()
         EditOrNewRuleScreen(
             uiState = uiState,
-            viewModel = previewViewModel,
             title = "New Rule",
             buttonText = "Create rule",
             scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
             snackBarHostState = SnackbarHostState(),
+            globalSetRulesCallbacks = previewViewModel.globalSetRulesCallbacks,
+            decidingSetRulesCallbacks = previewViewModel.decidingSetRulesCallbacks,
+            onEvent = previewViewModel::onEvent,
+            onSave = previewViewModel::onSave,
             onNavigateBack = {},
         )
     }
