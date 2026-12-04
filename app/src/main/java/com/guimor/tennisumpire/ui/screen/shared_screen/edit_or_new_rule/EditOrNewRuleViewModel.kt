@@ -6,17 +6,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.guimor.tennisumpire.dependency_injection.MyApplication
-import com.guimor.tennisumpire.domain.model.rule.RuleOnGameDeuce
-import com.guimor.tennisumpire.domain.model.rule.RuleServerChangesOn
-import com.guimor.tennisumpire.domain.model.rule.RuleSetDecider
-import com.guimor.tennisumpire.domain.model.rule.RuleSetType
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
-import com.guimor.tennisumpire.domain.model.rule.RuleTiebreakDecider
 import com.guimor.tennisumpire.domain.operation_result.OperationResult
 import com.guimor.tennisumpire.domain.validation.ValidationError
 import com.guimor.tennisumpire.room_database.rule.Rule
 import com.guimor.tennisumpire.room_database.rule.RuleRepository
-import com.guimor.tennisumpire.room_database.rule.SetRules
 import com.guimor.tennisumpire.ui.effects.UiEffect
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
 import com.guimor.tennisumpire.ui.messages.EntityType
@@ -41,25 +35,39 @@ class EditOrNewRuleViewModel(
     private val uiEffects = UiEffectChannel()
     val effects = uiEffects.effects
 
-    fun canIncrementNumber(currentValue: Int): Boolean {
-        return currentValue < MAX_NUMBER
+    val globalSetRulesCallbacks: SetRulesFormCallbacks = setRulesCallbacks(::updateGlobalSetRules)
+    val decidingSetRulesCallbacks: SetRulesFormCallbacks = setRulesCallbacks(::updateDecidingSetRules)
+
+    private fun updateGlobalSetRules(transform: (SetRulesFormState) -> SetRulesFormState) {
+        _uiState.update { state -> state.copy(globalSetRules = transform(state.globalSetRules)) }
     }
 
-    fun canDecrementNumber(currentValue: Int): Boolean {
-        return currentValue > MIN_NUMBER
+    private fun updateDecidingSetRules(transform: (SetRulesFormState) -> SetRulesFormState) {
+        _uiState.update { state -> state.copy(decidingSetRules = transform(state.decidingSetRules)) }
     }
 
-    fun canIncrementSets(currentValue: Int): Boolean {
-        return if (uiState.value.ruleSetsQuantityType == RuleSetsQuantityType.BEST_OF) {
-            currentValue + 1 < MAX_NUMBER
-        } else currentValue < MAX_NUMBER
-    }
-
-    fun canDecrementSets(currentValue: Int): Boolean {
-        return if (uiState.value.ruleSetsQuantityType == RuleSetsQuantityType.BEST_OF) {
-            currentValue - 1 > MIN_NUMBER
-        } else currentValue > MIN_NUMBER
-    }
+    private fun setRulesCallbacks(
+        update: ((SetRulesFormState) -> SetRulesFormState) -> Unit,
+    ): SetRulesFormCallbacks = SetRulesFormCallbacks(
+        onSetTypeChange = { value -> update { it.copy(setType = value) } },
+        onGamesPerSetChange = { value -> update { it.copy(gamesPerSet = value) } },
+        onGameDeuceChange = { value -> update { it.copy(onGameDeuce = value) } },
+        onSetDeciderChange = { value -> update { it.copy(setDecider = value) } },
+        onPointsPerTiebreakChange = { value -> update { it.copy(pointsPerTiebreak = value) } },
+        onTiebreakDeciderChange = { value -> update { it.copy(tiebreakDecider = value) } },
+        onSetsServerChangesOrderChange = { value ->
+            update { it.copy(setsServerChangesOrder = value) }
+        },
+        onSetsServerChangesQuantityChange = { value ->
+            update { it.copy(setsServerChangesQuantity = value) }
+        },
+        onTiebreaksServerChangesOrderChange = { value ->
+            update { it.copy(tiebreaksServerChangesOrder = value) }
+        },
+        onTiebreaksServerChangesQuantityChange = { value ->
+            update { it.copy(tiebreaksServerChangesQuantity = value) }
+        },
+    )
 
     //Normal rules
 
@@ -94,13 +102,13 @@ class EditOrNewRuleViewModel(
                 ruleSetsQuantity =
                     if (
                         setsQuantityType == RuleSetsQuantityType.BEST_OF &&
-                        uiState.value.ruleSetsQuantity % 2 == 0
+                        state.ruleSetsQuantity % 2 == 0
                     ) {
-                        uiState.value.ruleSetsQuantity + 1
-                    } else uiState.value.ruleSetsQuantity,
+                        state.ruleSetsQuantity + 1
+                    } else state.ruleSetsQuantity,
                 areDecidingSetRulesDifferent =
                     if (setsQuantityType == RuleSetsQuantityType.FIXED_QUANTITY) false
-                    else uiState.value.areDecidingSetRulesDifferent
+                    else state.areDecidingSetRulesDifferent
             )
         }
     }
@@ -111,87 +119,7 @@ class EditOrNewRuleViewModel(
                 ruleSetsQuantity = newValue,
                 areDecidingSetRulesDifferent =
                     if (newValue == 1) false
-                    else uiState.value.areDecidingSetRulesDifferent
-            )
-        }
-    }
-
-    fun setSetsType(setType: RuleSetType) {
-        _uiState.update { state ->
-            state.copy(
-                ruleGlobalSetType = setType
-            )
-        }
-    }
-
-    fun setGamesPerSet(newValue: Int) {
-        _uiState.update { state ->
-            state.copy(
-                ruleGlobalGamesPerSet = newValue
-            )
-        }
-    }
-
-    fun setSetDecider(setDecider: RuleSetDecider) {
-        _uiState.update { state ->
-            state.copy(
-                ruleGlobalSetDecider = setDecider
-            )
-        }
-    }
-
-    fun setOnGameDeuce(onGameDeuce: RuleOnGameDeuce) {
-        _uiState.update { state ->
-            state.copy(
-                ruleGlobalOnGameDeuce = onGameDeuce
-            )
-        }
-    }
-
-    fun setPointsPerTiebreak(newValue: Int) {
-        _uiState.update { state ->
-            state.copy(
-                ruleGlobalPointsPerTiebreak = newValue
-            )
-        }
-    }
-
-    fun setTiebreakDecider(tiebreakDecider: RuleTiebreakDecider) {
-        _uiState.update { state ->
-            state.copy(
-                ruleGlobalTiebreakDecider = tiebreakDecider
-            )
-        }
-    }
-
-    fun setSetsServerChangesOnQuantity(quantity: Int) {
-        _uiState.update { state ->
-            state.copy(
-                ruleGlobalSetsServerChangesOnQuantity = quantity
-            )
-        }
-    }
-
-    fun setSetsServerChangesOn(serverChangesOn: RuleServerChangesOn) {
-        _uiState.update { state ->
-            state.copy(
-                ruleGlobalSetsServerChangesOn = serverChangesOn
-            )
-        }
-    }
-
-    fun setTiebreaksServerChangesOnQuantity(quantity: Int) {
-        _uiState.update { state ->
-            state.copy(
-                ruleGlobalTiebreaksServerChangesOnQuantity = quantity
-            )
-        }
-    }
-
-    fun setTiebreaksServerChangesOn(serverChangesOn: RuleServerChangesOn) {
-        _uiState.update { state ->
-            state.copy(
-                ruleGlobalTiebreaksServerChangesOn = serverChangesOn
+                    else state.areDecidingSetRulesDifferent
             )
         }
     }
@@ -204,93 +132,16 @@ class EditOrNewRuleViewModel(
         }
     }
 
-    //Deciding set rules
-    fun setDecidingSetType(setType: RuleSetType) {
-        _uiState.update { state ->
-            state.copy(
-                ruleDecidingSetType = setType
-            )
+    fun validateForm(): EditOrNewRuleRequestableFieldIDs? =
+        if (validateRuleName()) EditOrNewRuleRequestableFieldIDs.RULE_NAME
+        else {
+            saveRule()
+            null
         }
-    }
 
-    fun setDecidingGamesPerSet(newValue: Int) {
-        _uiState.update { state ->
-            state.copy(
-                ruleDecidingGamesPerSet = newValue
-            )
-        }
-    }
-
-    fun setDecidingSetDecider(setDecider: RuleSetDecider) {
-        _uiState.update { state ->
-            state.copy(
-                ruleDecidingSetDecider = setDecider
-            )
-        }
-    }
-
-    fun setDecidingOnGameDeuce(onGameDeuce: RuleOnGameDeuce) {
-        _uiState.update { state ->
-            state.copy(
-                ruleDecidingOnGameDeuce = onGameDeuce
-            )
-        }
-    }
-
-    fun setDecidingPointsPerTiebreak(newValue: Int) {
-        _uiState.update { state ->
-            state.copy(
-                ruleDecidingPointsPerTiebreak = newValue
-            )
-        }
-    }
-
-    fun setDecidingTiebreakDecider(tiebreakDecider: RuleTiebreakDecider) {
-        _uiState.update { state ->
-            state.copy(
-                ruleDecidingTiebreakDecider = tiebreakDecider
-            )
-        }
-    }
-
-    fun setDecidingSetsServerChangesOnQuantity(quantity: Int) {
-        _uiState.update { state ->
-            state.copy(
-                ruleDecidingSetsServerChangesOnQuantity = quantity
-            )
-        }
-    }
-
-    fun setDecidingSetsServerChangesOn(serverChangesOn: RuleServerChangesOn) {
-        _uiState.update { state ->
-            state.copy(
-                ruleDecidingSetsServerChangesOn = serverChangesOn
-            )
-        }
-    }
-
-    fun setDecidingTiebreaksServerChangesOnQuantity(quantity: Int) {
-        _uiState.update { state ->
-            state.copy(
-                ruleDecidingTiebreaksServerChangesOnQuantity = quantity
-            )
-        }
-    }
-
-    fun setDecidingTiebreaksServerChangesOn(serverChangesOn: RuleServerChangesOn) {
-        _uiState.update { state ->
-            state.copy(
-                ruleDecidingTiebreaksServerChangesOn = serverChangesOn
-            )
-        }
-    }
-
-    fun validateForm(): EditOrNewRuleRequestableFieldIDs? {
-        var firstErrorFieldID: EditOrNewRuleRequestableFieldIDs? = null
-        if (validateRuleName()) firstErrorFieldID = EditOrNewRuleRequestableFieldIDs.RULE_NAME
-        if (firstErrorFieldID != null) return firstErrorFieldID
+    private fun saveRule() {
         viewModelScope.launch {
-            val rule = getCleanedRule(uiState.value)
+            val rule = buildRule()
             val isEditing = ruleUid != null
             val result =
                 if (isEditing)
@@ -319,162 +170,47 @@ class EditOrNewRuleViewModel(
                 )
             }
         }
-        return null
     }
 
-    private fun getCleanedRule(
-        ruleData: EditOrNewRuleUiState
-    ): Rule {
+    private fun buildRule(): Rule {
+        val state = uiState.value
         return Rule(
             uid = ruleUid ?: 0,
-            name = ruleData.ruleName.value,
-            setsQuantityType = ruleData.ruleSetsQuantityType,
-            setsQuantity = ruleData.ruleSetsQuantity,
-            setRules = getCleanedSetRules(
-                setType = ruleData.ruleGlobalSetType,
-                gamesPerSet = ruleData.ruleGlobalGamesPerSet,
-                onGameDeuce = ruleData.ruleGlobalOnGameDeuce,
-                setDecider = ruleData.ruleGlobalSetDecider,
-                pointsPerTiebreak = ruleData.ruleGlobalPointsPerTiebreak,
-                tiebreakDecider = ruleData.ruleGlobalTiebreakDecider,
-                setsServerChangesOnQuantity = ruleData.ruleGlobalSetsServerChangesOnQuantity,
-                setsServerChangesOn = ruleData.ruleGlobalSetsServerChangesOn,
-                tiebreaksServerChangesOnQuantity = ruleData.ruleGlobalTiebreaksServerChangesOnQuantity,
-                tiebreaksServerChangesOn = ruleData.ruleGlobalTiebreaksServerChangesOn
-            ),
-            decidingSetRules = if (ruleData.areDecidingSetRulesDifferent) getCleanedSetRules(
-                setType = ruleData.ruleDecidingSetType,
-                gamesPerSet = ruleData.ruleDecidingGamesPerSet,
-                onGameDeuce = ruleData.ruleDecidingOnGameDeuce,
-                setDecider = ruleData.ruleDecidingSetDecider,
-                pointsPerTiebreak = ruleData.ruleDecidingPointsPerTiebreak,
-                tiebreakDecider = ruleData.ruleDecidingTiebreakDecider,
-                setsServerChangesOnQuantity = ruleData.ruleDecidingSetsServerChangesOnQuantity,
-                setsServerChangesOn = ruleData.ruleDecidingSetsServerChangesOn,
-                tiebreaksServerChangesOnQuantity = ruleData.ruleDecidingTiebreaksServerChangesOnQuantity,
-                tiebreaksServerChangesOn = ruleData.ruleDecidingTiebreaksServerChangesOn
-            ) else null,
-            favourite = ruleData.favourite
-        )
-    }
-
-    private fun getCleanedSetRules(
-        setType: RuleSetType,
-        gamesPerSet: Int,
-        onGameDeuce: RuleOnGameDeuce,
-        setDecider: RuleSetDecider,
-        pointsPerTiebreak: Int,
-        tiebreakDecider: RuleTiebreakDecider,
-        setsServerChangesOnQuantity: Int,
-        setsServerChangesOn: RuleServerChangesOn,
-        tiebreaksServerChangesOnQuantity: Int,
-        tiebreaksServerChangesOn: RuleServerChangesOn
-    ): SetRules {
-        return SetRules(
-            setType = setType,
-            gamesPerSet =
-                if (setType == RuleSetType.GAMES)
-                    gamesPerSet
-                else null,
-            onGameDeuce =
-                if (setType == RuleSetType.GAMES)
-                    onGameDeuce
-                else null,
-            setDecider = if (setType == RuleSetType.GAMES)
-                setDecider
+            name = state.ruleName.value,
+            setsQuantityType = state.ruleSetsQuantityType,
+            setsQuantity = state.ruleSetsQuantity,
+            setRules = state.globalSetRules.toSetRules(),
+            decidingSetRules = if (state.areDecidingSetRulesDifferent)
+                state.decidingSetRules.toSetRules()
             else null,
-            pointsPerTiebreak =
-                if (setDecider == RuleSetDecider.TIEBREAK)
-                    pointsPerTiebreak
-                else null,
-            tiebreakDecider =
-                if (setDecider == RuleSetDecider.TIEBREAK)
-                    tiebreakDecider
-                else null,
-            setsServerChangesOn = if (setType == RuleSetType.GAMES) {
-                when (setsServerChangesOn) {
-                    is RuleServerChangesOn.EveryQuantity -> RuleServerChangesOn.EveryQuantity(
-                        setsServerChangesOnQuantity
-                    )
-
-                    is RuleServerChangesOn.OneThenEveryQuantity -> RuleServerChangesOn.OneThenEveryQuantity(
-                        setsServerChangesOnQuantity
-                    )
-                }
-            } else null,
-            tiebreaksServerChangesOn = if (setType == RuleSetType.TIEBREAK || setDecider == RuleSetDecider.TIEBREAK) {
-                when (tiebreaksServerChangesOn) {
-                    is RuleServerChangesOn.EveryQuantity -> RuleServerChangesOn.EveryQuantity(
-                        tiebreaksServerChangesOnQuantity
-                    )
-
-                    is RuleServerChangesOn.OneThenEveryQuantity -> RuleServerChangesOn.OneThenEveryQuantity(
-                        tiebreaksServerChangesOnQuantity
-                    )
-                }
-            } else null
+            favourite = state.favourite
         )
     }
 
     init {
-        ruleUid?.let { ruleUid ->
-            viewModelScope.launch {
-                val rule = ruleRepository.getRule(ruleUid)
-                _uiState.update { state ->
-                    state.copy(
-                        ruleName = FormFieldData(value = rule.name),
-                        ruleSetsQuantityType = rule.setsQuantityType,
-                        ruleSetsQuantity = rule.setsQuantity,
-                        ruleGlobalSetType = rule.setRules.setType,
-                        ruleGlobalGamesPerSet = rule.setRules.gamesPerSet ?: 6,
-                        ruleGlobalOnGameDeuce = rule.setRules.onGameDeuce
-                            ?: RuleOnGameDeuce.ADVANTAGE,
-                        ruleGlobalSetDecider = rule.setRules.setDecider ?: RuleSetDecider.TIEBREAK,
-                        ruleGlobalPointsPerTiebreak = rule.setRules.pointsPerTiebreak ?: 7,
-                        ruleGlobalTiebreakDecider = rule.setRules.tiebreakDecider
-                            ?: RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
-                        areDecidingSetRulesDifferent = rule.decidingSetRules != null,
-                        ruleDecidingSetType = rule.decidingSetRules?.setType ?: RuleSetType.GAMES,
-                        ruleDecidingGamesPerSet = rule.decidingSetRules?.gamesPerSet ?: 6,
-                        ruleDecidingOnGameDeuce = rule.decidingSetRules?.onGameDeuce
-                            ?: RuleOnGameDeuce.ADVANTAGE,
-                        ruleDecidingSetDecider = rule.decidingSetRules?.setDecider
-                            ?: RuleSetDecider.TIEBREAK,
-                        ruleDecidingPointsPerTiebreak = rule.decidingSetRules?.pointsPerTiebreak
-                            ?: 10,
-                        ruleDecidingTiebreakDecider = rule.decidingSetRules?.tiebreakDecider
-                            ?: RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
-                        ruleGlobalSetsServerChangesOn = rule.setRules.setsServerChangesOn?.getDefaultServerChangesOn()
-                            ?: RuleServerChangesOn.EveryQuantity(1),
-                        ruleGlobalSetsServerChangesOnQuantity = rule.setRules.setsServerChangesOn?.quantity
-                            ?: 1,
-                        ruleDecidingSetsServerChangesOn = rule.decidingSetRules?.setsServerChangesOn?.getDefaultServerChangesOn()
-                            ?: RuleServerChangesOn.EveryQuantity(1),
-                        ruleDecidingSetsServerChangesOnQuantity = rule.decidingSetRules?.setsServerChangesOn?.quantity
-                            ?: 1,
-                        ruleGlobalTiebreaksServerChangesOn = rule.setRules.tiebreaksServerChangesOn?.getDefaultServerChangesOn()
-                            ?: RuleServerChangesOn.OneThenEveryQuantity(2),
-                        ruleGlobalTiebreaksServerChangesOnQuantity = rule.setRules.tiebreaksServerChangesOn?.quantity
-                            ?: 2,
-                        ruleDecidingTiebreaksServerChangesOn = rule.decidingSetRules?.tiebreaksServerChangesOn?.getDefaultServerChangesOn()
-                            ?: RuleServerChangesOn.OneThenEveryQuantity(2),
-                        ruleDecidingTiebreaksServerChangesOnQuantity = rule.decidingSetRules?.tiebreaksServerChangesOn?.quantity
-                            ?: 2,
-                        favourite = rule.favourite
-                    )
-                }
+        ruleUid?.let { loadRule(it) }
+    }
+
+    private fun loadRule(ruleUid: Int) {
+        viewModelScope.launch {
+            val rule = ruleRepository.getRule(ruleUid)
+            _uiState.update { state ->
+                state.copy(
+                    ruleName = FormFieldData(value = rule.name),
+                    ruleSetsQuantityType = rule.setsQuantityType,
+                    ruleSetsQuantity = rule.setsQuantity,
+                    globalSetRules = rule.setRules.toFormState(defaultPointsPerTiebreak = 7),
+                    areDecidingSetRulesDifferent = rule.decidingSetRules != null,
+                    decidingSetRules = rule.decidingSetRules
+                        ?.toFormState(defaultPointsPerTiebreak = 10)
+                        ?: SetRulesFormState.decidingDefaults(),
+                    favourite = rule.favourite
+                )
             }
         }
     }
 
-    private fun RuleServerChangesOn.getDefaultServerChangesOn() = when (this) {
-        is RuleServerChangesOn.EveryQuantity -> RuleServerChangesOn.EveryQuantity(1)
-        is RuleServerChangesOn.OneThenEveryQuantity -> RuleServerChangesOn.OneThenEveryQuantity(2)
-    }
-
     companion object {
-        private const val MAX_NUMBER: Int = 21
-        private const val MIN_NUMBER: Int = 1
         fun Factory(
             ruleUid: Int? = null,
         ): ViewModelProvider.Factory = viewModelFactory {

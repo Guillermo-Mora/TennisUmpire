@@ -27,14 +27,15 @@
 - Convertir todos los strings a string resources. [Hecho]
 
 - Limpiar la página de edit/create player para hacerla como la de rule y no usar la lazy column loca. [Hecho]
-- Mejorar la implementación de la página de edit/create rule y hacerla lo más limpia posible.
-- Em ambas, debe realizarse una limpieza y reimplementarse de la manera más limpia posible manteniendo la funcionalidad.
+- Mejorar la implementación de la página de edit/create rule y hacerla lo más limpia posible. [Hecho]
 
-- Traducir a Español todos los strings que sean de tipo traducir.
+- Reescribir screen usando archivo Root para cada una.
 
-- Reorganizar código con NavigationRoot, reescribir partes mal hechas, así como la manera en la que manejo los result, y la parte del el player edit/create. Ya que el código está super mal y sucio y ya está empezando a ser difícil de mantener.
+- Reorganizar código, archivos, estructura y nomenclatura de estos del proyecto completo. Actualmente la estructura está algo desordenada y peude ser difícil navegarla o entenderla. En este caso, usar la función de explore para plantear la mejor solución.
 
 - Hacer que las opciones de longitud/kilos apliquen su funcionalidad correctamente en las vistas.
+
+- Traducir a Español todos los strings que sean de tipo traducir.
 
 - Se podrá poner la opción de retirado de un partido un jugador, de manera que se terminará instantáneamente y ganará el que no se ha retirado.
 

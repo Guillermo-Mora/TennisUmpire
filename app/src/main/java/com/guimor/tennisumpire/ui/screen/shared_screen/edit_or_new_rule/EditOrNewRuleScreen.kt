@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.model.rule.RuleOnGameDeuce
-import com.guimor.tennisumpire.domain.model.rule.RuleServerChangesOn
 import com.guimor.tennisumpire.domain.model.rule.RuleSetDecider
 import com.guimor.tennisumpire.domain.model.rule.RuleSetType
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType.BEST_OF
@@ -150,12 +149,16 @@ fun EditOrNewRuleScreen(
                     FormNumberPicker(
                         value = uiState.ruleSetsQuantity,
                         onValueChange = editOrNewRuleViewModel::setSetsQuantity,
-                        enabledRemove = editOrNewRuleViewModel.canDecrementSets(uiState.ruleSetsQuantity),
-                        enabledAdd = editOrNewRuleViewModel.canIncrementSets(uiState.ruleSetsQuantity),
-                        incrementQuantity = if (uiState.ruleSetsQuantityType == BEST_OF) 2
-                        else 1,
-                        decrementQuantity = if (uiState.ruleSetsQuantityType == BEST_OF) 2
-                        else 1
+                        enabledRemove = RuleFormLimits.canDecrementSets(
+                            value = uiState.ruleSetsQuantity,
+                            type = uiState.ruleSetsQuantityType
+                        ),
+                        enabledAdd = RuleFormLimits.canIncrementSets(
+                            value = uiState.ruleSetsQuantity,
+                            type = uiState.ruleSetsQuantityType
+                        ),
+                        incrementQuantity = RuleFormLimits.setsStep(uiState.ruleSetsQuantityType),
+                        decrementQuantity = RuleFormLimits.setsStep(uiState.ruleSetsQuantityType)
                     )
                     DefaultSpacer()
                 }
@@ -163,28 +166,8 @@ fun EditOrNewRuleScreen(
                 HorizontalDivider()
                 SetsSection(
                     isDecidingSet = false,
-                    setType = uiState.ruleGlobalSetType,
-                    setDecider = uiState.ruleGlobalSetDecider,
-                    gamesPerSet = uiState.ruleGlobalGamesPerSet,
-                    onGameDeuce = uiState.ruleGlobalOnGameDeuce,
-                    pointsPerTiebreak = uiState.ruleGlobalPointsPerTiebreak,
-                    tieBreakDecider = uiState.ruleGlobalTiebreakDecider,
-                    setsServerChangesOnQuantity = uiState.ruleGlobalSetsServerChangesOnQuantity,
-                    setsServerChangesOn = uiState.ruleGlobalSetsServerChangesOn,
-                    tiebreaksServerChangesOnQuantity = uiState.ruleGlobalTiebreaksServerChangesOnQuantity,
-                    tiebreaksServerChangesOn = uiState.ruleGlobalTiebreaksServerChangesOn,
-                    setSetType = editOrNewRuleViewModel::setSetsType,
-                    setGamesPerSet = editOrNewRuleViewModel::setGamesPerSet,
-                    setSetDecider = editOrNewRuleViewModel::setSetDecider,
-                    setOnGameDeuce = editOrNewRuleViewModel::setOnGameDeuce,
-                    setTiebreakDecider = editOrNewRuleViewModel::setTiebreakDecider,
-                    setPointsPerTiebreak = editOrNewRuleViewModel::setPointsPerTiebreak,
-                    setSetsServerChangesOnQuantity = editOrNewRuleViewModel::setSetsServerChangesOnQuantity,
-                    setSetsServerChangesOn = editOrNewRuleViewModel::setSetsServerChangesOn,
-                    setTiebreaksServerChangesOnQuantity = editOrNewRuleViewModel::setTiebreaksServerChangesOnQuantity,
-                    setTiebreaksServerChangesOn = editOrNewRuleViewModel::setTiebreaksServerChangesOn,
-                    canDecrementNumber = editOrNewRuleViewModel::canDecrementNumber,
-                    canIncrementNumber = editOrNewRuleViewModel::canIncrementNumber,
+                    setRules = uiState.globalSetRules,
+                    callbacks = editOrNewRuleViewModel.globalSetRulesCallbacks,
                 )
                 HorizontalDivider()
                 RuleSection {
@@ -205,28 +188,8 @@ fun EditOrNewRuleScreen(
                 if (uiState.areDecidingSetRulesDifferent) {
                     SetsSection(
                         isDecidingSet = true,
-                        setType = uiState.ruleDecidingSetType,
-                        setDecider = uiState.ruleDecidingSetDecider,
-                        gamesPerSet = uiState.ruleDecidingGamesPerSet,
-                        onGameDeuce = uiState.ruleDecidingOnGameDeuce,
-                        pointsPerTiebreak = uiState.ruleDecidingPointsPerTiebreak,
-                        tieBreakDecider = uiState.ruleDecidingTiebreakDecider,
-                        setsServerChangesOnQuantity = uiState.ruleDecidingSetsServerChangesOnQuantity,
-                        setsServerChangesOn = uiState.ruleDecidingSetsServerChangesOn,
-                        tiebreaksServerChangesOnQuantity = uiState.ruleDecidingTiebreaksServerChangesOnQuantity,
-                        tiebreaksServerChangesOn = uiState.ruleDecidingTiebreaksServerChangesOn,
-                        setSetType = editOrNewRuleViewModel::setDecidingSetType,
-                        setGamesPerSet = editOrNewRuleViewModel::setDecidingGamesPerSet,
-                        setSetDecider = editOrNewRuleViewModel::setDecidingSetDecider,
-                        setOnGameDeuce = editOrNewRuleViewModel::setDecidingOnGameDeuce,
-                        setTiebreakDecider = editOrNewRuleViewModel::setDecidingTiebreakDecider,
-                        setPointsPerTiebreak = editOrNewRuleViewModel::setDecidingPointsPerTiebreak,
-                        setSetsServerChangesOnQuantity = editOrNewRuleViewModel::setDecidingSetsServerChangesOnQuantity,
-                        setSetsServerChangesOn = editOrNewRuleViewModel::setDecidingSetsServerChangesOn,
-                        setTiebreaksServerChangesOnQuantity = editOrNewRuleViewModel::setDecidingTiebreaksServerChangesOnQuantity,
-                        setTiebreaksServerChangesOn = editOrNewRuleViewModel::setDecidingTiebreaksServerChangesOn,
-                        canDecrementNumber = editOrNewRuleViewModel::canDecrementNumber,
-                        canIncrementNumber = editOrNewRuleViewModel::canIncrementNumber
+                        setRules = uiState.decidingSetRules,
+                        callbacks = editOrNewRuleViewModel.decidingSetRulesCallbacks,
                     )
                     HorizontalDivider()
                 }
@@ -280,34 +243,17 @@ private fun RuleSection(
     }
 }
 
+private data class SetRulesOptions(
+    val setTypes: List<SegmentedButtonOption<RuleSetType>>,
+    val setDeciders: List<SegmentedButtonOption<RuleSetDecider>>,
+    val onGameDeuces: List<SegmentedButtonOption<RuleOnGameDeuce>>,
+    val tiebreakDeciders: List<SegmentedButtonOption<RuleTiebreakDecider>>,
+    val servingOrders: List<SegmentedButtonOption<ServerChangesOrder>>,
+)
+
 @Composable
-private fun SetsSection(
-    isDecidingSet: Boolean,
-    setType: RuleSetType,
-    setDecider: RuleSetDecider,
-    gamesPerSet: Int,
-    onGameDeuce: RuleOnGameDeuce,
-    pointsPerTiebreak: Int,
-    tieBreakDecider: RuleTiebreakDecider,
-    setsServerChangesOnQuantity: Int,
-    setsServerChangesOn: RuleServerChangesOn,
-    tiebreaksServerChangesOnQuantity: Int,
-    tiebreaksServerChangesOn: RuleServerChangesOn,
-    setSetType: (RuleSetType) -> Unit,
-    setGamesPerSet: (Int) -> Unit,
-    setSetDecider: (RuleSetDecider) -> Unit,
-    setOnGameDeuce: (RuleOnGameDeuce) -> Unit,
-    setTiebreakDecider: (RuleTiebreakDecider) -> Unit,
-    setPointsPerTiebreak: (Int) -> Unit,
-    setSetsServerChangesOnQuantity: (Int) -> Unit,
-    setSetsServerChangesOn: (RuleServerChangesOn) -> Unit,
-    setTiebreaksServerChangesOnQuantity: (Int) -> Unit,
-    setTiebreaksServerChangesOn: (RuleServerChangesOn) -> Unit,
-    canDecrementNumber: (Int) -> Boolean,
-    canIncrementNumber: (Int) -> Boolean
-) {
-    fun stringValue(common: String, deciding: String) = if (isDecidingSet) deciding else common
-    val setTypeOptions = listOf(
+private fun setRulesOptions(): SetRulesOptions = SetRulesOptions(
+    setTypes = listOf(
         SegmentedButtonOption(
             label = stringResource(RuleSetType.GAMES.displayName),
             value = RuleSetType.GAMES
@@ -316,8 +262,8 @@ private fun SetsSection(
             label = stringResource(RuleSetType.TIEBREAK.displayName),
             value = RuleSetType.TIEBREAK
         ),
-    )
-    val setDeciderOptions = listOf(
+    ),
+    setDeciders = listOf(
         SegmentedButtonOption(
             label = stringResource(RuleSetDecider.TIEBREAK.displayName),
             value = RuleSetDecider.TIEBREAK
@@ -326,8 +272,8 @@ private fun SetsSection(
             label = stringResource(RuleSetDecider.TWO_GAMES_DIFFERENCE.displayName),
             value = RuleSetDecider.TWO_GAMES_DIFFERENCE
         ),
-    )
-    val onGameDeuceOptions = listOf(
+    ),
+    onGameDeuces = listOf(
         SegmentedButtonOption(
             label = stringResource(RuleOnGameDeuce.ADVANTAGE.displayName),
             value = RuleOnGameDeuce.ADVANTAGE
@@ -340,8 +286,8 @@ private fun SetsSection(
             label = stringResource(RuleOnGameDeuce.STAR_POINT.displayName),
             value = RuleOnGameDeuce.STAR_POINT
         ),
-    )
-    val tiebreakDeciderOptions = listOf(
+    ),
+    tiebreakDeciders = listOf(
         SegmentedButtonOption(
             label = stringResource(RuleTiebreakDecider.TWO_POINTS_DIFFERENCE.displayName),
             value = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE
@@ -350,17 +296,27 @@ private fun SetsSection(
             label = stringResource(RuleTiebreakDecider.GOLDEN_POINT.displayName),
             value = RuleTiebreakDecider.GOLDEN_POINT
         ),
-    )
-    val servingOrderOptionsSets = listOf<SegmentedButtonOption<RuleServerChangesOn>>(
+    ),
+    servingOrders = listOf(
         SegmentedButtonOption(
             label = stringResource(R.string.rule_serving_order_every_n),
-            value = RuleServerChangesOn.EveryQuantity(1)
+            value = ServerChangesOrder.EVERY_QUANTITY
         ),
         SegmentedButtonOption(
             label = stringResource(R.string.rule_serving_order_one_then_every_n),
-            value = RuleServerChangesOn.OneThenEveryQuantity(2)
+            value = ServerChangesOrder.ONE_THEN_EVERY_QUANTITY
         ),
-    )
+    ),
+)
+
+@Composable
+private fun SetsSection(
+    isDecidingSet: Boolean,
+    setRules: SetRulesFormState,
+    callbacks: SetRulesFormCallbacks,
+) {
+    fun stringValue(common: String, deciding: String) = if (isDecidingSet) deciding else common
+    val options = setRulesOptions()
     RuleSection {
         DefaultSpacer()
         SectionHeaderText(
@@ -372,44 +328,44 @@ private fun SetsSection(
         DefaultSpacer()
         FormSingleChoiceSegmentedButtonRow(
             label = stringResource(R.string.rule_sets_type),
-            selectedOption = setType,
-            options = setTypeOptions,
-            onClick = { setSetType(it) },
+            selectedOption = setRules.setType,
+            options = options.setTypes,
+            onClick = callbacks.onSetTypeChange,
         )
         DefaultSpacer()
-        if (setType == RuleSetType.GAMES) {
+        if (setRules.setType == RuleSetType.GAMES) {
             FormNumberPicker(
-                value = gamesPerSet,
-                onValueChange = { setGamesPerSet(it) },
+                value = setRules.gamesPerSet,
+                onValueChange = callbacks.onGamesPerSetChange,
                 label = stringResource(R.string.rule_games_per_set),
-                enabledRemove = canDecrementNumber(gamesPerSet),
-                enabledAdd = canIncrementNumber(gamesPerSet),
+                enabledRemove = RuleFormLimits.canDecrementNumber(setRules.gamesPerSet),
+                enabledAdd = RuleFormLimits.canIncrementNumber(setRules.gamesPerSet),
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
                 label = stringResource(R.string.rule_set_decider_on_max_games_draw),
-                selectedOption = setDecider,
-                options = setDeciderOptions,
-                onClick = { setSetDecider(it) },
+                selectedOption = setRules.setDecider,
+                options = options.setDeciders,
+                onClick = callbacks.onSetDeciderChange,
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
                 label = stringResource(R.string.rule_serve_rotation),
-                selectedOption = setsServerChangesOn,
-                options = servingOrderOptionsSets,
-                onClick = { setSetsServerChangesOn(it) },
+                selectedOption = setRules.setsServerChangesOrder,
+                options = options.servingOrders,
+                onClick = callbacks.onSetsServerChangesOrderChange,
             )
             DefaultSpacer()
             FormNumberPicker(
-                value = setsServerChangesOnQuantity,
-                onValueChange = { setSetsServerChangesOnQuantity(it) },
-                enabledRemove = canDecrementNumber(setsServerChangesOnQuantity),
-                enabledAdd = canIncrementNumber(setsServerChangesOnQuantity),
+                value = setRules.setsServerChangesQuantity,
+                onValueChange = callbacks.onSetsServerChangesQuantityChange,
+                enabledRemove = RuleFormLimits.canDecrementNumber(setRules.setsServerChangesQuantity),
+                enabledAdd = RuleFormLimits.canIncrementNumber(setRules.setsServerChangesQuantity),
             )
             DefaultSpacer()
         }
     }
-    if (setType == RuleSetType.GAMES) {
+    if (setRules.setType == RuleSetType.GAMES) {
         HorizontalDivider()
         RuleSection {
             DefaultSpacer()
@@ -422,9 +378,9 @@ private fun SetsSection(
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
                 label = stringResource(R.string.rule_on_40_40),
-                selectedOption = onGameDeuce,
-                options = onGameDeuceOptions,
-                onClick = { setOnGameDeuce(it) },
+                selectedOption = setRules.onGameDeuce,
+                options = options.onGameDeuces,
+                onClick = callbacks.onGameDeuceChange,
             )
             DefaultSpacer()
             FormInformativeText(
@@ -434,8 +390,8 @@ private fun SetsSection(
             DefaultSpacer()
         }
     }
-    if (setDecider == RuleSetDecider.TIEBREAK
-        || setType == RuleSetType.TIEBREAK
+    if (setRules.setDecider == RuleSetDecider.TIEBREAK
+        || setRules.setType == RuleSetType.TIEBREAK
     ) {
         HorizontalDivider()
         RuleSection {
@@ -448,32 +404,32 @@ private fun SetsSection(
             )
             DefaultSpacer()
             FormNumberPicker(
-                value = pointsPerTiebreak,
-                onValueChange = { setPointsPerTiebreak(it) },
+                value = setRules.pointsPerTiebreak,
+                onValueChange = callbacks.onPointsPerTiebreakChange,
                 label = stringResource(R.string.rule_points_per_tiebreak),
-                enabledRemove = canDecrementNumber(pointsPerTiebreak),
-                enabledAdd = canIncrementNumber(pointsPerTiebreak),
+                enabledRemove = RuleFormLimits.canDecrementNumber(setRules.pointsPerTiebreak),
+                enabledAdd = RuleFormLimits.canIncrementNumber(setRules.pointsPerTiebreak),
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
                 label = stringResource(R.string.rule_tiebreak_decider_on_max_points_draw),
-                selectedOption = tieBreakDecider,
-                options = tiebreakDeciderOptions,
-                onClick = { setTiebreakDecider(it) },
+                selectedOption = setRules.tiebreakDecider,
+                options = options.tiebreakDeciders,
+                onClick = callbacks.onTiebreakDeciderChange,
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
                 label = stringResource(R.string.rule_serve_rotation),
-                selectedOption = tiebreaksServerChangesOn,
-                options = servingOrderOptionsSets,
-                onClick = { setTiebreaksServerChangesOn(it) },
+                selectedOption = setRules.tiebreaksServerChangesOrder,
+                options = options.servingOrders,
+                onClick = callbacks.onTiebreaksServerChangesOrderChange,
             )
             DefaultSpacer()
             FormNumberPicker(
-                value = tiebreaksServerChangesOnQuantity,
-                onValueChange = { setTiebreaksServerChangesOnQuantity(it) },
-                enabledRemove = canDecrementNumber(tiebreaksServerChangesOnQuantity),
-                enabledAdd = canIncrementNumber(tiebreaksServerChangesOnQuantity),
+                value = setRules.tiebreaksServerChangesQuantity,
+                onValueChange = callbacks.onTiebreaksServerChangesQuantityChange,
+                enabledRemove = RuleFormLimits.canDecrementNumber(setRules.tiebreaksServerChangesQuantity),
+                enabledAdd = RuleFormLimits.canIncrementNumber(setRules.tiebreaksServerChangesQuantity),
             )
             DefaultSpacer()
         }

@@ -1,0 +1,57 @@
+package com.guimor.tennisumpire.ui.screen.shared_screen.edit_or_new_rule
+
+import com.guimor.tennisumpire.domain.model.rule.RuleOnGameDeuce
+import com.guimor.tennisumpire.domain.model.rule.RuleSetDecider
+import com.guimor.tennisumpire.domain.model.rule.RuleSetType
+import com.guimor.tennisumpire.domain.model.rule.RuleTiebreakDecider
+import com.guimor.tennisumpire.room_database.rule.SetRules
+
+/**
+ * Converts the form state of a set block into the persisted [SetRules] entity.
+ *
+ * The nulling rules mirror the previous ViewModel implementation exactly:
+ * - games related fields are only kept when the set type is [RuleSetType.GAMES];
+ * - tiebreak points and decider are only kept when the set decider is
+ *   [RuleSetDecider.TIEBREAK], even when the set type is [RuleSetType.TIEBREAK];
+ * - the tiebreaks serving order is kept when either the set type or the set decider
+ *   is a tiebreak.
+ *
+ * The asymmetry between the last two conditions is intentional and preserved to keep
+ * the persisted result unchanged. It is covered by tests.
+ */
+fun SetRulesFormState.toSetRules(): SetRules = SetRules(
+    setType = setType,
+    gamesPerSet = if (setType == RuleSetType.GAMES) gamesPerSet else null,
+    onGameDeuce = if (setType == RuleSetType.GAMES) onGameDeuce else null,
+    setDecider = if (setType == RuleSetType.GAMES) setDecider else null,
+    pointsPerTiebreak = if (setDecider == RuleSetDecider.TIEBREAK) pointsPerTiebreak else null,
+    tiebreakDecider = if (setDecider == RuleSetDecider.TIEBREAK) tiebreakDecider else null,
+    setsServerChangesOn =
+        if (setType == RuleSetType.GAMES)
+            setsServerChangesOrder.toRuleServerChangesOn(setsServerChangesQuantity)
+        else null,
+    tiebreaksServerChangesOn =
+        if (setType == RuleSetType.TIEBREAK || setDecider == RuleSetDecider.TIEBREAK)
+            tiebreaksServerChangesOrder.toRuleServerChangesOn(tiebreaksServerChangesQuantity)
+        else null,
+)
+
+/**
+ * Builds the form state from a persisted [SetRules], filling the same defaults the
+ * previous ViewModel used when a field was absent.
+ */
+fun SetRules.toFormState(defaultPointsPerTiebreak: Int = 7): SetRulesFormState =
+    SetRulesFormState(
+        setType = setType,
+        gamesPerSet = gamesPerSet ?: 6,
+        onGameDeuce = onGameDeuce ?: RuleOnGameDeuce.ADVANTAGE,
+        setDecider = setDecider ?: RuleSetDecider.TIEBREAK,
+        pointsPerTiebreak = pointsPerTiebreak ?: defaultPointsPerTiebreak,
+        tiebreakDecider = tiebreakDecider ?: RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
+        setsServerChangesOrder = setsServerChangesOn?.let(ServerChangesOrder::from)
+            ?: ServerChangesOrder.EVERY_QUANTITY,
+        setsServerChangesQuantity = setsServerChangesOn?.quantity ?: 1,
+        tiebreaksServerChangesOrder = tiebreaksServerChangesOn?.let(ServerChangesOrder::from)
+            ?: ServerChangesOrder.ONE_THEN_EVERY_QUANTITY,
+        tiebreaksServerChangesQuantity = tiebreaksServerChangesOn?.quantity ?: 2,
+    )
