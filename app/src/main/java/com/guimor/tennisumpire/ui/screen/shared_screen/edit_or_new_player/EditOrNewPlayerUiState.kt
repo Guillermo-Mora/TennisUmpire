@@ -7,7 +7,6 @@ import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
 import com.guimor.tennisumpire.ui.model.FormFieldData
 import com.guimor.tennisumpire.ui.model.FormFieldDataType
-import com.guimor.tennisumpire.ui_state.BaseUiState
 import java.time.LocalDate
 
 data class EditOrNewPlayerUiState(
@@ -23,4 +22,4 @@ data class EditOrNewPlayerUiState(
     val playerBackhand: PlayerBackhand? = null,
     val playerPhotoUri: Uri? = null,
     val favourite: Boolean = false
-) : BaseUiState()
+)

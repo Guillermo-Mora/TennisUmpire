@@ -2,18 +2,16 @@ package com.guimor.tennisumpire.ui.screen.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.guimor.tennisumpire.ui_state.BaseUiState
-import com.guimor.tennisumpire.view_model.UiStateHolder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class OnBoardingViewModel(
-    override val _uiState: MutableStateFlow<OnBoardingUiState> = MutableStateFlow(OnBoardingUiState()),
-    override val uiState: StateFlow<OnBoardingUiState> = _uiState.asStateFlow(),
-) : ViewModel(),
-    UiStateHolder<OnBoardingUiState> {
+class OnBoardingViewModel : ViewModel() {
+    private val _uiState: MutableStateFlow<OnBoardingUiState> =
+        MutableStateFlow(OnBoardingUiState())
+    val uiState: StateFlow<OnBoardingUiState> = _uiState.asStateFlow()
+
     fun nextPage() {
         goToPage(uiState.value.pagerState.currentPage + 1)
     }

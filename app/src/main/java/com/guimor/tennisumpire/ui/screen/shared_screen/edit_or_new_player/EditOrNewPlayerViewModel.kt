@@ -26,7 +26,6 @@ import com.guimor.tennisumpire.ui.messages.UiMessageManager
 import com.guimor.tennisumpire.ui.model.FormFieldData
 import com.guimor.tennisumpire.ui.model.FormFieldDataType
 import com.guimor.tennisumpire.ui.model.getValueOrNull
-import com.guimor.tennisumpire.view_model.UiStateHolder
 import com.guimor.tennisumpire.view_model.ViewModelHelper
 import com.guimor.tennisumpire.view_model.validationDebounce
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,13 +36,13 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 class EditOrNewPlayerViewModel(
-    override val _uiState: MutableStateFlow<EditOrNewPlayerUiState> = MutableStateFlow(EditOrNewPlayerUiState()),
-    override val uiState: StateFlow<EditOrNewPlayerUiState> = _uiState.asStateFlow(),
     private val playerRepository: PlayerRepositoryImpl,
     private val uiMessageManager: UiMessageManager,
     private val playerUid: Int? = null
-) : ViewModel(),
-    UiStateHolder<EditOrNewPlayerUiState> {
+) : ViewModel() {
+    private val _uiState: MutableStateFlow<EditOrNewPlayerUiState> =
+        MutableStateFlow(EditOrNewPlayerUiState())
+    val uiState: StateFlow<EditOrNewPlayerUiState> = _uiState.asStateFlow()
     private val uiEffects = UiEffectChannel()
     val effects = uiEffects.effects
     val debounceValidatePlayerFirstName = validationDebounce { validatePlayerFirstName() }
@@ -105,7 +104,9 @@ class EditOrNewPlayerViewModel(
             when (result) {
                 is OperationResult.Success -> {
                     uiState.value.oldPlayerEditPhotoUri?.let { oldPlayerEditPhotoUri ->
-                        MyApplication.appModule.appFileManager.deleteFileIfExists(oldPlayerEditPhotoUri)
+                        MyApplication.appModule.appFileManager.deleteFileIfExists(
+                            oldPlayerEditPhotoUri
+                        )
                     }
                     uiMessageManager.show(
                         OperationMessages.success(
@@ -298,7 +299,7 @@ class EditOrNewPlayerViewModel(
     private fun createPlayer(
         playerPhotoPersistedUri: Uri?
     ): Player = Player(
-        uid = playerUid?: 0,
+        uid = playerUid ?: 0,
         firstName = uiState.value.playerFirstName.value,
         lastName = uiState.value.playerLastName.value,
         birthdate = uiState.value.playerBirthdate.value,
