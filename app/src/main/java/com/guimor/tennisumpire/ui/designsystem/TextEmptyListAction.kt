@@ -23,6 +23,7 @@ fun LazyListScope.textEmptyListAction(
     icon: ImageVector
 ) {
     if (itemCount == 0) {
+        val action = actionText.split('+')
         item {
             Column(
                 modifier = Modifier
@@ -37,13 +38,14 @@ fun LazyListScope.textEmptyListAction(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Text(text = action.first())
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         modifier = Modifier
                             .size(24.dp),
                     )
-                    Text(text = actionText)
+                    Text(text = action.last())
                 }
             }
         }
