@@ -27,7 +27,6 @@ import com.guimor.tennisumpire.ui.model.FormFieldData
 import com.guimor.tennisumpire.ui.model.FormFieldDataType
 import com.guimor.tennisumpire.ui.model.getValueOrNull
 import com.guimor.tennisumpire.view_model.UiStateHolder
-import com.guimor.tennisumpire.view_model.ValidatableForm
 import com.guimor.tennisumpire.view_model.ViewModelHelper
 import com.guimor.tennisumpire.view_model.validationDebounce
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,81 +43,45 @@ class EditOrNewPlayerViewModel(
     private val uiMessageManager: UiMessageManager,
     private val playerUid: Int? = null
 ) : ViewModel(),
-    UiStateHolder<EditOrNewPlayerUiState>,
-    ValidatableForm {
+    UiStateHolder<EditOrNewPlayerUiState> {
     private val uiEffects = UiEffectChannel()
     val effects = uiEffects.effects
     val debounceValidatePlayerFirstName = validationDebounce { validatePlayerFirstName() }
     val debounceValidatePlayerLastName = validationDebounce { validatePlayerLastName() }
     val debounceValidatePlayerHeight = validationDebounce { validatePlayerHeight() }
     val debounceValidatePlayerWeight = validationDebounce { validatePlayerWeight() }
-    override fun validateForm() {
-        //I use null to represent the items from the screen that don't have any type of
-        //validation. I think this is the best way to do it, as I don't have to manually
-        //assign any type of positional number.
-        ViewModelHelper.validateForm(
-            null,
-            ::validatePlayerFirstName,
-            ::validatePlayerLastName,
-            null,
-            ::validatePlayerHeight,
-            ::validatePlayerWeight,
-            onNoErrors = {
-                viewModelScope.launch {
-                    val playerAbbreviatedName = "${
-                        uiState.value.playerFirstName.value.first().uppercase()
-                    }. ${uiState.value.playerLastName.value}"
-                    val playerPhotoPersistedUri = uiState.value.playerPhotoUri
-                        ?.let { playerPhotoUri ->
-                            when (val result =
-                            //Here, I should  put imageResolution to a limit
-                                // and transform images to that limit before saving them
-                                MyApplication.appModule.appFileManager.persistFileAndGetUri(
-                                    storedIn = StoredIn.PLAYER_PHOTOS,
-                                    tempFileUri = playerPhotoUri,
-                                )
-                            ) {
-                                is OperationResult.Failure -> {
-                                    uiMessageManager.show(
-                                        OperationMessages.error(
-                                            entityType = EntityType.PLAYER,
-                                            error = result.error,
-                                            name = playerAbbreviatedName
-                                        )
-                                    )
-                                    return@launch
-                                }
+    fun validateForm(): EditOrNewPlayerRequestableFieldIDs? {
+        var firstErrorFieldID: EditOrNewPlayerRequestableFieldIDs? = null
+        if (validatePlayerFirstName() && firstErrorFieldID == null)
+            firstErrorFieldID = EditOrNewPlayerRequestableFieldIDs.FIRST_NAME
+        if (validatePlayerLastName() && firstErrorFieldID == null)
+            firstErrorFieldID = EditOrNewPlayerRequestableFieldIDs.LAST_NAME
+        if (validatePlayerHeight() && firstErrorFieldID == null)
+            firstErrorFieldID = EditOrNewPlayerRequestableFieldIDs.HEIGHT
+        if (validatePlayerWeight() && firstErrorFieldID == null)
+            firstErrorFieldID = EditOrNewPlayerRequestableFieldIDs.WEIGHT
 
-                                is OperationResult.Success -> result.value
-                            }
-                        }
-                    val isEditing = playerUid != null
-                    val player = createPlayer(playerPhotoPersistedUri = playerPhotoPersistedUri)
-                    val result = if (isEditing) {
-                        playerRepository.editPlayer(player = player)
-                    } else {
-                        playerRepository.insertPlayer(player = player)
-                    }
-                    when (result) {
-                        is OperationResult.Success -> {
-                            uiState.value.oldPlayerEditPhotoUri?.let { oldPlayerEditPhotoUri ->
-                                MyApplication.appModule.appFileManager.deleteFileIfExists(oldPlayerEditPhotoUri)
-                            }
-                            uiMessageManager.show(
-                                OperationMessages.success(
-                                    entityType = EntityType.PLAYER,
-                                    action = if (isEditing) OperationAction.UPDATED
-                                    else OperationAction.CREATED,
-                                    name = playerAbbreviatedName
-                                )
-                            )
-                            uiEffects.send(UiEffect.NavigateBack)
-                        }
+        if (firstErrorFieldID != null) return firstErrorFieldID
+        savePlayer()
+        return null
+    }
 
+    private fun savePlayer() {
+        viewModelScope.launch {
+            val playerAbbreviatedName = "${
+                uiState.value.playerFirstName.value.first().uppercase()
+            }. ${uiState.value.playerLastName.value}"
+            val playerPhotoPersistedUri = uiState.value.playerPhotoUri
+                ?.let { playerPhotoUri ->
+                    when (val result =
+                    //Here, I should  put imageResolution to a limit
+                        // and transform images to that limit before saving them
+                        MyApplication.appModule.appFileManager.persistFileAndGetUri(
+                            storedIn = StoredIn.PLAYER_PHOTOS,
+                            tempFileUri = playerPhotoUri,
+                        )
+                    ) {
                         is OperationResult.Failure -> {
-                            playerPhotoPersistedUri?.let {
-                                MyApplication.appModule.appFileManager.deleteFileIfExists(it)
-                            }
                             uiMessageManager.show(
                                 OperationMessages.error(
                                     entityType = EntityType.PLAYER,
@@ -126,18 +89,49 @@ class EditOrNewPlayerViewModel(
                                     name = playerAbbreviatedName
                                 )
                             )
+                            return@launch
                         }
+
+                        is OperationResult.Success -> result.value
                     }
                 }
-            },
-            navigateToFirstError = { firstErrorPosition ->
-                _uiState.update { state -> state.copy(scrollToErrorSection = firstErrorPosition) }
+            val isEditing = playerUid != null
+            val player = createPlayer(playerPhotoPersistedUri = playerPhotoPersistedUri)
+            val result = if (isEditing) {
+                playerRepository.editPlayer(player = player)
+            } else {
+                playerRepository.insertPlayer(player = player)
             }
-        )
-    }
+            when (result) {
+                is OperationResult.Success -> {
+                    uiState.value.oldPlayerEditPhotoUri?.let { oldPlayerEditPhotoUri ->
+                        MyApplication.appModule.appFileManager.deleteFileIfExists(oldPlayerEditPhotoUri)
+                    }
+                    uiMessageManager.show(
+                        OperationMessages.success(
+                            entityType = EntityType.PLAYER,
+                            action = if (isEditing) OperationAction.UPDATED
+                            else OperationAction.CREATED,
+                            name = playerAbbreviatedName
+                        )
+                    )
+                    uiEffects.send(UiEffect.NavigateBack)
+                }
 
-    fun resetScrollToError() {
-        _uiState.update { state -> state.copy(scrollToErrorSection = -1) }
+                is OperationResult.Failure -> {
+                    playerPhotoPersistedUri?.let {
+                        MyApplication.appModule.appFileManager.deleteFileIfExists(it)
+                    }
+                    uiMessageManager.show(
+                        OperationMessages.error(
+                            entityType = EntityType.PLAYER,
+                            error = result.error,
+                            name = playerAbbreviatedName
+                        )
+                    )
+                }
+            }
+        }
     }
 
     fun setPlayerFirstName(newValue: String) {

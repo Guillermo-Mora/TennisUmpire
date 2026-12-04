@@ -285,9 +285,9 @@ class EditOrNewRuleViewModel(
         }
     }
 
-    fun validateForm(): RequestableFieldsIDs? {
-        var firstErrorFieldID: RequestableFieldsIDs? = null
-        if (validateRuleName()) firstErrorFieldID = RequestableFieldsIDs.RULE_NAME
+    fun validateForm(): EditOrNewRuleRequestableFieldIDs? {
+        var firstErrorFieldID: EditOrNewRuleRequestableFieldIDs? = null
+        if (validateRuleName()) firstErrorFieldID = EditOrNewRuleRequestableFieldIDs.RULE_NAME
         if (firstErrorFieldID != null) return firstErrorFieldID
         viewModelScope.launch {
             val rule = getCleanedRule(uiState.value)

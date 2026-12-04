@@ -5,15 +5,18 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -29,6 +32,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -69,6 +74,7 @@ import com.guimor.tennisumpire.ui.icons.sign_languageIcon
 import com.guimor.tennisumpire.ui.icons.straightenIcon
 import com.guimor.tennisumpire.ui.icons.weightIcon
 import com.guimor.tennisumpire.ui.model.SegmentedButtonOption
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,28 +84,18 @@ fun EditOrNewPlayerScreen(
     title: String,
     buttonText: String,
 ) {
-    BackHandler {
-        onNavigateBack()
-    }
+    BackHandler { onNavigateBack() }
     val uiState by editPlayerViewModel.uiState.collectAsState()
-    val lazyListState = rememberLazyListState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scope = rememberCoroutineScope()
+    val firstNameRequester = remember { BringIntoViewRequester() }
+    val lastNameRequester = remember { BringIntoViewRequester() }
+    val heightRequester = remember { BringIntoViewRequester() }
+    val weightRequester = remember { BringIntoViewRequester() }
     LaunchedEffect(editPlayerViewModel) {
         editPlayerViewModel.effects.collect { effect ->
             when (effect) {
                 UiEffect.NavigateBack -> onNavigateBack()
-            }
-        }
-    }
-    LaunchedEffect(uiState.scrollToErrorSection) {
-        if (uiState.scrollToErrorSection != -1) {
-            try {
-                lazyListState.animateScrollToItem(
-                    index = uiState.scrollToErrorSection,
-                    scrollOffset = -50
-                )
-            } finally {
-                editPlayerViewModel.resetScrollToError()
             }
         }
     }
@@ -159,208 +155,215 @@ fun EditOrNewPlayerScreen(
             .fillMaxWidth()
             .nestedScroll(scrollBehavior.nestedScrollConnection)
     ) { paddingValues ->
-        LazyColumn(
-            state = lazyListState,
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(horizontal = 16.dp)
-                .imePadding(),
+                .imePadding()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            item {
-                Box(
+            Box(
+                modifier = Modifier
+                    .size(120.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
                     modifier = Modifier
-                        .size(120.dp)
+                        .border(
+                            width = 1.5.dp,
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest
+                        )
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        modifier = Modifier
-                            .border(
-                                width = 1.5.dp,
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest
-                            )
-                    ) {
-                        uiState.playerPhotoUri?.let {
-                            AsyncImage(
-                                modifier = Modifier
-                                    .fillMaxSize(),
-                                model = it,
-                                contentDescription = stringResource(R.string.player_photo),
-                                contentScale = ContentScale.Crop
-                            )
-                        } ?: Icon(
+                    uiState.playerPhotoUri?.let {
+                        AsyncImage(
                             modifier = Modifier
                                 .fillMaxSize(),
-                            imageVector = personFilledIcon,
+                            model = it,
                             contentDescription = stringResource(R.string.player_photo),
-                            tint = MaterialTheme.colorScheme.secondary
+                            contentScale = ContentScale.Crop
                         )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.Bottom,
+                    } ?: Icon(
                         modifier = Modifier
-                            .fillMaxSize()
-                    ) {
-                        AddPhotoAlertDialog(
-                            selectedPhoto = uiState.playerPhotoUri,
-                            setPhoto = editPlayerViewModel::setPlayerPhoto
-                        ) { onOpenDialog ->
-                            IconButton(
-                                modifier = Modifier
-                                    .size(45.dp),
-                                colors = IconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    contentColor = IconButtonDefaults.iconButtonColors().contentColor,
-                                    disabledContainerColor = IconButtonDefaults.iconButtonColors().disabledContainerColor,
-                                    disabledContentColor = IconButtonDefaults.iconButtonColors().disabledContentColor
-                                ),
-                                onClick = { onOpenDialog() }
-                            ) {
-                                Icon(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(10.dp),
-                                    imageVector = add_photo_alternateIcon,
-                                    contentDescription = stringResource(R.string.content_description_add_player_picture)
-                                )
-                            }
-                        }
-                    }
-                }
-                BigSpacer()
-            }
-            item {
-                FormTextField(
-                    formFieldData = uiState.playerFirstName,
-                    icon = personIcon,
-                    onValueChange = editPlayerViewModel::setPlayerFirstName,
-                    label = stringResource(R.string.player_first_name),
-                    placeholder = stringResource(R.string.player_first_name_placeholder),
-                    required = true,
-                )
-                DefaultSpacer()
-            }
-            item {
-                FormTextField(
-                    formFieldData = uiState.playerLastName,
-                    iconSpace = true,
-                    onValueChange = editPlayerViewModel::setPlayerLastName,
-                    label = stringResource(R.string.player_last_name),
-                    placeholder = stringResource(R.string.player_last_name_placeholder),
-                    required = true
-                )
-                DefaultSpacer()
-            }
-            item {
-                FormDateField(
-                    icon = cakeIcon,
-                    formFieldDataType = uiState.playerBirthdate,
-                    onDateSelected = editPlayerViewModel::setPlayerBirthdate,
-                    label = stringResource(R.string.player_birthdate)
-                )
-                DefaultSpacer()
-            }
-            item {
-                FormTextField(
-                    formFieldData = uiState.playerHeight,
-                    icon = straightenIcon,
-                    onValueChange = editPlayerViewModel::setPlayerHeight,
-                    label = stringResource(R.string.player_height),
-                    placeholder = stringResource(R.string.player_height_placeholder),
-                    keyboardType = KeyboardType.Decimal,
-                    visualTransformation = HeightVisualTransformation(
-                        stringResource(R.string.unit_centimeters)
+                            .fillMaxSize(),
+                        imageVector = personFilledIcon,
+                        contentDescription = stringResource(R.string.player_photo),
+                        tint = MaterialTheme.colorScheme.secondary
                     )
-                )
-                DefaultSpacer()
-            }
-            item {
-                FormTextField(
-                    formFieldData = uiState.playerWeight,
-                    icon = weightIcon,
-                    onValueChange = editPlayerViewModel::setPlayerWeight,
-                    label = stringResource(R.string.player_weight),
-                    placeholder = stringResource(R.string.player_weight_placeholder),
-                    keyboardType = KeyboardType.Decimal,
-                    visualTransformation = WeightVisualTransformation(
-                        stringResource(R.string.unit_kilograms)
-                    )
-                )
-                DefaultSpacer()
-            }
-            item {
-                FormDropDownMenuWithSearch(
-                    value = uiState.playerCountry?.let { stringResource(it.displayName) },
-                    valueIcon = uiState.playerCountry?.let { painterResource(it.flag) },
-                    icon = globe_location_pinIcon,
-                    searchFilter = { searchValue, list ->
-                        list.filter {
-                            stringResource(it.displayName)
-                                .contains(searchValue.trim(), ignoreCase = true)
-                        }
-                    },
-                    label = stringResource(R.string.player_country),
-                    onItemSelected = editPlayerViewModel::setPlayerCountry,
-                    options = Country.entries,
-                    getItemValue = { stringResource(it.displayName) },
-                ) { option, _ ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(
-                            space = 8.dp,
-                            alignment = Alignment.Start
-                        )
-                    ) {
-                        Image(
-                            painter = painterResource(option.flag),
-                            contentDescription = null,
-                        )
-                        Text(
-                            text = stringResource(option.displayName),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
                 }
-                DefaultSpacer()
-            }
-            item {
-                FormSingleChoiceSegmentedButtonRow(
-                    label = stringResource(R.string.player_gender),
-                    selectedOption = uiState.playerGender,
-                    options = playerGenderOptions,
-                    onClick = editPlayerViewModel::setPlayerGender,
-                )
-                DefaultSpacer()
-            }
-            item {
-                FormSingleChoiceSegmentedButtonRow(
-                    label = stringResource(R.string.player_dominant_hand),
-                    selectedOption = uiState.playerDominantHand,
-                    options = playerDominantHandOptions,
-                    onClick = editPlayerViewModel::setPlayerDominantHand,
-                )
-                DefaultSpacer()
-            }
-            item {
-                FormSingleChoiceSegmentedButtonRow(
-                    label = stringResource(R.string.player_backhand),
-                    selectedOption = uiState.playerBackhand,
-                    options = playerBackhandOptions,
-                    onClick = editPlayerViewModel::setPlayerBackhand,
-                )
-                BigSpacer()
-            }
-            item {
-                Button(
-                    onClick = { editPlayerViewModel.validateForm() }
+                Row(
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.Bottom,
+                    modifier = Modifier
+                        .fillMaxSize()
                 ) {
-                    Text(buttonText)
+                    AddPhotoAlertDialog(
+                        selectedPhoto = uiState.playerPhotoUri,
+                        setPhoto = editPlayerViewModel::setPlayerPhoto
+                    ) { onOpenDialog ->
+                        IconButton(
+                            modifier = Modifier
+                                .size(45.dp),
+                            colors = IconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                contentColor = IconButtonDefaults.iconButtonColors().contentColor,
+                                disabledContainerColor = IconButtonDefaults.iconButtonColors().disabledContainerColor,
+                                disabledContentColor = IconButtonDefaults.iconButtonColors().disabledContentColor
+                            ),
+                            onClick = { onOpenDialog() }
+                        ) {
+                            Icon(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(10.dp),
+                                imageVector = add_photo_alternateIcon,
+                                contentDescription = stringResource(R.string.content_description_add_player_picture)
+                            )
+                        }
+                    }
                 }
-                DefaultSpacer()
             }
+            BigSpacer()
+            FormTextField(
+                formFieldData = uiState.playerFirstName,
+                icon = personIcon,
+                onValueChange = editPlayerViewModel::setPlayerFirstName,
+                label = stringResource(R.string.player_first_name),
+                placeholder = stringResource(R.string.player_first_name_placeholder),
+                required = true,
+                modifier = Modifier
+                    .bringIntoViewRequester(firstNameRequester)
+            )
+            DefaultSpacer()
+            FormTextField(
+                formFieldData = uiState.playerLastName,
+                iconSpace = true,
+                onValueChange = editPlayerViewModel::setPlayerLastName,
+                label = stringResource(R.string.player_last_name),
+                placeholder = stringResource(R.string.player_last_name_placeholder),
+                required = true,
+                modifier = Modifier
+                    .bringIntoViewRequester(lastNameRequester)
+            )
+            DefaultSpacer()
+            FormDateField(
+                icon = cakeIcon,
+                formFieldDataType = uiState.playerBirthdate,
+                onDateSelected = editPlayerViewModel::setPlayerBirthdate,
+                label = stringResource(R.string.player_birthdate)
+            )
+            DefaultSpacer()
+            FormTextField(
+                formFieldData = uiState.playerHeight,
+                icon = straightenIcon,
+                onValueChange = editPlayerViewModel::setPlayerHeight,
+                label = stringResource(R.string.player_height),
+                placeholder = stringResource(R.string.player_height_placeholder),
+                keyboardType = KeyboardType.Decimal,
+                visualTransformation = HeightVisualTransformation(
+                    stringResource(R.string.unit_centimeters)
+                ),
+                modifier = Modifier
+                    .bringIntoViewRequester(heightRequester)
+            )
+            DefaultSpacer()
+            FormTextField(
+                formFieldData = uiState.playerWeight,
+                icon = weightIcon,
+                onValueChange = editPlayerViewModel::setPlayerWeight,
+                label = stringResource(R.string.player_weight),
+                placeholder = stringResource(R.string.player_weight_placeholder),
+                keyboardType = KeyboardType.Decimal,
+                visualTransformation = WeightVisualTransformation(
+                    stringResource(R.string.unit_kilograms)
+                ),
+                modifier = Modifier
+                    .bringIntoViewRequester(weightRequester)
+            )
+            DefaultSpacer()
+            FormDropDownMenuWithSearch(
+                value = uiState.playerCountry?.let { stringResource(it.displayName) },
+                valueIcon = uiState.playerCountry?.let { painterResource(it.flag) },
+                icon = globe_location_pinIcon,
+                searchFilter = { searchValue, list ->
+                    list.filter {
+                        stringResource(it.displayName)
+                            .contains(searchValue.trim(), ignoreCase = true)
+                    }
+                },
+                label = stringResource(R.string.player_country),
+                onItemSelected = editPlayerViewModel::setPlayerCountry,
+                options = Country.entries,
+                getItemValue = { stringResource(it.displayName) },
+            ) { option, _ ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(
+                        space = 8.dp,
+                        alignment = Alignment.Start
+                    )
+                ) {
+                    Image(
+                        painter = painterResource(option.flag),
+                        contentDescription = null,
+                    )
+                    Text(
+                        text = stringResource(option.displayName),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+            DefaultSpacer()
+            FormSingleChoiceSegmentedButtonRow(
+                label = stringResource(R.string.player_gender),
+                selectedOption = uiState.playerGender,
+                options = playerGenderOptions,
+                onClick = editPlayerViewModel::setPlayerGender,
+            )
+            DefaultSpacer()
+            FormSingleChoiceSegmentedButtonRow(
+                label = stringResource(R.string.player_dominant_hand),
+                selectedOption = uiState.playerDominantHand,
+                options = playerDominantHandOptions,
+                onClick = editPlayerViewModel::setPlayerDominantHand,
+            )
+            DefaultSpacer()
+            FormSingleChoiceSegmentedButtonRow(
+                label = stringResource(R.string.player_backhand),
+                selectedOption = uiState.playerBackhand,
+                options = playerBackhandOptions,
+                onClick = editPlayerViewModel::setPlayerBackhand,
+            )
+            BigSpacer()
+            Button(
+                onClick = {
+                    val firstError = editPlayerViewModel.validateForm()
+                    when (firstError) {
+                        EditOrNewPlayerRequestableFieldIDs.FIRST_NAME -> {
+                            scope.launch { firstNameRequester.bringIntoView() }
+                        }
+
+                        EditOrNewPlayerRequestableFieldIDs.LAST_NAME -> {
+                            scope.launch { lastNameRequester.bringIntoView() }
+                        }
+
+                        EditOrNewPlayerRequestableFieldIDs.HEIGHT -> {
+                            scope.launch { heightRequester.bringIntoView() }
+                        }
+
+                        EditOrNewPlayerRequestableFieldIDs.WEIGHT -> {
+                            scope.launch { weightRequester.bringIntoView() }
+                        }
+
+                        null -> {}
+                    }
+                }
+            ) {
+                Text(buttonText)
+            }
+            DefaultSpacer()
         }
     }
 }

@@ -11,7 +11,6 @@ import com.guimor.tennisumpire.ui_state.BaseUiState
 import java.time.LocalDate
 
 data class EditOrNewPlayerUiState(
-    val scrollToErrorSection: Int = -1,
     val oldPlayerEditPhotoUri: Uri? = null,
     val playerFirstName: FormFieldData = FormFieldData(),
     val playerLastName: FormFieldData = FormFieldData(),

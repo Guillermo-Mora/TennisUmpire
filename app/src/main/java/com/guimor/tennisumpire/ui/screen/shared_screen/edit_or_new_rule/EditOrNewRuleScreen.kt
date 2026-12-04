@@ -235,7 +235,7 @@ fun EditOrNewRuleScreen(
                     onClick = {
                         val firstError = editOrNewRuleViewModel.validateForm()
                         when (firstError) {
-                            RequestableFieldsIDs.RULE_NAME -> {
+                            EditOrNewRuleRequestableFieldIDs.RULE_NAME -> {
                                 scope.launch { ruleNameRequester.bringIntoView() }
                             }
 

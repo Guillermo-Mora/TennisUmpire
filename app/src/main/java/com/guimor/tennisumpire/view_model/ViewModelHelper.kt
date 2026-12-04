@@ -64,23 +64,4 @@ object ViewModelHelper {
         }
         return false
     }
-
-    fun validateForm(
-        vararg formValidations: (() -> Boolean)?,
-        onNoErrors: () -> Unit,
-        navigateToFirstError: (firstErrorPosition: Int) -> Unit
-    ) {
-        var containsErrors = false
-        var firstErrorPosition = -1
-        formValidations.forEachIndexed { index, validateField ->
-            if (containsErrors) validateField?.invoke()
-            else if (validateField?.invoke() == true) {
-                firstErrorPosition = index
-                containsErrors = true
-            }
-        }
-        if (containsErrors)
-            navigateToFirstError(firstErrorPosition)
-        else onNoErrors()
-    }
 }
