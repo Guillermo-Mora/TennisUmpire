@@ -1,6 +1,5 @@
 package com.guimor.tennisumpire.ui.screen.onboarding
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,33 +17,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guimor.tennisumpire.ui.screen.onboarding.settings.OnBoardingSettingsRoot
-import com.guimor.tennisumpire.ui.screen.onboarding.settings.OnBoardingSettingsScreen
-import kotlinx.coroutines.launch
 
 @Composable
 fun OnBoardingScreen(
-    viewModel: OnBoardingViewModel = viewModel { OnBoardingViewModel() },
+    uiState: OnBoardingUiState,
+    viewModel: OnBoardingViewModel,
     onNavigateToMainScreen: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    if (uiState.pagerState.currentPage >= 1) {
-        BackHandler {
-            scope.launch {
-                uiState.pagerState.animateScrollToPage(uiState.pagerState.currentPage - 1)
-            }
-        }
-    }
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -64,7 +48,6 @@ fun OnBoardingScreen(
                             fill = true
                         )
                 ) { page ->
-                    val nextPage = page + 1
                     Column(
                         modifier = Modifier
                             .fillMaxWidth(),
@@ -76,19 +59,11 @@ fun OnBoardingScreen(
                     ) {
                         when (page) {
                             0 -> OnBoardingScreen1(
-                                onNextPage = {
-                                    scope.launch {
-                                        uiState.pagerState.animateScrollToPage(nextPage)
-                                    }
-                                },
+                                onNextPage = { viewModel.nextPage() },
                             )
 
                             1 -> OnBoardingScreen2(
-                                onNextPage = {
-                                    scope.launch {
-                                        uiState.pagerState.animateScrollToPage(nextPage)
-                                    }
-                                },
+                                onNextPage = { viewModel.nextPage() },
                             )
 
                             else -> OnBoardingSettingsRoot(
@@ -121,7 +96,7 @@ fun OnBoardingScreen(
                                 .size(10.dp)
                                 .clickable(
                                     onClick = {
-                                        scope.launch { uiState.pagerState.animateScrollToPage(it) }
+                                        viewModel.goToPage(it)
                                     }
                                 )
                         )
@@ -130,12 +105,4 @@ fun OnBoardingScreen(
             }
         }
     }
-}
-
-@Preview
-@Composable
-    fun Preview() {
-    OnBoardingScreen(
-        onNavigateToMainScreen = {}
-    )
 }

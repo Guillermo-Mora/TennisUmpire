@@ -1,5 +1,6 @@
 package com.guimor.tennisumpire.ui.navigation
 
+import android.annotation.SuppressLint
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -21,25 +22,21 @@ import com.guimor.tennisumpire.dependency_injection.MyApplication
 import com.guimor.tennisumpire.preferences_data_store.PreferencesDataStoreViewModel
 import com.guimor.tennisumpire.ui.components.snackbar_host.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarVisuals
-import com.guimor.tennisumpire.ui.screen.edit_player.EditPlayerScreen
-import com.guimor.tennisumpire.ui.screen.edit_rule.EditRuleScreen
-import com.guimor.tennisumpire.ui.screen.main.MainScreen
-import com.guimor.tennisumpire.ui.screen.main.MainViewModel
+import com.guimor.tennisumpire.ui.screen.edit_player.EditPlayerRoot
+import com.guimor.tennisumpire.ui.screen.edit_rule.EditRuleRoot
+import com.guimor.tennisumpire.ui.screen.main.MainRoot
 import com.guimor.tennisumpire.ui.screen.new_match.NewMatchScreen
-import com.guimor.tennisumpire.ui.screen.new_player.NewPlayerScreen
+import com.guimor.tennisumpire.ui.screen.new_player.NewPlayerRoot
 import com.guimor.tennisumpire.ui.screen.new_result.NewResultScreen
-import com.guimor.tennisumpire.ui.screen.new_rule.NewRuleScreen
-import com.guimor.tennisumpire.ui.screen.onboarding.OnBoardingScreen
-import com.guimor.tennisumpire.ui.screen.player_profile.PlayerProfileScreen
-import com.guimor.tennisumpire.ui.screen.player_profile.PlayerProfileViewModel
-import com.guimor.tennisumpire.ui.screen.rule_details.RuleDetailsScreen
-import com.guimor.tennisumpire.ui.screen.rule_details.RuleDetailsViewModel
+import com.guimor.tennisumpire.ui.screen.new_rule.NewRuleRoot
+import com.guimor.tennisumpire.ui.screen.onboarding.OnBoardingRoot
+import com.guimor.tennisumpire.ui.screen.player_profile.PlayerProfileRoot
+import com.guimor.tennisumpire.ui.screen.rule_details.RuleDetailsRoot
 import com.guimor.tennisumpire.ui.screen.settings.SettingsRoot
-import com.guimor.tennisumpire.ui.screen.shared_screen.edit_or_new_player.EditOrNewPlayerViewModel
-import com.guimor.tennisumpire.ui.screen.shared_screen.edit_or_new_rule.EditOrNewRuleViewModel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.runBlocking
 
+@SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun NavigationRoot(
     preferencesDataStoreViewModel: PreferencesDataStoreViewModel = viewModel(factory = PreferencesDataStoreViewModel.Factory)
@@ -80,15 +77,14 @@ fun NavigationRoot(
     }
     val entryProvider = entryProvider {
         entry<NavRoutesRoot.OnBoarding> {
-            OnBoardingScreen(
+            OnBoardingRoot(
                 onNavigateToMainScreen = {
                     navigator.clearPreviousRoutesAndNavigate(NavRoutesRoot.Main)
                 }
             )
         }
         entry<NavRoutesRoot.Main> {
-            MainScreen(
-                mainViewModel = viewModel { MainViewModel() },
+            MainRoot(
                 onNavigateBack = navigator::goBack,
                 onNavigateToSettings = { navigator.navigate(NavRoutesRoot.Settings) },
                 onNavigateToNewMatch = { navigator.navigate(NavRoutesRoot.NewMatch) },
@@ -127,29 +123,20 @@ fun NavigationRoot(
             )
         }
         entry<NavRoutesRoot.NewPlayer> {
-            NewPlayerScreen(
-                newPlayerViewModel = viewModel(factory = EditOrNewPlayerViewModel.Factory()),
+            NewPlayerRoot(
                 onNavigateBack = navigator::goBack,
             )
         }
         entry<NavRoutesRoot.EditPlayer> { navEntry ->
-            val playerUid = navEntry.playerUid
-            EditPlayerScreen(
-                editPlayerViewModel = viewModel(
-                    factory = EditOrNewPlayerViewModel
-                        .Factory(playerUid = playerUid),
-                ),
+            EditPlayerRoot(
+                playerUid = navEntry.playerUid,
                 onNavigateBack = navigator::goBack,
             )
         }
         entry<NavRoutesRoot.PlayerProfile> { navEntry ->
-            val playerUid = navEntry.playerUid
-            PlayerProfileScreen(
+            PlayerProfileRoot(
+                playerUid = navEntry.playerUid,
                 onNavigateBack = navigator::goBack,
-                playerProfileViewModel = viewModel(
-                    factory = PlayerProfileViewModel
-                        .Factory(playerUid = playerUid)
-                ),
                 onNavigateToEditPlayer = { playerUid ->
                     navigator.navigate(
                         route = NavRoutesRoot.EditPlayer(playerUid = playerUid)
@@ -158,32 +145,20 @@ fun NavigationRoot(
             )
         }
         entry<NavRoutesRoot.NewRule> {
-            NewRuleScreen(
+            NewRuleRoot(
                 onNavigateBack = navigator::goBack,
-                newRuleViewModel = viewModel(
-                    factory = EditOrNewRuleViewModel
-                        .Factory()
-                )
             )
         }
         entry<NavRoutesRoot.EditRule> { navEntry ->
-            val ruleUid = navEntry.ruleUid
-            EditRuleScreen(
+            EditRuleRoot(
+                ruleUid = navEntry.ruleUid,
                 onNavigateBack = navigator::goBack,
-                editRuleViewModel = viewModel(
-                    factory = EditOrNewRuleViewModel
-                        .Factory(ruleUid = ruleUid)
-                )
             )
         }
         entry<NavRoutesRoot.RuleDetails> { navEntry ->
-            val ruleUid = navEntry.ruleUid
-            RuleDetailsScreen(
+            RuleDetailsRoot(
+                ruleUid = navEntry.ruleUid,
                 onNavigateBack = navigator::goBack,
-                ruleDetailsViewModel = viewModel(
-                    factory = RuleDetailsViewModel
-                        .Factory(ruleUid = ruleUid)
-                ),
                 onNavigateToEditRule = { ruleUid ->
                     navigator.navigate(NavRoutesRoot.EditRule(ruleUid))
                 }

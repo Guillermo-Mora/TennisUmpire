@@ -14,7 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.preferences_data_store.PreferencesDataStore
-import com.guimor.tennisumpire.preferences_data_store.PreferencesDataStoreEvent
+import com.guimor.tennisumpire.preferences_data_store.PreferencesDataStoreViewModel
 import com.guimor.tennisumpire.ui.components.onboarding.OnBoardingScreenContent
 import com.guimor.tennisumpire.ui.components.preferences.PreferencesForm
 import com.guimor.tennisumpire.ui.components.spacer.BigSpacer
@@ -23,7 +23,7 @@ import com.guimor.tennisumpire.ui.components.spacer.BigSpacer
 fun OnBoardingSettingsScreen(
     onNextPage: () -> Unit,
     uiState: PreferencesDataStore,
-    onEvent: (PreferencesDataStoreEvent) -> Unit
+    viewModel: PreferencesDataStoreViewModel
 ) {
     OnBoardingScreenContent(
         buttonText = stringResource(R.string.onboarding_ready),
@@ -46,7 +46,7 @@ fun OnBoardingSettingsScreen(
             BigSpacer()
             PreferencesForm(
                 uiState = uiState,
-                onEvent = onEvent
+                onEvent = viewModel::onEvent
             )
         }
     }

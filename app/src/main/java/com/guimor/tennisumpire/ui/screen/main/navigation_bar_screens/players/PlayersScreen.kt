@@ -1,7 +1,5 @@
 package com.guimor.tennisumpire.ui.screen.main.navigation_bar_screens.players
 
-import android.annotation.SuppressLint
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -10,41 +8,30 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.room_database.player.FakePlayerRepository
+import com.guimor.tennisumpire.room_database.player.Player
 import com.guimor.tennisumpire.ui.components.player.PlayerListCard
 import com.guimor.tennisumpire.ui.components.text.textEmptyListAction
 import com.guimor.tennisumpire.ui.icons.person_addIcon
-import com.guimor.tennisumpire.ui.messages.UiMessageManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayersScreen(
-    onNavigateBack: () -> Unit,
+    players: LazyPagingItems<Player>,
+    viewModel: PlayersViewModel,
     onNavigateToEditPlayer: (Int) -> Unit,
     onNavigateToPlayerProfile: (Int) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
-    viewModel: PlayersViewModel = viewModel(factory = PlayersViewModel.Factory),
 ) {
-    //Importante saber esto para más adelante
-    //Si añades búsqueda o filtros: deberás recrear el Pager con flatMapLatest
-    // sobre el texto de búsqueda, y pasar el parámetro al DAO.
-    BackHandler { onNavigateBack() }
-    val players = viewModel.players.collectAsLazyPagingItems()
     val noPlayersTitle = stringResource(R.string.no_players_yet)
     val tapToAddPlayerText = stringResource(R.string.tap_to_add_player)
     Column(
@@ -90,31 +77,6 @@ fun PlayersScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview(
-    widthDp = 300
-)
-@Composable
-fun PlayersScreenPreview() {
-    MaterialTheme {
-        Scaffold {
-            PlayersScreen(
-                onNavigateBack = { },
-                scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
-                viewModel = viewModel {
-                    PlayersViewModel(
-                        playerRepository = FakePlayerRepository(),
-                        uiMessageManager = UiMessageManager()
-                    )
-                },
-                onNavigateToEditPlayer = { _ -> },
-                onNavigateToPlayerProfile = {},
-            )
         }
     }
 }

@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.preferences_data_store.PreferencesDataStore
-import com.guimor.tennisumpire.preferences_data_store.PreferencesDataStoreEvent
+import com.guimor.tennisumpire.preferences_data_store.PreferencesDataStoreViewModel
 import com.guimor.tennisumpire.ui.components.preferences.PreferencesForm
 import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarHost
 import com.guimor.tennisumpire.ui.components.top_bar.MainTopAppBar
@@ -29,7 +29,7 @@ import com.guimor.tennisumpire.ui.components.top_bar.NavigateBackIconButton
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
-    onEvent: (PreferencesDataStoreEvent) -> Unit,
+    viewModel: PreferencesDataStoreViewModel,
     uiState: PreferencesDataStore,
     snackBarHostState: SnackbarHostState,
     scrollBehavior: TopAppBarScrollBehavior
@@ -62,7 +62,7 @@ fun SettingsScreen(
         ) {
             PreferencesForm(
                 uiState = uiState,
-                onEvent = onEvent
+                onEvent = viewModel::onEvent
             )
         }
     }

@@ -1,6 +1,5 @@
 package com.guimor.tennisumpire.ui.screen.shared_screen.edit_or_new_rule
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,11 +17,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -33,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.model.rule.RuleOnGameDeuce
@@ -47,13 +47,11 @@ import com.guimor.tennisumpire.ui.components.form.FormNumberPicker
 import com.guimor.tennisumpire.ui.components.form.FormSingleChoiceSegmentedButtonRow
 import com.guimor.tennisumpire.ui.components.form.FormSwitch
 import com.guimor.tennisumpire.ui.components.form.FormTextField
-import com.guimor.tennisumpire.ui.components.snackbar_host.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarHost
 import com.guimor.tennisumpire.ui.components.spacer.BigSpacer
 import com.guimor.tennisumpire.ui.components.spacer.DefaultSpacer
 import com.guimor.tennisumpire.ui.components.top_bar.MainTopAppBar
 import com.guimor.tennisumpire.ui.components.top_bar.NavigateBackIconButton
-import com.guimor.tennisumpire.ui.effects.UiEffect
 import com.guimor.tennisumpire.ui.icons.assignmentIcon
 import com.guimor.tennisumpire.ui.messages.UiMessageManager
 import com.guimor.tennisumpire.ui.model.SegmentedButtonOption
@@ -62,24 +60,15 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditOrNewRuleScreen(
-    onNavigateBack: () -> Unit,
-    editOrNewRuleViewModel: EditOrNewRuleViewModel,
+    uiState: EditOrNewRuleUiState,
+    viewModel: EditOrNewRuleViewModel,
     title: String,
     buttonText: String,
+    scrollBehavior: TopAppBarScrollBehavior,
+    snackBarHostState: SnackbarHostState,
+    onNavigateBack: () -> Unit,
 ) {
-    BackHandler {
-        onNavigateBack()
-    }
-    val uiState by editOrNewRuleViewModel.uiState.collectAsState()
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val scope = rememberCoroutineScope()
-    LaunchedEffect(editOrNewRuleViewModel) {
-        editOrNewRuleViewModel.effects.collect { effect ->
-            when (effect) {
-                UiEffect.NavigateBack -> onNavigateBack()
-            }
-        }
-    }
     val ruleSetsQuantityTypeOptions = listOf(
         SegmentedButtonOption(
             label = stringResource(R.string.best_of),
@@ -93,7 +82,7 @@ fun EditOrNewRuleScreen(
     val ruleNameRequester = remember { BringIntoViewRequester() }
     Scaffold(
         snackbarHost = {
-            OperationSnackBarHost(snackBarHostState = LocalSnackbarHostState.current)
+            OperationSnackBarHost(snackBarHostState = snackBarHostState)
         },
         topBar = {
             MainTopAppBar(
@@ -131,7 +120,7 @@ fun EditOrNewRuleScreen(
                     FormTextField(
                         formFieldData = uiState.ruleName,
                         icon = assignmentIcon,
-                        onValueChange = editOrNewRuleViewModel::setRuleName,
+                        onValueChange = viewModel::setRuleName,
                         label = stringResource(R.string.rule_name),
                         placeholder = stringResource(R.string.rule_name_placeholder),
                         required = true,
@@ -143,12 +132,12 @@ fun EditOrNewRuleScreen(
                         label = stringResource(R.string.rule_sets_quantity),
                         selectedOption = uiState.ruleSetsQuantityType,
                         options = ruleSetsQuantityTypeOptions,
-                        onClick = editOrNewRuleViewModel::setSetsQuantityType,
+                        onClick = viewModel::setSetsQuantityType,
                     )
                     DefaultSpacer()
                     FormNumberPicker(
                         value = uiState.ruleSetsQuantity,
-                        onValueChange = editOrNewRuleViewModel::setSetsQuantity,
+                        onValueChange = viewModel::setSetsQuantity,
                         enabledRemove = RuleFormLimits.canDecrementSets(
                             value = uiState.ruleSetsQuantity,
                             type = uiState.ruleSetsQuantityType
@@ -167,7 +156,7 @@ fun EditOrNewRuleScreen(
                 SetsSection(
                     isDecidingSet = false,
                     setRules = uiState.globalSetRules,
-                    callbacks = editOrNewRuleViewModel.globalSetRulesCallbacks,
+                    callbacks = viewModel.globalSetRulesCallbacks,
                 )
                 HorizontalDivider()
                 RuleSection {
@@ -179,7 +168,7 @@ fun EditOrNewRuleScreen(
                         checked = uiState.areDecidingSetRulesDifferent,
                         enabled = uiState.ruleSetsQuantityType == BEST_OF &&
                                 uiState.ruleSetsQuantity > 1,
-                        onCheckedChange = editOrNewRuleViewModel::setDecidingSet
+                        onCheckedChange = viewModel::setDecidingSet
                     )
                     DefaultSpacer()
                 }
@@ -189,14 +178,14 @@ fun EditOrNewRuleScreen(
                     SetsSection(
                         isDecidingSet = true,
                         setRules = uiState.decidingSetRules,
-                        callbacks = editOrNewRuleViewModel.decidingSetRulesCallbacks,
+                        callbacks = viewModel.decidingSetRulesCallbacks,
                     )
                     HorizontalDivider()
                 }
                 BigSpacer()
                 Button(
                     onClick = {
-                        val firstError = editOrNewRuleViewModel.validateForm()
+                        val firstError = viewModel.validateForm()
                         when (firstError) {
                             EditOrNewRuleRequestableFieldIDs.RULE_NAME -> {
                                 scope.launch { ruleNameRequester.bringIntoView() }
@@ -437,21 +426,27 @@ private fun SetsSection(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 @Preview(
     heightDp = 3000
 )
 private fun EditOrNewRuleScreenPreview() {
     MaterialTheme {
+        val previewViewModel = viewModel {
+            EditOrNewRuleViewModel(
+                ruleRepository = FakeRuleRepository(),
+                uiMessageManager = UiMessageManager()
+            )
+        }
+        val uiState by previewViewModel.uiState.collectAsStateWithLifecycle()
         EditOrNewRuleScreen(
-            onNavigateBack = {},
-            editOrNewRuleViewModel = viewModel {
-                EditOrNewRuleViewModel(
-                    ruleRepository = FakeRuleRepository(),
-                    uiMessageManager = UiMessageManager()
-                )
-            },
+            uiState = uiState,
+            viewModel = previewViewModel,
             title = "New Rule",
-            buttonText = "Create rule"
+            buttonText = "Create rule",
+            scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
+            snackBarHostState = SnackbarHostState(),
+            onNavigateBack = {},
         )
     }
 }

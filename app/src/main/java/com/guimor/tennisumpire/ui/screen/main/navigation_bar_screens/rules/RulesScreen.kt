@@ -1,6 +1,5 @@
 package com.guimor.tennisumpire.ui.screen.main.navigation_bar_screens.rules
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,9 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import com.guimor.tennisumpire.R
+import com.guimor.tennisumpire.room_database.rule.Rule
 import com.guimor.tennisumpire.ui.components.rule.RuleListCard
 import com.guimor.tennisumpire.ui.components.spacer.LastRegistrySpacer
 import com.guimor.tennisumpire.ui.components.text.textEmptyListAction
@@ -25,14 +25,12 @@ import com.guimor.tennisumpire.ui.icons.add_notesIcon
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RulesScreen(
-    onNavigateBack: () -> Unit,
+    rules: LazyPagingItems<Rule>,
+    viewModel: RulesViewModel,
     scrollBehavior: TopAppBarScrollBehavior,
     onNavigateToEditRule: (playerUid: Int) -> Unit,
     onNavigateToRuleDetails: (playerUid: Int) -> Unit,
-    viewModel: RulesViewModel,
 ) {
-    BackHandler { onNavigateBack() }
-    val rules = viewModel.rules.collectAsLazyPagingItems()
     val noRulesTitle = stringResource(R.string.no_rules_yet)
     val tapToAddRuleText = stringResource(R.string.tap_to_add_rule)
     Column(

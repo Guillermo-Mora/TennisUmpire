@@ -1,6 +1,5 @@
 package com.guimor.tennisumpire.ui.screen.main.navigation_bar_screens.results
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,10 +23,8 @@ import com.guimor.tennisumpire.R
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ResultsScreen(
-    onNavigateBack: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior
 ) {
-    BackHandler { onNavigateBack() }
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 16.dp),
         modifier = Modifier

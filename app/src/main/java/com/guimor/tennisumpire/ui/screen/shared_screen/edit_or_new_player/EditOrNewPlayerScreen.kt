@@ -1,6 +1,5 @@
 package com.guimor.tennisumpire.ui.screen.shared_screen.edit_or_new_player
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -25,13 +24,11 @@ import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -53,7 +50,6 @@ import com.guimor.tennisumpire.ui.components.form.FormDateField
 import com.guimor.tennisumpire.ui.components.form.FormDropDownMenuWithSearch
 import com.guimor.tennisumpire.ui.components.form.FormSingleChoiceSegmentedButtonRow
 import com.guimor.tennisumpire.ui.components.form.FormTextField
-import com.guimor.tennisumpire.ui.components.snackbar_host.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.components.snackbar_host.OperationSnackBarHost
 import com.guimor.tennisumpire.ui.components.spacer.BigSpacer
 import com.guimor.tennisumpire.ui.components.spacer.DefaultSpacer
@@ -61,7 +57,6 @@ import com.guimor.tennisumpire.ui.components.top_bar.MainTopAppBar
 import com.guimor.tennisumpire.ui.components.top_bar.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.components.transformation.HeightVisualTransformation
 import com.guimor.tennisumpire.ui.components.transformation.WeightVisualTransformation
-import com.guimor.tennisumpire.ui.effects.UiEffect
 import com.guimor.tennisumpire.ui.icons.add_photo_alternateIcon
 import com.guimor.tennisumpire.ui.icons.cakeIcon
 import com.guimor.tennisumpire.ui.icons.femaleIcon
@@ -79,26 +74,19 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditOrNewPlayerScreen(
-    onNavigateBack: () -> Unit,
-    editPlayerViewModel: EditOrNewPlayerViewModel,
+    uiState: EditOrNewPlayerUiState,
+    viewModel: EditOrNewPlayerViewModel,
     title: String,
     buttonText: String,
+    scrollBehavior: TopAppBarScrollBehavior,
+    snackBarHostState: SnackbarHostState,
+    onNavigateBack: () -> Unit,
 ) {
-    BackHandler { onNavigateBack() }
-    val uiState by editPlayerViewModel.uiState.collectAsState()
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val scope = rememberCoroutineScope()
     val firstNameRequester = remember { BringIntoViewRequester() }
     val lastNameRequester = remember { BringIntoViewRequester() }
     val heightRequester = remember { BringIntoViewRequester() }
     val weightRequester = remember { BringIntoViewRequester() }
-    LaunchedEffect(editPlayerViewModel) {
-        editPlayerViewModel.effects.collect { effect ->
-            when (effect) {
-                UiEffect.NavigateBack -> onNavigateBack()
-            }
-        }
-    }
     val playerGenderOptions = listOf(
         SegmentedButtonOption(
             label = stringResource(PlayerGender.MALE.displayName),
@@ -138,7 +126,7 @@ fun EditOrNewPlayerScreen(
     )
     Scaffold(
         snackbarHost = {
-            OperationSnackBarHost(snackBarHostState = LocalSnackbarHostState.current)
+            OperationSnackBarHost(snackBarHostState = snackBarHostState)
         },
         topBar = {
             MainTopAppBar(
@@ -201,7 +189,7 @@ fun EditOrNewPlayerScreen(
                 ) {
                     AddPhotoAlertDialog(
                         selectedPhoto = uiState.playerPhotoUri,
-                        setPhoto = editPlayerViewModel::setPlayerPhoto
+                        setPhoto = viewModel::setPlayerPhoto
                     ) { onOpenDialog ->
                         IconButton(
                             modifier = Modifier
@@ -229,7 +217,7 @@ fun EditOrNewPlayerScreen(
             FormTextField(
                 formFieldData = uiState.playerFirstName,
                 icon = personIcon,
-                onValueChange = editPlayerViewModel::setPlayerFirstName,
+                onValueChange = viewModel::setPlayerFirstName,
                 label = stringResource(R.string.player_first_name),
                 placeholder = stringResource(R.string.player_first_name_placeholder),
                 required = true,
@@ -240,7 +228,7 @@ fun EditOrNewPlayerScreen(
             FormTextField(
                 formFieldData = uiState.playerLastName,
                 iconSpace = true,
-                onValueChange = editPlayerViewModel::setPlayerLastName,
+                onValueChange = viewModel::setPlayerLastName,
                 label = stringResource(R.string.player_last_name),
                 placeholder = stringResource(R.string.player_last_name_placeholder),
                 required = true,
@@ -251,14 +239,14 @@ fun EditOrNewPlayerScreen(
             FormDateField(
                 icon = cakeIcon,
                 formFieldDataType = uiState.playerBirthdate,
-                onDateSelected = editPlayerViewModel::setPlayerBirthdate,
+                onDateSelected = viewModel::setPlayerBirthdate,
                 label = stringResource(R.string.player_birthdate)
             )
             DefaultSpacer()
             FormTextField(
                 formFieldData = uiState.playerHeight,
                 icon = straightenIcon,
-                onValueChange = editPlayerViewModel::setPlayerHeight,
+                onValueChange = viewModel::setPlayerHeight,
                 label = stringResource(R.string.player_height),
                 placeholder = stringResource(R.string.player_height_placeholder),
                 keyboardType = KeyboardType.Decimal,
@@ -272,7 +260,7 @@ fun EditOrNewPlayerScreen(
             FormTextField(
                 formFieldData = uiState.playerWeight,
                 icon = weightIcon,
-                onValueChange = editPlayerViewModel::setPlayerWeight,
+                onValueChange = viewModel::setPlayerWeight,
                 label = stringResource(R.string.player_weight),
                 placeholder = stringResource(R.string.player_weight_placeholder),
                 keyboardType = KeyboardType.Decimal,
@@ -294,7 +282,7 @@ fun EditOrNewPlayerScreen(
                     }
                 },
                 label = stringResource(R.string.player_country),
-                onItemSelected = editPlayerViewModel::setPlayerCountry,
+                onItemSelected = viewModel::setPlayerCountry,
                 options = Country.entries,
                 getItemValue = { stringResource(it.displayName) },
             ) { option, _ ->
@@ -320,26 +308,26 @@ fun EditOrNewPlayerScreen(
                 label = stringResource(R.string.player_gender),
                 selectedOption = uiState.playerGender,
                 options = playerGenderOptions,
-                onClick = editPlayerViewModel::setPlayerGender,
+                onClick = viewModel::setPlayerGender,
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
                 label = stringResource(R.string.player_dominant_hand),
                 selectedOption = uiState.playerDominantHand,
                 options = playerDominantHandOptions,
-                onClick = editPlayerViewModel::setPlayerDominantHand,
+                onClick = viewModel::setPlayerDominantHand,
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
                 label = stringResource(R.string.player_backhand),
                 selectedOption = uiState.playerBackhand,
                 options = playerBackhandOptions,
-                onClick = editPlayerViewModel::setPlayerBackhand,
+                onClick = viewModel::setPlayerBackhand,
             )
             BigSpacer()
             Button(
                 onClick = {
-                    val firstError = editPlayerViewModel.validateForm()
+                    val firstError = viewModel.validateForm()
                     when (firstError) {
                         EditOrNewPlayerRequestableFieldIDs.FIRST_NAME -> {
                             scope.launch { firstNameRequester.bringIntoView() }

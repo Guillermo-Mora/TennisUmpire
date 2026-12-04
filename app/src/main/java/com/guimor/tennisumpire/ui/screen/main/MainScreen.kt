@@ -18,14 +18,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
@@ -50,10 +47,9 @@ import com.guimor.tennisumpire.ui.screen.main.MainScreensProperties.function
 import com.guimor.tennisumpire.ui.screen.main.MainScreensProperties.options
 import com.guimor.tennisumpire.ui.screen.main.navigation.NavRoutesMain
 import com.guimor.tennisumpire.ui.screen.main.navigation_bar_screens.matches.MatchesScreen
-import com.guimor.tennisumpire.ui.screen.main.navigation_bar_screens.players.PlayersScreen
-import com.guimor.tennisumpire.ui.screen.main.navigation_bar_screens.results.ResultsScreen
-import com.guimor.tennisumpire.ui.screen.main.navigation_bar_screens.rules.RulesScreen
-import com.guimor.tennisumpire.ui.screen.main.navigation_bar_screens.rules.RulesViewModel
+import com.guimor.tennisumpire.ui.screen.main.navigation_bar_screens.players.PlayersRoot
+import com.guimor.tennisumpire.ui.screen.main.navigation_bar_screens.results.ResultsRoot
+import com.guimor.tennisumpire.ui.screen.main.navigation_bar_screens.rules.RulesRoot
 
 /*
 Text("On app launch, you will appear in matches screen")
@@ -76,7 +72,8 @@ Text("I will also add an option for exporting the data from the app database")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
-    mainViewModel: MainViewModel,
+    uiState: MainUiState,
+    viewModel: MainViewModel,
     onNavigateBack: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToNewMatch: () -> Unit,
@@ -138,36 +135,34 @@ fun MainScreen(
             )
         }
         entry<NavRoutesMain.Results> {
-            ResultsScreen(
+            ResultsRoot(
                 scrollBehavior = resultsScrollBehavior,
                 onNavigateBack = {
-                    mainViewModel.changeMainScreen(navigator.goBackAndGetNewRoute())
+                    viewModel.changeMainScreen(navigator.goBackAndGetNewRoute())
                 }
             )
         }
         entry<NavRoutesMain.Players> {
-            PlayersScreen(
+            PlayersRoot(
                 scrollBehavior = playersScrollBehavior,
                 onNavigateBack = {
-                    mainViewModel.changeMainScreen(navigator.goBackAndGetNewRoute())
+                    viewModel.changeMainScreen(navigator.goBackAndGetNewRoute())
                 },
                 onNavigateToEditPlayer = { playerUid -> onNavigateToEditPlayer(playerUid) },
                 onNavigateToPlayerProfile = { playerUid -> onNavigateToPlayerProfile(playerUid) }
             )
         }
         entry<NavRoutesMain.Rules> {
-            RulesScreen(
+            RulesRoot(
                 scrollBehavior = rulesScrollBehavior,
                 onNavigateBack = {
-                    mainViewModel.changeMainScreen(navigator.goBackAndGetNewRoute())
+                    viewModel.changeMainScreen(navigator.goBackAndGetNewRoute())
                 },
-                viewModel = viewModel(factory = RulesViewModel.Factory),
                 onNavigateToEditRule = { ruleUid -> onNavigateToEditRule(ruleUid) },
                 onNavigateToRuleDetails = { ruleUid -> onNavigateToRuleDetails(ruleUid) }
             )
         }
     }
-    val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
 
     fun isScreenSelected(route: NavKey) = navigationState.topLevelRoute == route
     Scaffold(
@@ -225,7 +220,7 @@ fun MainScreen(
                         currentRoute = navigationState.topLevelRoute,
                         newRoute = it.newRoute,
                         onClick = navigator::navigate,
-                        updateScreenData = mainViewModel::changeMainScreen,
+                        updateScreenData = viewModel::changeMainScreen,
                         selected = ::isScreenSelected,
                         label = it.label,
                         icon = it.icon,

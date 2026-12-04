@@ -20,6 +20,6 @@ fun OnBoardingSettingsRoot(
             preferencesDataStoreViewModel.onEvent(PreferencesDataStoreEvent.OnFinishOnBoarding)
         },
         uiState = uiState,
-        onEvent = preferencesDataStoreViewModel::onEvent,
+        viewModel = preferencesDataStoreViewModel,
     )
 }
