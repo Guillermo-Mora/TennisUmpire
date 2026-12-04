@@ -26,7 +26,7 @@
 
 - Convertir todos los strings a string resources. [Hecho]
 
-- Limpiar la página de edit/create player para hacerla como la de rule y no usar la lazy column loca.
+- Limpiar la página de edit/create player para hacerla como la de rule y no usar la lazy column loca. [Hecho]
 - Mejorar la implementación de la página de edit/create rule y hacerla lo más limpia posible.
 - Em ambas, debe realizarse una limpieza y reimplementarse de la manera más limpia posible manteniendo la funcionalidad.
 
