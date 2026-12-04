@@ -52,7 +52,7 @@ class RuleRepositoryImpl(
         }
     }
 
-    override fun getRuleFlow(ruleUid: Int): Flow<Rule> {
+    override fun getRuleFlow(ruleUid: Int): Flow<Rule?> {
         return ruleDao.getRuleFlow(ruleUid)
     }
 

@@ -25,7 +25,7 @@ interface RuleDao {
     suspend fun editRule(rule: Rule)
 
     @Query("SELECT * FROM rule WHERE uid = :ruleUid")
-    fun getRuleFlow(ruleUid: Int): Flow<Rule>
+    fun getRuleFlow(ruleUid: Int): Flow<Rule?>
 
     @Query("UPDATE rule SET favourite = NOT favourite WHERE uid = :ruleUid")
 
