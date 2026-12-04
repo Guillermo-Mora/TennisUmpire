@@ -35,9 +35,9 @@
 
 - Implementar tests para todo lo necesario, ya que ahora mismo no hay tests para absolutamente nada. [Hecho]
 
-- Hacer que las opciones de longitud/kilos apliquen su funcionalidad correctamente en las vistas.
+- Traducir a Español todos los strings que sean de tipo traducir. [Hecho]
 
-- Traducir a Español todos los strings que sean de tipo traducir.
+- Hacer que las opciones de longitud/kilos apliquen su funcionalidad correctamente en las vistas.
 
 - Se podrá poner la opción de retirado de un partido un jugador, de manera que se terminará instantáneamente y ganará el que no se ha retirado.
 
