@@ -2,16 +2,15 @@ package com.guimor.tennisumpire.di
 
 import android.content.Context
 import androidx.room.Room
-import androidx.room.migration.Migration
 import androidx.sqlite.driver.AndroidSQLiteDriver
-import com.guimor.tennisumpire.data.preferences.dataStore
 import com.guimor.tennisumpire.data.file.AppFileManager
 import com.guimor.tennisumpire.data.file.AppPhotoStore
 import com.guimor.tennisumpire.data.file.PhotoStore
-import com.guimor.tennisumpire.data.preferences.UserPreferencesRepository
 import com.guimor.tennisumpire.data.local.AppDatabase
 import com.guimor.tennisumpire.data.local.player.PlayerRepositoryImpl
 import com.guimor.tennisumpire.data.local.rule.RuleRepositoryImpl
+import com.guimor.tennisumpire.data.preferences.UserPreferencesRepository
+import com.guimor.tennisumpire.data.preferences.dataStore
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 
 interface AppModule {
