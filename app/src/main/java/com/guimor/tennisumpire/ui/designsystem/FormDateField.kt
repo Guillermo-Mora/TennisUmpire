@@ -77,7 +77,6 @@ fun FormDateField(
             value = formFieldDataType.value?.formatDate(dateInputPattern) ?: "",
             onValueChange = {},
             label = { Text(label) },
-            placeholder = { Text(stringResource(R.string.date_input_hint)) },
             trailingIcon = {
                 IconButton(
                     onClick = {}

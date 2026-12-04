@@ -317,8 +317,6 @@
     <string name="none">None</string>
     //Date formats
     <string name="date_input_pattern">MM/dd/yyyy</string>
-    <string name="date_input_hint">MM/DD/YYYY</string>
-    <string name="date_display_pattern">yyyy/MM/dd</string>
     //Units
     <string name="unit_centimeters" translatable="false">cm</string>
     <string name="unit_kilograms" translatable="false">kg</string>

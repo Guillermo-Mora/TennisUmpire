@@ -35,7 +35,7 @@ fun PlayerAge(
             age,
             birthdate.format(
                 DateTimeFormatter.ofPattern(
-                    stringResource(R.string.date_display_pattern)
+                    stringResource(R.string.date_input_pattern)
                 )
             )
         )
