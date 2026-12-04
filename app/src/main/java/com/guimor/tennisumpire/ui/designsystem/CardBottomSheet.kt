@@ -1,0 +1,290 @@
+package com.guimor.tennisumpire.ui.designsystem
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.guimor.tennisumpire.R
+import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
+import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
+import com.guimor.tennisumpire.domain.model.player.PlayerGender
+import com.guimor.tennisumpire.data.local.player.Player
+import com.guimor.tennisumpire.ui.icons.article_personIcon
+import com.guimor.tennisumpire.ui.icons.delete_foreverIcon
+import com.guimor.tennisumpire.ui.icons.editIcon
+import com.guimor.tennisumpire.ui.icons.warningIcon
+import java.time.LocalDate
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CardBottomSheet(
+    registryName: String,
+    onClickDelete: () -> Unit,
+    onClickEdit: () -> Unit,
+    detailsSection: DetailsSection? = null,
+    content: @Composable () -> Unit = {},
+    button: @Composable (onOpenBottomSheet: () -> Unit) -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState()
+    var showConfirmationDialog by rememberSaveable { mutableStateOf(false) }
+    var showBottomSheet by rememberSaveable { mutableStateOf(false) }
+    button { showBottomSheet = true }
+    if (showBottomSheet) {
+        ModalBottomSheet(
+            sheetState = sheetState,
+            onDismissRequest = { showBottomSheet = false }
+        ) {
+            content()
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+                    .clip(RoundedCornerShape(16.dp))
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(
+                        space = 8.dp,
+                        alignment = Alignment.CenterHorizontally
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .padding(8.dp)
+                ) {
+                    CardBottomSheetButton(
+                        onClick = { showConfirmationDialog = true },
+                        icon = delete_foreverIcon,
+                        text = stringResource(R.string.delete),
+                        alertContentColor = true,
+                        modifier = Modifier
+                            .weight(1f)
+                    )
+                    detailsSection?.let {
+                        CardBottomSheetButton(
+                            onClick = {
+                                it.onClickDetails()
+                                showBottomSheet = false
+                            },
+                            icon = it.icon,
+                            text = stringResource(it.text),
+                            modifier = Modifier
+                                .weight(1f)
+                        )
+                    }
+                    /*
+                    CardBottomSheetButton(
+                        onClick = {
+                            onClickDetails()
+                            showBottomSheet = false
+                        },
+                        icon = article_personIcon,
+                        text = "Profile",
+                        modifier = Modifier
+                            .weight(1f)
+                    )
+                     */
+                    CardBottomSheetButton(
+                        onClick = {
+                            onClickEdit()
+                            showBottomSheet = false
+                        },
+                        icon = editIcon,
+                        text = stringResource(R.string.edit),
+                        modifier = Modifier
+                            .weight(1f)
+                    )
+                }
+            }
+        }
+        if (showConfirmationDialog) {
+            ConfirmationDialog(
+                onDismissRequest = { showConfirmationDialog = false },
+                registryName = registryName,
+                onClickDeletePlayer = {
+                    onClickDelete()
+                    showBottomSheet = false
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun CardBottomSheetButton(
+    icon: ImageVector,
+    text: String,
+    modifier: Modifier,
+    onClick: () -> Unit,
+    alertContentColor: Boolean = false
+) {
+    Button(
+        onClick = { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor =
+                if (alertContentColor) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.onSurface,
+            disabledContainerColor = ButtonDefaults.buttonColors().disabledContainerColor,
+            disabledContentColor = ButtonDefaults.buttonColors().disabledContentColor
+        ),
+        modifier = modifier
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(
+                space = 2.dp,
+                alignment = Alignment.CenterVertically
+            )
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null
+            )
+            Text(
+                text = text,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+                fontSize = 12.sp
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ConfirmationDialog(
+    onDismissRequest: () -> Unit,
+    registryName: String,
+    onClickDeletePlayer: () -> Unit
+) {
+    BasicAlertDialog(
+        onDismissRequest = { onDismissRequest() }
+    ) {
+        Surface(
+            modifier = Modifier
+                .wrapContentWidth()
+                .wrapContentHeight(),
+            shape = MaterialTheme.shapes.large,
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(
+                    space = 16.dp,
+                    alignment = Alignment.CenterVertically
+                )
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(
+                        space = 8.dp,
+                        alignment = Alignment.CenterVertically
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = warningIcon,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(26.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.delete_confirmation_title, registryName),
+                        fontSize = 22.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        stringResource(R.string.delete_confirmation_body)
+                    )
+                }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                ) {}
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(
+                        space = 16.dp,
+                        alignment = Alignment.End
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            onDismissRequest()
+                        },
+                    ) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            onClickDeletePlayer()
+                            onDismissRequest()
+                        },
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.error
+                        ),
+                        colors = ButtonColors(
+                            containerColor = ButtonDefaults.outlinedButtonColors().containerColor,
+                            contentColor = MaterialTheme.colorScheme.error,
+                            disabledContainerColor = ButtonDefaults.outlinedButtonColors().disabledContainerColor,
+                            disabledContentColor = ButtonDefaults.outlinedButtonColors().disabledContentColor
+                        )
+                    ) {
+                        Text(stringResource(R.string.delete))
+                    }
+                }
+            }
+        }
+    }
+}
+
+data class DetailsSection(
+    @param:StringRes val text: Int,
+    val icon: ImageVector,
+    val onClickDetails: () -> Unit
+)

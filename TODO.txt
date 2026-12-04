@@ -33,6 +33,8 @@
 
 - Reorganizar código, archivos, estructura y nomenclatura de estos del proyecto completo. Actualmente la estructura está algo desordenada y peude ser difícil navegarla o entenderla. En este caso, usar la función de explore para plantear la mejor solución.
 
+- Implementar tests para todo lo necesario, ya que ahora mismo no hay tests para absolutamente nada.
+
 - Hacer que las opciones de longitud/kilos apliquen su funcionalidad correctamente en las vistas.
 
 - Traducir a Español todos los strings que sean de tipo traducir.

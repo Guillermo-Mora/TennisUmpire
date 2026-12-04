@@ -1,0 +1,208 @@
+package com.guimor.tennisumpire.feature.rules.form
+
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.guimor.tennisumpire.R
+import com.guimor.tennisumpire.domain.model.rule.RuleOnGameDeuce
+import com.guimor.tennisumpire.domain.model.rule.RuleSetDecider
+import com.guimor.tennisumpire.domain.model.rule.RuleSetType
+import com.guimor.tennisumpire.domain.model.rule.RuleTiebreakDecider
+import com.guimor.tennisumpire.ui.designsystem.DefaultSpacer
+import com.guimor.tennisumpire.ui.designsystem.FormInformativeText
+import com.guimor.tennisumpire.ui.designsystem.FormNumberPicker
+import com.guimor.tennisumpire.ui.designsystem.FormSingleChoiceSegmentedButtonRow
+import com.guimor.tennisumpire.ui.form.SegmentedButtonOption
+
+private data class SetRulesOptions(
+    val setTypes: List<SegmentedButtonOption<RuleSetType>>,
+    val setDeciders: List<SegmentedButtonOption<RuleSetDecider>>,
+    val onGameDeuces: List<SegmentedButtonOption<RuleOnGameDeuce>>,
+    val tiebreakDeciders: List<SegmentedButtonOption<RuleTiebreakDecider>>,
+    val servingOrders: List<SegmentedButtonOption<ServerChangesOrder>>,
+)
+
+@Composable
+private fun setRulesOptions(): SetRulesOptions = SetRulesOptions(
+    setTypes = listOf(
+        SegmentedButtonOption(
+            label = stringResource(RuleSetType.GAMES.displayName),
+            value = RuleSetType.GAMES
+        ),
+        SegmentedButtonOption(
+            label = stringResource(RuleSetType.TIEBREAK.displayName),
+            value = RuleSetType.TIEBREAK
+        ),
+    ),
+    setDeciders = listOf(
+        SegmentedButtonOption(
+            label = stringResource(RuleSetDecider.TIEBREAK.displayName),
+            value = RuleSetDecider.TIEBREAK
+        ),
+        SegmentedButtonOption(
+            label = stringResource(RuleSetDecider.TWO_GAMES_DIFFERENCE.displayName),
+            value = RuleSetDecider.TWO_GAMES_DIFFERENCE
+        ),
+    ),
+    onGameDeuces = listOf(
+        SegmentedButtonOption(
+            label = stringResource(RuleOnGameDeuce.ADVANTAGE.displayName),
+            value = RuleOnGameDeuce.ADVANTAGE
+        ),
+        SegmentedButtonOption(
+            label = stringResource(RuleOnGameDeuce.GOLDEN_POINT.displayName),
+            value = RuleOnGameDeuce.GOLDEN_POINT
+        ),
+        SegmentedButtonOption(
+            label = stringResource(RuleOnGameDeuce.STAR_POINT.displayName),
+            value = RuleOnGameDeuce.STAR_POINT
+        ),
+    ),
+    tiebreakDeciders = listOf(
+        SegmentedButtonOption(
+            label = stringResource(RuleTiebreakDecider.TWO_POINTS_DIFFERENCE.displayName),
+            value = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE
+        ),
+        SegmentedButtonOption(
+            label = stringResource(RuleTiebreakDecider.GOLDEN_POINT.displayName),
+            value = RuleTiebreakDecider.GOLDEN_POINT
+        ),
+    ),
+    servingOrders = listOf(
+        SegmentedButtonOption(
+            label = stringResource(R.string.rule_serving_order_every_n),
+            value = ServerChangesOrder.EVERY_QUANTITY
+        ),
+        SegmentedButtonOption(
+            label = stringResource(R.string.rule_serving_order_one_then_every_n),
+            value = ServerChangesOrder.ONE_THEN_EVERY_QUANTITY
+        ),
+    ),
+)
+
+@Composable
+fun SetsSection(
+    isDecidingSet: Boolean,
+    setRules: SetRulesFormState,
+    callbacks: SetRulesFormCallbacks,
+) {
+    fun stringValue(common: String, deciding: String) = if (isDecidingSet) deciding else common
+    val options = setRulesOptions()
+    RuleSection {
+        DefaultSpacer()
+        SectionHeaderText(
+            stringValue(
+                common = stringResource(R.string.rule_sets_rules),
+                deciding = stringResource(R.string.rule_deciding_set_sets_rules)
+            )
+        )
+        DefaultSpacer()
+        FormSingleChoiceSegmentedButtonRow(
+            label = stringResource(R.string.rule_sets_type),
+            selectedOption = setRules.setType,
+            options = options.setTypes,
+            onClick = callbacks.onSetTypeChange,
+        )
+        DefaultSpacer()
+        if (setRules.setType == RuleSetType.GAMES) {
+            FormNumberPicker(
+                value = setRules.gamesPerSet,
+                onValueChange = callbacks.onGamesPerSetChange,
+                label = stringResource(R.string.rule_games_per_set),
+                enabledRemove = RuleFormLimits.canDecrementNumber(setRules.gamesPerSet),
+                enabledAdd = RuleFormLimits.canIncrementNumber(setRules.gamesPerSet),
+            )
+            DefaultSpacer()
+            FormSingleChoiceSegmentedButtonRow(
+                label = stringResource(R.string.rule_set_decider_on_max_games_draw),
+                selectedOption = setRules.setDecider,
+                options = options.setDeciders,
+                onClick = callbacks.onSetDeciderChange,
+            )
+            DefaultSpacer()
+            FormSingleChoiceSegmentedButtonRow(
+                label = stringResource(R.string.rule_serve_rotation),
+                selectedOption = setRules.setsServerChangesOrder,
+                options = options.servingOrders,
+                onClick = callbacks.onSetsServerChangesOrderChange,
+            )
+            DefaultSpacer()
+            FormNumberPicker(
+                value = setRules.setsServerChangesQuantity,
+                onValueChange = callbacks.onSetsServerChangesQuantityChange,
+                enabledRemove = RuleFormLimits.canDecrementNumber(setRules.setsServerChangesQuantity),
+                enabledAdd = RuleFormLimits.canIncrementNumber(setRules.setsServerChangesQuantity),
+            )
+            DefaultSpacer()
+        }
+    }
+    if (setRules.setType == RuleSetType.GAMES) {
+        HorizontalDivider()
+        RuleSection {
+            DefaultSpacer()
+            SectionHeaderText(
+                stringValue(
+                    common = stringResource(R.string.rule_games_rules),
+                    deciding = stringResource(R.string.rule_deciding_set_games_rules)
+                )
+            )
+            DefaultSpacer()
+            FormSingleChoiceSegmentedButtonRow(
+                label = stringResource(R.string.rule_on_40_40),
+                selectedOption = setRules.onGameDeuce,
+                options = options.onGameDeuces,
+                onClick = callbacks.onGameDeuceChange,
+            )
+            DefaultSpacer()
+            FormInformativeText(
+                title = stringResource(R.string.rule_how_they_work),
+                text = stringResource(R.string.rule_how_they_work_body)
+            )
+            DefaultSpacer()
+        }
+    }
+    if (setRules.setDecider == RuleSetDecider.TIEBREAK
+        || setRules.setType == RuleSetType.TIEBREAK
+    ) {
+        HorizontalDivider()
+        RuleSection {
+            DefaultSpacer()
+            SectionHeaderText(
+                stringValue(
+                    common = stringResource(R.string.rule_tiebreaks_rules),
+                    deciding = stringResource(R.string.rule_deciding_set_tiebreak_rules)
+                )
+            )
+            DefaultSpacer()
+            FormNumberPicker(
+                value = setRules.pointsPerTiebreak,
+                onValueChange = callbacks.onPointsPerTiebreakChange,
+                label = stringResource(R.string.rule_points_per_tiebreak),
+                enabledRemove = RuleFormLimits.canDecrementNumber(setRules.pointsPerTiebreak),
+                enabledAdd = RuleFormLimits.canIncrementNumber(setRules.pointsPerTiebreak),
+            )
+            DefaultSpacer()
+            FormSingleChoiceSegmentedButtonRow(
+                label = stringResource(R.string.rule_tiebreak_decider_on_max_points_draw),
+                selectedOption = setRules.tiebreakDecider,
+                options = options.tiebreakDeciders,
+                onClick = callbacks.onTiebreakDeciderChange,
+            )
+            DefaultSpacer()
+            FormSingleChoiceSegmentedButtonRow(
+                label = stringResource(R.string.rule_serve_rotation),
+                selectedOption = setRules.tiebreaksServerChangesOrder,
+                options = options.servingOrders,
+                onClick = callbacks.onTiebreaksServerChangesOrderChange,
+            )
+            DefaultSpacer()
+            FormNumberPicker(
+                value = setRules.tiebreaksServerChangesQuantity,
+                onValueChange = callbacks.onTiebreaksServerChangesQuantityChange,
+                enabledRemove = RuleFormLimits.canDecrementNumber(setRules.tiebreaksServerChangesQuantity),
+                enabledAdd = RuleFormLimits.canIncrementNumber(setRules.tiebreaksServerChangesQuantity),
+            )
+            DefaultSpacer()
+        }
+    }
+}
