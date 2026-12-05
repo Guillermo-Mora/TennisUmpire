@@ -41,6 +41,8 @@
 
 - La pantalla de partidos y resultados se combina en una, el FAB al pulsarlo permitirá elegir que acción hacer. (Consultar con el DeepSeek como hacer esto de la mejor forma para UI/UX)
 
+- La pantalla de normas deberá de venir con una serie de normas por defecto ya disponibles para usar.
+
 - Las pantallas de jugadores y de normas, tendrán buscador por nombre. El tema de filtros, es algo que me podría plantear para añadir más adelante. Igualmente, todas tendrán un filtro de filtrar sólo por favoritos, de manera que se vean los favoritos sólo. O quizás sería mejor poder ordenar por favoritos primero, aún no se como hacer esto la verdad.
 
 - Para la pantalla de partidos se podrá poner buscador por nombre de jugador que participa.
