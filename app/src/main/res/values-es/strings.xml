@@ -316,6 +316,10 @@
     //Date formats
     <string name="date_input_pattern">dd/MM/yyyy</string>
     //Units
+    <string name="unit_meters" translatable="false">m</string>
+    <string name="unit_feet" translatable="false">ft</string>
+    <string name="unit_kilograms" translatable="false">kg</string>
+    <string name="unit_pounds" translatable="false">lb</string>
     <string name="measurement_value_with_unit">%1$s %2$s</string>
     //Player
     <string name="player_full_name">Nombre completo</string>
@@ -338,15 +342,17 @@
     <string name="player_first_name_placeholder">William</string>
     <string name="player_last_name">Apellido</string>
     <string name="player_last_name_placeholder">Smith</string>
-    <string name="player_height_placeholder">180 cm</string>
-    <string name="player_weight_placeholder">85 kg</string>
+    <string name="player_height_placeholder_meters">1,85 m</string>
+    <string name="player_height_placeholder_feet">6,01 ft</string>
+    <string name="player_weight_placeholder_kilograms">75,25 kg</string>
+    <string name="player_weight_placeholder_pounds">125,23 lb</string>
     <string name="player_country">País</string>
     <string name="player_photo">Foto del jugador</string>
     <string name="player_add_picture">Añadir foto del jugador</string>
     <string name="player_profile">Perfil</string>
     //Height and weight preferences
-    <string name="height_centimeters">Centímetros</string>
-    <string name="height_inches">Pulgadas</string>
+    <string name="height_meters">Metros</string>
+    <string name="height_feet">Pies</string>
     <string name="weight_kilograms">Kilogramos</string>
     <string name="weight_pounds">Libras</string>
     //Rule

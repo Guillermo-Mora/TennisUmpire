@@ -45,6 +45,8 @@ import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
+import com.guimor.tennisumpire.domain.model.preferences.Height
+import com.guimor.tennisumpire.domain.model.preferences.Weight
 import com.guimor.tennisumpire.ui.designsystem.AddPhotoAlertDialog
 import com.guimor.tennisumpire.ui.designsystem.FormDateField
 import com.guimor.tennisumpire.ui.designsystem.FormDropDownMenuWithSearch
@@ -249,10 +251,16 @@ fun EditOrNewPlayerScreen(
                 icon = straightenIcon,
                 onValueChange = { onEvent(PlayerFormEvent.HeightChanged(it)) },
                 label = stringResource(R.string.player_height),
-                placeholder = stringResource(R.string.player_height_placeholder),
+                placeholder = stringResource(
+                    if (uiState.heightFormat == Height.FEET) {
+                        R.string.player_height_placeholder_feet
+                    } else {
+                        R.string.player_height_placeholder_meters
+                    }
+                ),
                 keyboardType = KeyboardType.Decimal,
                 visualTransformation = HeightVisualTransformation(
-                    stringResource(R.string.unit_centimeters)
+                    stringResource(uiState.heightFormat.symbol)
                 ),
                 modifier = Modifier
                     .bringIntoViewRequester(heightRequester)
@@ -263,10 +271,16 @@ fun EditOrNewPlayerScreen(
                 icon = weightIcon,
                 onValueChange = { onEvent(PlayerFormEvent.WeightChanged(it)) },
                 label = stringResource(R.string.player_weight),
-                placeholder = stringResource(R.string.player_weight_placeholder),
+                placeholder = stringResource(
+                    if (uiState.weightFormat == Weight.POUNDS) {
+                        R.string.player_weight_placeholder_pounds
+                    } else {
+                        R.string.player_weight_placeholder_kilograms
+                    }
+                ),
                 keyboardType = KeyboardType.Decimal,
                 visualTransformation = WeightVisualTransformation(
-                    stringResource(R.string.unit_kilograms)
+                    stringResource(uiState.weightFormat.symbol)
                 ),
                 modifier = Modifier
                     .bringIntoViewRequester(weightRequester)

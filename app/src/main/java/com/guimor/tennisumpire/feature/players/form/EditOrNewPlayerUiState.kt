@@ -5,6 +5,8 @@ import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
+import com.guimor.tennisumpire.domain.model.preferences.Height
+import com.guimor.tennisumpire.domain.model.preferences.Weight
 import com.guimor.tennisumpire.ui.form.FormFieldData
 import com.guimor.tennisumpire.ui.form.FormFieldDataType
 import java.time.LocalDate
@@ -16,6 +18,8 @@ data class EditOrNewPlayerUiState(
     val playerBirthdate: FormFieldDataType<LocalDate> = FormFieldDataType(),
     val playerHeight: FormFieldData = FormFieldData(),
     val playerWeight: FormFieldData = FormFieldData(),
+    val heightFormat: Height = Height.METERS,
+    val weightFormat: Weight = Weight.KILOGRAMS,
     val playerCountry: Country? = null,
     val playerGender: PlayerGender? = null,
     val playerDominantHand: PlayerDominantHand? = null,

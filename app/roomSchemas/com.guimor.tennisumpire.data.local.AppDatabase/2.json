@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "605dca0a729c38d7b6ba6bea45c38141",
+    "identityHash": "ef42771f07e207bb5c59293977aacdf2",
     "entities": [
       {
         "tableName": "Player",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`uid` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `first_name` TEXT NOT NULL, `last_name` TEXT NOT NULL, `birthdate` TEXT, `height` REAL, `weight` REAL, `country` TEXT, `gender` TEXT, `dominant_hand` TEXT, `backhand` TEXT, `photo` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`uid` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `first_name` TEXT NOT NULL, `last_name` TEXT NOT NULL, `birthdate` TEXT, `height` REAL, `weight` REAL, `country` TEXT, `gender` TEXT, `dominant_hand` TEXT, `backhand` TEXT, `photo` TEXT, `favourite` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "uid",
@@ -65,6 +65,12 @@
             "fieldPath": "photo",
             "columnName": "photo",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "favourite",
+            "columnName": "favourite",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -85,11 +91,145 @@
             "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_Player_first_name_last_name` ON `${TABLE_NAME}` (`first_name`, `last_name`)"
           }
         ]
+      },
+      {
+        "tableName": "Rule",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`uid` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `setsQuantityType` TEXT NOT NULL, `setsQuantity` INTEGER NOT NULL, `favourite` INTEGER NOT NULL, `set_setType` TEXT NOT NULL, `set_setsServerChangesOn` TEXT, `set_gamesPerSet` INTEGER, `set_onGameDeuce` TEXT, `set_setDecider` TEXT, `set_pointsPerTiebreak` INTEGER, `set_tiebreakDecider` TEXT, `set_tiebreaksServerChangesOn` TEXT, `deciding_set_setType` TEXT, `deciding_set_setsServerChangesOn` TEXT, `deciding_set_gamesPerSet` INTEGER, `deciding_set_onGameDeuce` TEXT, `deciding_set_setDecider` TEXT, `deciding_set_pointsPerTiebreak` INTEGER, `deciding_set_tiebreakDecider` TEXT, `deciding_set_tiebreaksServerChangesOn` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "uid",
+            "columnName": "uid",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "setsQuantityType",
+            "columnName": "setsQuantityType",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "setsQuantity",
+            "columnName": "setsQuantity",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "favourite",
+            "columnName": "favourite",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "setRules.setType",
+            "columnName": "set_setType",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "setRules.setsServerChangesOn",
+            "columnName": "set_setsServerChangesOn",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "setRules.gamesPerSet",
+            "columnName": "set_gamesPerSet",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "setRules.onGameDeuce",
+            "columnName": "set_onGameDeuce",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "setRules.setDecider",
+            "columnName": "set_setDecider",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "setRules.pointsPerTiebreak",
+            "columnName": "set_pointsPerTiebreak",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "setRules.tiebreakDecider",
+            "columnName": "set_tiebreakDecider",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "setRules.tiebreaksServerChangesOn",
+            "columnName": "set_tiebreaksServerChangesOn",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "decidingSetRules.setType",
+            "columnName": "deciding_set_setType",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "decidingSetRules.setsServerChangesOn",
+            "columnName": "deciding_set_setsServerChangesOn",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "decidingSetRules.gamesPerSet",
+            "columnName": "deciding_set_gamesPerSet",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "decidingSetRules.onGameDeuce",
+            "columnName": "deciding_set_onGameDeuce",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "decidingSetRules.setDecider",
+            "columnName": "deciding_set_setDecider",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "decidingSetRules.pointsPerTiebreak",
+            "columnName": "deciding_set_pointsPerTiebreak",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "decidingSetRules.tiebreakDecider",
+            "columnName": "deciding_set_tiebreakDecider",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "decidingSetRules.tiebreaksServerChangesOn",
+            "columnName": "deciding_set_tiebreaksServerChangesOn",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "uid"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Rule_name",
+            "unique": true,
+            "columnNames": [
+              "name"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_Rule_name` ON `${TABLE_NAME}` (`name`)"
+          }
+        ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '605dca0a729c38d7b6ba6bea45c38141')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ef42771f07e207bb5c59293977aacdf2')"
     ]
   }
 }

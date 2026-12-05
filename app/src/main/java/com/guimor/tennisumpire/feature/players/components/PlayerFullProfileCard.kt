@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,7 +25,10 @@ import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
+import com.guimor.tennisumpire.domain.model.measurement.MeasurementFormatter
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
+import com.guimor.tennisumpire.domain.model.preferences.Height
+import com.guimor.tennisumpire.domain.model.preferences.Weight
 import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.ui.designsystem.DetailsCard
 import com.guimor.tennisumpire.ui.designsystem.DetailsCardEntry
@@ -39,8 +43,11 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun PlayerFullProfileCard(
-    player: Player?
+    player: Player?,
+    heightFormat: Height,
+    weightFormat: Weight,
 ) {
+    val locale = LocalConfiguration.current.locales[0]
     DetailsCard {
         DetailsCardEntry(
             definition = stringResource(R.string.player_full_name)
@@ -101,8 +108,11 @@ fun PlayerFullProfileCard(
                 TextOneLine(
                     stringResource(
                         R.string.measurement_value_with_unit,
-                        height.toString(),
-                        stringResource(R.string.unit_centimeters)
+                        MeasurementFormatter.format(
+                            heightFormat.fromCanonical(height.toDouble()),
+                            locale
+                        ),
+                        stringResource(heightFormat.symbol)
                     )
                 )
             }
@@ -114,8 +124,11 @@ fun PlayerFullProfileCard(
                 TextOneLine(
                     stringResource(
                         R.string.measurement_value_with_unit,
-                        weight.toString(),
-                        stringResource(R.string.unit_kilograms)
+                        MeasurementFormatter.format(
+                            weightFormat.fromCanonical(weight.toDouble()),
+                            locale
+                        ),
+                        stringResource(weightFormat.symbol)
                     )
                 )
             }
@@ -164,19 +177,54 @@ private fun PlayerFullProfileCardPreview() {
                     .padding(paddingValues)
             ) {
                 PlayerFullProfileCard(
+                    heightFormat = Height.METERS,
+                    weightFormat = Weight.KILOGRAMS,
                     player = Player(
                         uid = 200,
                         firstName = "SDKLFSJFKLDSJ LSDKJFKLSDJFDSLKFJDLKSJDFSLKFJSDLK FSDLKFDJSKLFJDSLKFSJLFSKJFSLKJLKJLKJLKJ",
                         lastName = "SEKLRFJD FLKDSJFLKDSF DSKLFJSLKDJFDSLKSDJFLKSDJFSDLKSFJDLKSFJFDSKLJSFDKLJ",
                         birthdate = LocalDate.of(2005, 10, 27),
-                        height = 183.76567567576576f,
-                        weight = 688.765765765765765f,
+                        height = 1.83f,
+                        weight = 68.4f,
                         country = null,
                         gender = PlayerGender.MALE,
                         dominantHand = PlayerDominantHand.LEFT,
                         backhand = PlayerBackhand.ONE_HANDED,
                         photo = null,
                         favourite = false
+                    ),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+@Preview(name = "PlayerFullProfileCard imperial")
+private fun PlayerFullProfileCardImperialPreview() {
+    MaterialTheme {
+        Scaffold { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(paddingValues)
+            ) {
+                PlayerFullProfileCard(
+                    heightFormat = Height.FEET,
+                    weightFormat = Weight.POUNDS,
+                    player = Player(
+                        uid = 201,
+                        firstName = "Nina",
+                        lastName = "Larsson",
+                        birthdate = LocalDate.of(2005, 10, 27),
+                        height = 1.83f,
+                        weight = 68.4f,
+                        country = null,
+                        gender = PlayerGender.FEMALE,
+                        dominantHand = PlayerDominantHand.RIGHT,
+                        backhand = PlayerBackhand.TWO_HANDED,
+                        photo = null,
+                        favourite = true
                     ),
                 )
             }

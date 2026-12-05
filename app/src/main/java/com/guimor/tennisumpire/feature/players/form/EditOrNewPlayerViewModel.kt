@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.guimor.tennisumpire.data.file.PhotoStore
 import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.data.local.player.PlayerRepository
+import com.guimor.tennisumpire.data.preferences.UserPreferencesRepository
 import com.guimor.tennisumpire.domain.model.Country
+import com.guimor.tennisumpire.domain.model.measurement.MeasurementFormatter
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
@@ -26,11 +28,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.util.Locale
 
 class EditOrNewPlayerViewModel(
     private val playerRepository: PlayerRepository,
     private val photoStore: PhotoStore,
     private val uiMessageManager: UiMessageManager,
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val locale: Locale = Locale.getDefault(),
     private val playerUid: Int? = null
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<EditOrNewPlayerUiState> =
@@ -268,18 +273,41 @@ class EditOrNewPlayerViewModel(
         playerPhotoPersistedUri = playerPhotoPersistedUri
     )
 
-    //In case we are editing, I access the player values and set them in the ui state.
+    // In case we are editing, I access the player values and set them in the ui state.
+    // Preferences are read first so the stored canonical values can be shown in the
+    // configured unit.
     init {
-        playerUid?.let { playerUid ->
-            viewModelScope.launch {
+        viewModelScope.launch {
+            val preferences = userPreferencesRepository.getUserSettingsValue()
+            _uiState.update { state ->
+                state.copy(
+                    heightFormat = preferences.heightFormat,
+                    weightFormat = preferences.weightFormat
+                )
+            }
+            playerUid?.let { playerUid ->
                 val player = playerRepository.getPlayer(playerUid)
                 _uiState.update { state ->
                     state.copy(
                         playerFirstName = FormFieldData(value = player.firstName),
                         playerLastName = FormFieldData(value = player.lastName),
                         playerBirthdate = FormFieldDataType(value = player.birthdate),
-                        playerHeight = FormFieldData(value = player.height?.toString() ?: ""),
-                        playerWeight = FormFieldData(value = player.weight?.toString() ?: ""),
+                        playerHeight = FormFieldData(
+                            value = player.height?.let { height ->
+                                MeasurementFormatter.format(
+                                    preferences.heightFormat.fromCanonical(height.toDouble()),
+                                    locale
+                                )
+                            } ?: ""
+                        ),
+                        playerWeight = FormFieldData(
+                            value = player.weight?.let { weight ->
+                                MeasurementFormatter.format(
+                                    preferences.weightFormat.fromCanonical(weight.toDouble()),
+                                    locale
+                                )
+                            } ?: ""
+                        ),
                         playerCountry = player.country,
                         playerGender = player.gender,
                         playerDominantHand = player.dominantHand,

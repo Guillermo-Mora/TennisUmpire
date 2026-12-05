@@ -4,6 +4,8 @@ import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
+import com.guimor.tennisumpire.domain.model.preferences.Height
+import com.guimor.tennisumpire.domain.model.preferences.Weight
 import com.guimor.tennisumpire.ui.form.FormFieldData
 import com.guimor.tennisumpire.ui.form.FormFieldDataType
 import org.junit.Assert.assertEquals
@@ -47,6 +49,41 @@ class PlayerFormMapperTest {
         assertEquals(PlayerBackhand.TWO_HANDED, player.backhand)
         assertNull(player.photo)
         assertEquals(true, player.favourite)
+    }
+
+    @Test
+    fun `imperial height and weight are converted to canonical units`() {
+        val player = PlayerFormMapper.toPlayer(
+            uiState = EditOrNewPlayerUiState(
+                playerFirstName = FormFieldData(value = "Ana"),
+                playerLastName = FormFieldData(value = "García"),
+                playerHeight = FormFieldData(value = "6,01"),
+                playerWeight = FormFieldData(value = "125.23"),
+                heightFormat = Height.FEET,
+                weightFormat = Weight.POUNDS,
+            ),
+            playerUid = null,
+            playerPhotoPersistedUri = null,
+        )
+
+        assertEquals(6.01 * 0.3048, player.height!!.toDouble(), 0.0001)
+        assertEquals(125.23 * 0.45359237, player.weight!!.toDouble(), 0.0001)
+    }
+
+    @Test
+    fun `metric height with a dot keeps the stored value`() {
+        val player = PlayerFormMapper.toPlayer(
+            uiState = EditOrNewPlayerUiState(
+                playerFirstName = FormFieldData(value = "Ana"),
+                playerLastName = FormFieldData(value = "García"),
+                playerHeight = FormFieldData(value = "1.85"),
+                heightFormat = Height.METERS,
+            ),
+            playerUid = null,
+            playerPhotoPersistedUri = null,
+        )
+
+        assertEquals(1.85f, player.height!!, 0.0001f)
     }
 
     @Test

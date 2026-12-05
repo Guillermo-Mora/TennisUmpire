@@ -61,7 +61,9 @@ fun PlayerProfileScreen(
     val entryProvider = entryProvider {
         entry<NavRoutesPlayerProfile.Details> {
             DetailsTab(
-                player = uiState.player
+                player = uiState.player,
+                heightFormat = uiState.heightFormat,
+                weightFormat = uiState.weightFormat,
             )
         }
         entry<NavRoutesPlayerProfile.Matches> {

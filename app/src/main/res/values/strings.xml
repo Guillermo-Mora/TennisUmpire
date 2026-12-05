@@ -318,8 +318,10 @@
     //Date formats
     <string name="date_input_pattern">MM/dd/yyyy</string>
     //Units
-    <string name="unit_centimeters" translatable="false">cm</string>
+    <string name="unit_meters" translatable="false">m</string>
+    <string name="unit_feet" translatable="false">ft</string>
     <string name="unit_kilograms" translatable="false">kg</string>
+    <string name="unit_pounds" translatable="false">lb</string>
     <string name="measurement_value_with_unit">%1$s %2$s</string>
     //Player
     <string name="player_full_name">Full name</string>
@@ -342,15 +344,17 @@
     <string name="player_first_name_placeholder">William</string>
     <string name="player_last_name">Last name</string>
     <string name="player_last_name_placeholder">Smith</string>
-    <string name="player_height_placeholder">180 cm</string>
-    <string name="player_weight_placeholder">85 kg</string>
+    <string name="player_height_placeholder_meters">1.85 m</string>
+    <string name="player_height_placeholder_feet">6.01 ft</string>
+    <string name="player_weight_placeholder_kilograms">75.25 kg</string>
+    <string name="player_weight_placeholder_pounds">125.23 lb</string>
     <string name="player_country">Country</string>
     <string name="player_photo">Player photo</string>
     <string name="player_add_picture">Add player picture</string>
     <string name="player_profile">Profile</string>
     //Height and weight preferences
-    <string name="height_centimeters">Centimeters</string>
-    <string name="height_inches">Inches</string>
+    <string name="height_meters">Meters</string>
+    <string name="height_feet">Feet</string>
     <string name="weight_kilograms">Kilograms</string>
     <string name="weight_pounds">Pounds</string>
     //Rule

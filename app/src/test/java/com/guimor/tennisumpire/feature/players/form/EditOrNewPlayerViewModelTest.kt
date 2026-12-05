@@ -1,16 +1,22 @@
 package com.guimor.tennisumpire.feature.players.form
 
 import android.net.Uri
+import androidx.datastore.preferences.core.preferencesOf
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.data.file.FakePhotoStore
 import com.guimor.tennisumpire.data.local.player.FakePlayerRepository
+import com.guimor.tennisumpire.data.preferences.PreferencesDataStoreKeys
+import com.guimor.tennisumpire.data.preferences.UserPreferencesRepository
 import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
+import com.guimor.tennisumpire.domain.model.preferences.Height
+import com.guimor.tennisumpire.domain.model.preferences.Weight
 import com.guimor.tennisumpire.domain.operationresult.OperationError
 import com.guimor.tennisumpire.domain.validation.ValidationError
 import com.guimor.tennisumpire.testing.builders.PlayerBuilder
+import com.guimor.tennisumpire.testing.fakes.FakePreferencesDataStore
 import com.guimor.tennisumpire.testing.recording.EffectRecorder
 import com.guimor.tennisumpire.testing.recording.UiMessageRecorder
 import com.guimor.tennisumpire.testing.rules.MainDispatcherRule
@@ -30,6 +36,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.LocalDate
+import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -37,15 +44,31 @@ class EditOrNewPlayerViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private fun preferencesRepository(
+        heightFormat: Height = Height.METERS,
+        weightFormat: Weight = Weight.KILOGRAMS,
+    ) = UserPreferencesRepository(
+        FakePreferencesDataStore(
+            preferencesOf(
+                PreferencesDataStoreKeys.HEIGHT_FORMAT to heightFormat.name,
+                PreferencesDataStoreKeys.WEIGHT_FORMAT to weightFormat.name,
+            )
+        )
+    )
+
     private fun createViewModel(
         repository: FakePlayerRepository = FakePlayerRepository(),
         photoStore: FakePhotoStore = FakePhotoStore(),
         messageManager: UiMessageManager = UiMessageManager(),
+        preferencesRepository: UserPreferencesRepository = preferencesRepository(),
+        locale: Locale = Locale.US,
         playerUid: Int? = null,
     ) = EditOrNewPlayerViewModel(
         playerRepository = repository,
         photoStore = photoStore,
         uiMessageManager = messageManager,
+        userPreferencesRepository = preferencesRepository,
+        locale = locale,
         playerUid = playerUid,
     )
 
@@ -55,6 +78,21 @@ class EditOrNewPlayerViewModelTest {
 
         assertEquals(EditOrNewPlayerUiState(), viewModel.uiState.value)
     }
+
+    @Test
+    fun `initial state exposes the configured measurement formats`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel(
+                preferencesRepository = preferencesRepository(
+                    heightFormat = Height.FEET,
+                    weightFormat = Weight.POUNDS,
+                )
+            )
+            advanceUntilIdle()
+
+            assertEquals(Height.FEET, viewModel.uiState.value.heightFormat)
+            assertEquals(Weight.POUNDS, viewModel.uiState.value.weightFormat)
+        }
 
     @Test
     fun `first and last name events update the state and clear errors`() =
@@ -340,7 +378,7 @@ class EditOrNewPlayerViewModelTest {
                 .withUid(9)
                 .withFirstName("Ned")
                 .withLastName("Kelly")
-                .withHeight(180f)
+                .withHeight(1.8f)
                 .withWeight(75f)
                 .withCountry(Country.SPAIN)
                 .withGender(PlayerGender.MALE)
@@ -357,12 +395,108 @@ class EditOrNewPlayerViewModelTest {
             assertEquals("Ned", state.playerFirstName.value)
             assertEquals("Kelly", state.playerLastName.value)
             assertEquals(player.birthdate, state.playerBirthdate.value)
-            assertEquals("180.0", state.playerHeight.value)
-            assertEquals("75.0", state.playerWeight.value)
+            assertEquals("1.8", state.playerHeight.value)
+            assertEquals("75", state.playerWeight.value)
             assertEquals(Country.SPAIN, state.playerCountry)
             assertEquals(PlayerGender.MALE, state.playerGender)
             assertEquals(PlayerDominantHand.LEFT, state.playerDominantHand)
             assertEquals(PlayerBackhand.ONE_HANDED, state.playerBackhand)
             assertEquals(true, state.favourite)
+        }
+
+    @Test
+    fun `edit formats imperial measurements`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val player = PlayerBuilder()
+                .withUid(9)
+                .withHeight(1.832f)
+                .withWeight(75f)
+                .build()
+            val repository = FakePlayerRepository(players = listOf(player))
+            val viewModel = createViewModel(
+                repository = repository,
+                preferencesRepository = preferencesRepository(
+                    heightFormat = Height.FEET,
+                    weightFormat = Weight.POUNDS,
+                ),
+                locale = Locale.US,
+                playerUid = 9,
+            )
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertEquals("6.01", state.playerHeight.value)
+            assertEquals("165.35", state.playerWeight.value)
+        }
+
+    @Test
+    fun `edit formats metric measurements with the locale separator`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val player = PlayerBuilder()
+                .withUid(9)
+                .withHeight(1.85f)
+                .withWeight(75.5f)
+                .build()
+            val repository = FakePlayerRepository(players = listOf(player))
+            val viewModel = createViewModel(
+                repository = repository,
+                locale = Locale.forLanguageTag("es-ES"),
+                playerUid = 9,
+            )
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertEquals("1,85", state.playerHeight.value)
+            assertEquals("75,5", state.playerWeight.value)
+        }
+
+    @Test
+    fun `save with metric preference stores meters and kilograms`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakePlayerRepository()
+            val viewModel = createViewModel(
+                repository = repository,
+                preferencesRepository = preferencesRepository(
+                    heightFormat = Height.METERS,
+                    weightFormat = Weight.KILOGRAMS,
+                ),
+            )
+            advanceUntilIdle()
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
+            viewModel.onEvent(PlayerFormEvent.LastNameChanged("García"))
+            viewModel.onEvent(PlayerFormEvent.HeightChanged("1.85"))
+            viewModel.onEvent(PlayerFormEvent.WeightChanged("72,5"))
+            assertNull(viewModel.onSave())
+            advanceUntilIdle()
+
+            val player = repository.players.last()
+            assertEquals(1.85f, player.height!!, 0.0001f)
+            assertEquals(72.5f, player.weight!!, 0.0001f)
+        }
+
+    @Test
+    fun `save with imperial preference stores canonical units`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakePlayerRepository()
+            val viewModel = createViewModel(
+                repository = repository,
+                preferencesRepository = preferencesRepository(
+                    heightFormat = Height.FEET,
+                    weightFormat = Weight.POUNDS,
+                ),
+            )
+            advanceUntilIdle()
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
+            viewModel.onEvent(PlayerFormEvent.LastNameChanged("García"))
+            viewModel.onEvent(PlayerFormEvent.HeightChanged("6,01"))
+            viewModel.onEvent(PlayerFormEvent.WeightChanged("125.23"))
+            assertNull(viewModel.onSave())
+            advanceUntilIdle()
+
+            val player = repository.players.last()
+            assertEquals(6.01 * 0.3048, player.height!!.toDouble(), 0.0001)
+            assertEquals(125.23 * 0.45359237, player.weight!!.toDouble(), 0.0001)
         }
 }

@@ -5,9 +5,13 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.guimor.tennisumpire.di.MyApplication
-import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.data.local.player.PlayerRepository
+import com.guimor.tennisumpire.data.preferences.UserPreferencesRepository
+import com.guimor.tennisumpire.data.preferences.value
+import com.guimor.tennisumpire.di.MyApplication
+import com.guimor.tennisumpire.domain.model.preferences.Height
+import com.guimor.tennisumpire.domain.model.preferences.Weight
+import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.ui.effects.UiEffect
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
 import com.guimor.tennisumpire.ui.message.EntityType
@@ -23,6 +27,7 @@ import kotlinx.coroutines.launch
 class PlayerProfileViewModel(
     private val playerRepository: PlayerRepository,
     private val uiMessageManager: UiMessageManager,
+    userPreferencesRepository: UserPreferencesRepository,
     val playerUid: Int
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PlayerProfileUiState())
@@ -34,9 +39,15 @@ class PlayerProfileViewModel(
             started = SharingStarted.WhileSubscribed(),
             initialValue = null
         )
-    val uiState = combine(_uiState, _player) { uiState, player ->
+    val uiState = combine(
+        _uiState,
+        _player,
+        userPreferencesRepository.userUserPreferencesFlow
+    ) { uiState, player, preferences ->
         uiState.copy(
-            player = player
+            player = player,
+            heightFormat = preferences.value { it.heightFormat } ?: Height.METERS,
+            weightFormat = preferences.value { it.weightFormat } ?: Weight.KILOGRAMS,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -88,6 +99,7 @@ class PlayerProfileViewModel(
                 PlayerProfileViewModel(
                     playerRepository = playerRepository,
                     uiMessageManager = uiMessageManager,
+                    userPreferencesRepository = MyApplication.appModule.userPreferencesRepository,
                     playerUid = playerUid,
                 )
             }

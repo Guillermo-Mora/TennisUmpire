@@ -7,7 +7,7 @@ import com.guimor.tennisumpire.domain.model.preferences.Weight
 sealed class UserPreferences {
         data class LoadedUserPreferences(
                 val isOnboardingFinished: Boolean = false,
-                val heightFormat: Height = Height.CENTIMETERS,
+                val heightFormat: Height = Height.METERS,
                 val weightFormat: Weight = Weight.KILOGRAMS,
                 val theme: Theme = Theme.SYSTEM
         ) : UserPreferences()

@@ -15,7 +15,7 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     corruptionHandler = ReplaceFileCorruptionHandler {
         preferencesOf(
             PreferencesDataStoreKeys.IS_ONBOARDING_FINISHED to true,
-            PreferencesDataStoreKeys.HEIGHT_FORMAT to Height.CENTIMETERS.name,
+            PreferencesDataStoreKeys.HEIGHT_FORMAT to Height.METERS.name,
             PreferencesDataStoreKeys.WEIGHT_FORMAT to Weight.KILOGRAMS.name,
             PreferencesDataStoreKeys.THEME to Theme.SYSTEM.name
         )

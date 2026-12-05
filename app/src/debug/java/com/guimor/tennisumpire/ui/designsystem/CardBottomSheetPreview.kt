@@ -45,7 +45,7 @@ fun CardBottomSheetWithContentPreview() {
                             firstName = "Guillermo",
                             lastName = "Mora",
                             birthdate = LocalDate.of(2025, 10, 27),
-                            height = 183f,
+                            height = 1.83f,
                             weight = 68f,
                             country = null,
                             gender = PlayerGender.MALE,

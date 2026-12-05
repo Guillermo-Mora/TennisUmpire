@@ -17,7 +17,7 @@ class UserPreferencesRepository(
         dataStore.data.map {
             UserPreferences.LoadedUserPreferences(
                 isOnboardingFinished = it[PreferencesDataStoreKeys.IS_ONBOARDING_FINISHED] ?: false,
-                heightFormat = it[PreferencesDataStoreKeys.HEIGHT_FORMAT].toEnum(Height.CENTIMETERS),
+                heightFormat = it[PreferencesDataStoreKeys.HEIGHT_FORMAT].toHeightFormat(),
                 weightFormat = it[PreferencesDataStoreKeys.WEIGHT_FORMAT].toEnum(Weight.KILOGRAMS),
                 theme = it[PreferencesDataStoreKeys.THEME].toEnum(Theme.SYSTEM)
             )
@@ -33,7 +33,7 @@ class UserPreferencesRepository(
         return UserPreferences.LoadedUserPreferences(
             isOnboardingFinished = settings[PreferencesDataStoreKeys.IS_ONBOARDING_FINISHED]
                 ?: false,
-            heightFormat = settings[PreferencesDataStoreKeys.HEIGHT_FORMAT].toEnum(Height.CENTIMETERS),
+            heightFormat = settings[PreferencesDataStoreKeys.HEIGHT_FORMAT].toHeightFormat(),
             weightFormat = settings[PreferencesDataStoreKeys.WEIGHT_FORMAT].toEnum(Weight.KILOGRAMS),
             theme = settings[PreferencesDataStoreKeys.THEME].toEnum(Theme.SYSTEM)
         )
@@ -63,7 +63,22 @@ class UserPreferencesRepository(
         }
     }
 
+    /**
+     * Older versions stored `CENTIMETERS` and `INCHES`. They keep the user's choice by mapping
+     * to the current formats. Unknown values fall back to the default format.
+     */
+    private fun String?.toHeightFormat(): Height = when (this) {
+        Height.METERS.name, LEGACY_HEIGHT_CENTIMETERS -> Height.METERS
+        Height.FEET.name, LEGACY_HEIGHT_INCHES -> Height.FEET
+        else -> Height.METERS
+    }
+
     private inline fun <reified T : Enum<T>> String?.toEnum(
         defaultValue: T
     ): T = this?.let { name -> enumValues<T>().firstOrNull { it.name == name } } ?: defaultValue
+
+    private companion object {
+        const val LEGACY_HEIGHT_CENTIMETERS = "CENTIMETERS"
+        const val LEGACY_HEIGHT_INCHES = "INCHES"
+    }
 }

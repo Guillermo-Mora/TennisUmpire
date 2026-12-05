@@ -2,6 +2,7 @@ package com.guimor.tennisumpire.feature.players.form
 
 import android.net.Uri
 import com.guimor.tennisumpire.data.local.player.Player
+import com.guimor.tennisumpire.domain.model.measurement.MeasurementFormatter
 import com.guimor.tennisumpire.ui.form.getValueOrNull
 
 object PlayerFormMapper {
@@ -15,9 +16,13 @@ object PlayerFormMapper {
         lastName = uiState.playerLastName.value,
         birthdate = uiState.playerBirthdate.value,
         height = uiState.playerHeight.value.getValueOrNull()
-            ?.replace(',', '.')?.toFloat(),
+            ?.let(MeasurementFormatter::parse)
+            ?.let(uiState.heightFormat::toCanonical)
+            ?.toFloat(),
         weight = uiState.playerWeight.value.getValueOrNull()
-            ?.replace(',', '.')?.toFloat(),
+            ?.let(MeasurementFormatter::parse)
+            ?.let(uiState.weightFormat::toCanonical)
+            ?.toFloat(),
         country = uiState.playerCountry,
         gender = uiState.playerGender,
         dominantHand = uiState.playerDominantHand,

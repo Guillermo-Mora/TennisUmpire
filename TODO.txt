@@ -37,7 +37,18 @@
 
 - Traducir a Español todos los strings que sean de tipo traducir. [Hecho]
 
-- Hacer que las opciones de longitud/kilos apliquen su funcionalidad correctamente en las vistas.
+- Hacer que las opciones de longitud/kilos apliquen su funcionalidad correctamente en las vistas. [Hecho]
+
+- La pantalla de partidos y resultados se combina en una, el FAB al pulsarlo permitirá elegir que acción hacer. (Consultar con el DeepSeek como hacer esto de la mejor forma para UI/UX)
+
+- Las pantallas de jugadores y de normas, tendrán buscador por nombre. El tema de filtros, es algo que me podría plantear para añadir más adelante. Igualmente, todas tendrán un filtro de filtrar sólo por favoritos, de manera que se vean los favoritos sólo. O quizás sería mejor poder ordenar por favoritos primero, aún no se como hacer esto la verdad.
+
+- Para la pantalla de partidos se podrá poner buscador por nombre de jugador que participa.
+
+- Las pantallas de edición/creación deberían de mostrar un alert dialog si hay datos en ellas, y el usuario le da a volver atrás. Indicando si quiere descartar los datos.
+
+- Añadir opción de importación/exportación de BD. Esta opción debería de soportar la importación/exportación de las imágenes de los jugadores también, que se guardan en el almacenamiento privado de la aplicación.
+
 
 - Se podrá poner la opción de retirado de un partido un jugador, de manera que se terminará instantáneamente y ganará el que no se ha retirado.
 
@@ -47,19 +58,9 @@
 
 - En los partidos, la interfaz mostrará quien saca.
 
-- La norma podrá configurarse con/sin cambios de lado durante el partido.
-En las páginas de detalle de jugador y detalle de norma, deberían de estar los 3 puntos accesbiles, con sólo las opciones de editar/eliminar visibles al pulsarlo.
-
 - Los resultados ya colgados deberían de ser completamente independientes de las normas. De manera que una norma se pueda modificar aunque tenga resultados.
 
 - Una norma no se podrá modificar si tiene partidos que se están jugando con ella.
-
-- Las pantallas de jugadores y de normas, tendrán buscador por nombre. El tema de filtros, es algo que me podría plantear para añadir más adelante.
-
-- Las pantallas de edición/creación deberían de mostrar un alert dialog si hay datos en ellas, y el usuario le da a volver atrás. Indicando si quiere descartar los datos.
-
-- Hacer rework en la screen de edit/create player para usar el bringintoview requester en lugar de la chapuza que tengo hecha con lazycolumn.
-
 
 - Cuando este subido a la play store y f-droid, crear página web con Github para la aplicación. Presentándola de la mejor manera posible.
 

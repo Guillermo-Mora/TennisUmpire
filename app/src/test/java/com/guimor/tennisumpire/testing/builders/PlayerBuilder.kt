@@ -17,7 +17,7 @@ class PlayerBuilder {
     private var firstName: String = "Nina"
     private var lastName: String = "Larsson"
     private var birthdate: LocalDate? = LocalDate.of(2005, 9, 7)
-    private var height: Float? = 179f
+    private var height: Float? = 1.79f
     private var weight: Float? = 67f
     private var country: Country? = Country.COLOMBIA
     private var gender: PlayerGender? = PlayerGender.FEMALE
