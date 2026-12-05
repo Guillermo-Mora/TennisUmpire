@@ -2,15 +2,13 @@ package com.guimor.tennisumpire.feature.main
 
 import androidx.navigation3.runtime.NavKey
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.ui.icons.assignment_addFilledIcon
-import com.guimor.tennisumpire.ui.icons.person_addIcon
-import com.guimor.tennisumpire.ui.icons.sportsIcon
-import com.guimor.tennisumpire.ui.icons.sports_tennisFilledIcon
 import com.guimor.tennisumpire.feature.main.navigation.NavRoutesMain
 import com.guimor.tennisumpire.ui.icons.addIcon
+import com.guimor.tennisumpire.ui.icons.assignment_addFilledIcon
+import com.guimor.tennisumpire.ui.icons.person_addIcon
 import com.guimor.tennisumpire.ui.icons.scoreboardFilledIcon
+import com.guimor.tennisumpire.ui.icons.sports_tennisFilledIcon
 
-//Outside the object to get the context without problems (memory leaks)
 fun NavKey.getCurrentScreenData(
     onNavigateToNewMatch: () -> Unit,
     onNavigateToNewResult: () -> Unit,
