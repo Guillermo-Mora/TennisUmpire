@@ -35,7 +35,7 @@ fun MatchesScreen(
         modifier = Modifier
             .nestedScroll(scrollBehavior.nestedScrollConnection)
     ) {
-        items(20) {
+        items(0) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
