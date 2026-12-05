@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,8 +31,6 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.feature.main.MainScreensProperties.function
-import com.guimor.tennisumpire.feature.main.MainScreensProperties.options
 import com.guimor.tennisumpire.feature.main.navigation.NavRoutesMain
 import com.guimor.tennisumpire.feature.matches.MatchesRoot
 import com.guimor.tennisumpire.feature.players.list.PlayersRoot
@@ -44,11 +43,12 @@ import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.icons.addIcon
 import com.guimor.tennisumpire.ui.icons.assignmentFilledIcon
 import com.guimor.tennisumpire.ui.icons.assignmentIcon
+import com.guimor.tennisumpire.ui.icons.assignment_addFilledIcon
 import com.guimor.tennisumpire.ui.icons.closeIcon
 import com.guimor.tennisumpire.ui.icons.groupsFilledIcon
 import com.guimor.tennisumpire.ui.icons.groupsIcon
+import com.guimor.tennisumpire.ui.icons.person_addIcon
 import com.guimor.tennisumpire.ui.icons.scoreboardFilledIcon
-import com.guimor.tennisumpire.ui.icons.scoreboardIcon
 import com.guimor.tennisumpire.ui.icons.sports_tennisFilledIcon
 import com.guimor.tennisumpire.ui.icons.sports_tennisIcon
 
@@ -73,8 +73,6 @@ Text("I will also add an option for exporting the data from the app database")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
-    uiState: MainUiState,
-    viewModel: MainViewModel,
     onNavigateBack: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToNewMatch: () -> Unit,
@@ -116,6 +114,10 @@ fun MainScreen(
             iconSelected = assignmentFilledIcon
         )
     )
+    //INSTEAD OF ADDING A LOT OF WHEN FOR THE SAME NAVKEYS, ADD A SINGLE CALL HERE TO GET
+    // THE CURRENT SCREEN DATA, AND USE ITS RESULTS ACROSS ALL THIS FILE.
+    val currentScreenData = navigationState.topLevelRoute.getCurrentScreenData()
+
     //Scroll behavior for each individual screen
     val matchesScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val playersScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -129,9 +131,7 @@ fun MainScreen(
         entry<NavRoutesMain.Players> {
             PlayersRoot(
                 scrollBehavior = playersScrollBehavior,
-                onNavigateBack = {
-                    viewModel.changeMainScreen(navigator.goBackAndGetNewRoute())
-                },
+                onNavigateBack = { navigator.goBackAndGetNewRoute() },
                 onNavigateToEditPlayer = { playerUid -> onNavigateToEditPlayer(playerUid) },
                 onNavigateToPlayerProfile = { playerUid -> onNavigateToPlayerProfile(playerUid) }
             )
@@ -139,24 +139,27 @@ fun MainScreen(
         entry<NavRoutesMain.Rules> {
             RulesRoot(
                 scrollBehavior = rulesScrollBehavior,
-                onNavigateBack = {
-                    viewModel.changeMainScreen(navigator.goBackAndGetNewRoute())
-                },
+                onNavigateBack = { navigator.goBackAndGetNewRoute() },
                 onNavigateToEditRule = { ruleUid -> onNavigateToEditRule(ruleUid) },
                 onNavigateToRuleDetails = { ruleUid -> onNavigateToRuleDetails(ruleUid) }
             )
         }
     }
 
-    fun isScreenSelected(route: NavKey) = navigationState.topLevelRoute == route
-    val currentScrollBehavior = (navigationState.topLevelRoute).options(
-        matchesScreen = matchesScrollBehavior,
-        playersScreen = playersScrollBehavior,
-        rulesScreen = rulesScrollBehavior,
-        empty = matchesScrollBehavior
-    )
+    val currentScrollBehavior: TopAppBarScrollBehavior =
+        when (navigationState.topLevelRoute) {
+            is NavRoutesMain.Matches -> matchesScrollBehavior
+            is NavRoutesMain.Players -> playersScrollBehavior
+            is NavRoutesMain.Rules -> rulesScrollBehavior
+            else -> matchesScrollBehavior
+        }
     MainScaffold(
-        title = stringResource(uiState.mainScreenData.title),
+        title = when (navigationState.topLevelRoute) {
+            is NavRoutesMain.Matches -> stringResource(R.string.matches)
+            is NavRoutesMain.Players -> stringResource(R.string.players)
+            is NavRoutesMain.Rules -> stringResource(R.string.rules)
+            else -> ""
+        },
         onNavigateToSettings = { onNavigateToSettings() },
         scrollBehavior = currentScrollBehavior,
         snackBarHostState = LocalSnackbarHostState.current,
@@ -216,29 +219,29 @@ fun MainScreen(
                         }
                     }
                 }
-                else -> {
+
+                is NavRoutesMain.Players -> {
                     MainFab(
-                        icon = uiState.mainScreenData.fabIcon,
-                        description = uiState.mainScreenData.fabDescription,
-                        iconText = uiState.mainScreenData.fabIconText,
-                        onClick = {
-                            (navigationState.topLevelRoute).function(
-                                matchesScreen = { onNavigateToNewMatch() },
-                                playersScreen = { onNavigateToNewPlayer() },
-                                rulesScreen = { onNavigateToNewRule() }
-                            )
-                        }
+                        icon = person_addIcon,
+                        description = R.string.new_player,
+                        onClick = onNavigateToNewPlayer
+                    )
+                }
+
+                is NavRoutesMain.Rules -> {
+                    MainFab(
+                        icon = assignment_addFilledIcon,
+                        description = R.string.new_rule,
+                        onClick = onNavigateToNewRule
                     )
                 }
             }
         },
         bottomBar = {
             MainNavigationBar(
-                currentRoute = navigationState.topLevelRoute,
                 items = navigationBarItemsData,
                 onNavigate = navigator::navigate,
-                onScreenChanged = viewModel::changeMainScreen,
-                isSelected = ::isScreenSelected
+                isSelected = { route: NavKey -> navigationState.topLevelRoute == route }
             )
         },
     ) { paddingValues ->

@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun MainFab(
     icon: ImageVector,
-    description: Int,
-    iconText: Int?,
+    description: Int? = null,
+    iconText: Int? = null,
     onClick: () -> Unit,
 ) {
     FloatingActionButton(
@@ -34,7 +34,7 @@ fun MainFab(
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = stringResource(description),
+                contentDescription = description?.let { stringResource(description) },
             )
             iconText?.let { iconText ->
                 Text(stringResource(iconText))

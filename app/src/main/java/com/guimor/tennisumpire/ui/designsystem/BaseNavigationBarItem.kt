@@ -10,10 +10,8 @@ import androidx.navigation3.runtime.NavKey
 
 @Composable
 fun RowScope.BaseNavigationBarItem(
-    currentRoute: NavKey,
     newRoute: NavKey,
     onClick: (newRoute: NavKey) -> Unit,
-    updateScreenData: (currentRoute: NavKey, newRoute: NavKey) -> Unit,
     selected: (route: NavKey) -> Boolean,
     label: String,
     icon: ImageVector,
@@ -23,7 +21,6 @@ fun RowScope.BaseNavigationBarItem(
     NavigationBarItem(
         onClick = {
             onClick(newRoute)
-            updateScreenData(currentRoute, newRoute)
         },
         icon = {
             Icon(

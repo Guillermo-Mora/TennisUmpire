@@ -2,46 +2,19 @@ package com.guimor.tennisumpire.feature.main
 
 import androidx.navigation3.runtime.NavKey
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.ui.icons.add_notesIcon
 import com.guimor.tennisumpire.ui.icons.assignment_addFilledIcon
-import com.guimor.tennisumpire.ui.icons.high_chairFilledIcon
 import com.guimor.tennisumpire.ui.icons.person_addIcon
 import com.guimor.tennisumpire.ui.icons.sportsIcon
 import com.guimor.tennisumpire.ui.icons.sports_tennisFilledIcon
 import com.guimor.tennisumpire.feature.main.navigation.NavRoutesMain
 
-object MainScreensProperties {
-    fun NavKey.function(
-        matchesScreen: (() -> Unit)? = null,
-        playersScreen: (() -> Unit)? = null,
-        rulesScreen: (() -> Unit)? = null,
-    ): Unit? = when (this) {
-        NavRoutesMain.Matches -> matchesScreen?.invoke()
-        NavRoutesMain.Players -> playersScreen?.invoke()
-        NavRoutesMain.Rules -> rulesScreen?.invoke()
-        else -> {}
-    }
-
-    fun <T> NavKey.options(
-        matchesScreen: T? = null,
-        playersScreen: T? = null,
-        rulesScreen: T? = null,
-        empty: T,
-    ): T = when (this) {
-        NavRoutesMain.Matches -> matchesScreen ?: empty
-        NavRoutesMain.Players -> playersScreen ?: empty
-        NavRoutesMain.Rules -> rulesScreen ?: empty
-        else -> empty
-    }
-}
 //Outside the object to get the context without problems (memory leaks)
 fun NavKey.getCurrentScreenData(): MainScreenData {
     return when (this) {
         NavRoutesMain.Matches -> MainScreenData(
             title = R.string.matches,
             fabDescription = R.string.new_match,
-            fabIcon = sports_tennisFilledIcon,
-            fabIconText = R.string.new_match
+            fabIcon = sports_tennisFilledIcon
         )
 
         NavRoutesMain.Players -> MainScreenData(

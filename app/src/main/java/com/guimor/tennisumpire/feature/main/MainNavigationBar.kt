@@ -8,19 +8,15 @@ import com.guimor.tennisumpire.ui.designsystem.BaseNavigationBarItemData
 
 @Composable
 fun MainNavigationBar(
-    currentRoute: NavKey,
     items: List<BaseNavigationBarItemData>,
     onNavigate: (NavKey) -> Unit,
-    onScreenChanged: (NavKey, NavKey) -> Unit,
     isSelected: (NavKey) -> Boolean,
 ) {
     NavigationBar {
         items.forEach {
             BaseNavigationBarItem(
-                currentRoute = currentRoute,
                 newRoute = it.newRoute,
                 onClick = onNavigate,
-                updateScreenData = onScreenChanged,
                 selected = isSelected,
                 label = it.label,
                 icon = it.icon,

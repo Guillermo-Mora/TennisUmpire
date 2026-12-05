@@ -17,12 +17,8 @@ fun MainRoot(
     onNavigateToNewRule: () -> Unit,
     onNavigateToEditRule: (Int) -> Unit,
     onNavigateToRuleDetails: (Int) -> Unit,
-    viewModel: MainViewModel = viewModel { MainViewModel() },
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     MainScreen(
-        uiState = uiState,
-        viewModel = viewModel,
         onNavigateBack = onNavigateBack,
         onNavigateToSettings = onNavigateToSettings,
         onNavigateToNewMatch = onNavigateToNewMatch,
