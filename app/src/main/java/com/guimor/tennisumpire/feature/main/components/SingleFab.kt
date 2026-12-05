@@ -1,4 +1,4 @@
-package com.guimor.tennisumpire.feature.main
+package com.guimor.tennisumpire.feature.main.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -9,19 +9,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.guimor.tennisumpire.feature.main.FabData
 
 @Composable
-fun MainFab(
-    icon: ImageVector,
-    description: Int? = null,
-    iconText: Int? = null,
-    onClick: () -> Unit,
+fun SingleFab(
+    fab: FabData
 ) {
     FloatingActionButton(
-        onClick = onClick
+        onClick = { fab.action?.invoke() }
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -30,15 +27,13 @@ fun MainFab(
                 alignment = Alignment.CenterHorizontally
             ),
             modifier = Modifier
-                .padding(horizontal = iconText?.let { 10.dp } ?: 0.dp)
+                .padding(horizontal = fab.text?.let { 10.dp } ?: 0.dp)
         ) {
             Icon(
-                imageVector = icon,
-                contentDescription = description?.let { stringResource(description) },
+                imageVector = fab.icon,
+                contentDescription = fab.description?.let { stringResource(it) },
             )
-            iconText?.let { iconText ->
-                Text(stringResource(iconText))
-            }
+            fab.text?.let { Text(stringResource(it)) }
         }
     }
 }
