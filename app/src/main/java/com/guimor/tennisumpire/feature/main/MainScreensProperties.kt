@@ -31,8 +31,8 @@ fun NavKey.getCurrentScreenData(
                     action = onNavigateToNewMatch
                 ),
                 FabData(
-                    text = R.string.new_result,
-                    description = R.string.new_result,
+                    text = R.string.add_result,
+                    description = R.string.add_result,
                     icon = scoreboardFilledIcon,
                     action = onNavigateToNewResult
                 ),
