@@ -262,7 +262,7 @@
     <string name="asa">asa</string>
     <string name="matches">Matches</string>
     <string name="new_match">New match</string>
-    <string name="new_result">New result</string>
+    <string name="add_result">Add result</string>
     <string name="new_player">New player</string>
     <string name="this_field_is_required">This field is required</string>
     <string name="this_field_is_empty">This field is empty</string>

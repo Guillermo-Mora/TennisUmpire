@@ -262,7 +262,7 @@
     <string name="asa">asa</string>
     <string name="matches">Partidos</string>
     <string name="new_match">Nuevo partido</string>
-    <string name="new_result">Nuevo resultado</string>
+    <string name="add_result">Añadir resultado</string>
     <string name="new_player">Nuevo jugador</string>
     <string name="this_field_is_required">Este campo es obligatorio</string>
     <string name="this_field_is_empty">Este campo está vacío</string>
