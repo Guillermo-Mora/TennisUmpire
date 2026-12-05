@@ -5,20 +5,14 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonMenu
 import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -32,39 +26,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.ui.designsystem.BaseNavigationBarItem
+import com.guimor.tennisumpire.feature.main.MainScreensProperties.function
+import com.guimor.tennisumpire.feature.main.MainScreensProperties.options
+import com.guimor.tennisumpire.feature.main.navigation.NavRoutesMain
+import com.guimor.tennisumpire.feature.matches.MatchesRoot
+import com.guimor.tennisumpire.feature.players.list.PlayersRoot
+import com.guimor.tennisumpire.feature.rules.list.RulesRoot
+import com.guimor.tennisumpire.navigation.Navigator
+import com.guimor.tennisumpire.navigation.rememberNavigationState
+import com.guimor.tennisumpire.navigation.toEntries
 import com.guimor.tennisumpire.ui.designsystem.BaseNavigationBarItemData
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
-import com.guimor.tennisumpire.ui.designsystem.OperationSnackBarHost
-import com.guimor.tennisumpire.ui.designsystem.MainTopAppBar
+import com.guimor.tennisumpire.ui.icons.addIcon
 import com.guimor.tennisumpire.ui.icons.assignmentFilledIcon
 import com.guimor.tennisumpire.ui.icons.assignmentIcon
+import com.guimor.tennisumpire.ui.icons.closeIcon
 import com.guimor.tennisumpire.ui.icons.groupsFilledIcon
 import com.guimor.tennisumpire.ui.icons.groupsIcon
 import com.guimor.tennisumpire.ui.icons.scoreboardFilledIcon
 import com.guimor.tennisumpire.ui.icons.scoreboardIcon
 import com.guimor.tennisumpire.ui.icons.sports_tennisFilledIcon
 import com.guimor.tennisumpire.ui.icons.sports_tennisIcon
-import com.guimor.tennisumpire.navigation.Navigator
-import com.guimor.tennisumpire.navigation.rememberNavigationState
-import com.guimor.tennisumpire.navigation.toEntries
-import com.guimor.tennisumpire.feature.main.MainScreensProperties.function
-import com.guimor.tennisumpire.feature.main.MainScreensProperties.options
-import com.guimor.tennisumpire.feature.main.navigation.NavRoutesMain
-import com.guimor.tennisumpire.feature.matches.MatchesRoot
-import com.guimor.tennisumpire.feature.matches.MatchesScreen
-import com.guimor.tennisumpire.feature.players.list.PlayersRoot
-import com.guimor.tennisumpire.feature.results.ResultsRoot
-import com.guimor.tennisumpire.feature.rules.list.RulesRoot
-import com.guimor.tennisumpire.ui.icons.addIcon
-import com.guimor.tennisumpire.ui.icons.closeIcon
-import kotlin.math.exp
 
 /*
 Text("On app launch, you will appear in matches screen")
@@ -102,7 +88,6 @@ fun MainScreen(
 ) {
     val topLevelRoutes = setOf(
         NavRoutesMain.Matches,
-        NavRoutesMain.Results,
         NavRoutesMain.Players,
         NavRoutesMain.Rules
     )
@@ -119,18 +104,11 @@ fun MainScreen(
             iconSelected = sports_tennisFilledIcon
         ),
         BaseNavigationBarItemData(
-            newRoute = NavRoutesMain.Results,
-            label = stringResource(R.string.results),
-            icon = scoreboardIcon,
-            iconSelected = scoreboardFilledIcon
-        ),
-        BaseNavigationBarItemData(
             newRoute = NavRoutesMain.Players,
             label = stringResource(R.string.players),
             icon = groupsIcon,
             iconSelected = groupsFilledIcon
         ),
-        //STILL TO DO
         BaseNavigationBarItemData(
             newRoute = NavRoutesMain.Rules,
             label = stringResource(R.string.rules),
@@ -140,21 +118,12 @@ fun MainScreen(
     )
     //Scroll behavior for each individual screen
     val matchesScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val resultsScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val playersScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val rulesScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val entryProvider = entryProvider {
         entry<NavRoutesMain.Matches> {
             MatchesRoot(
                 scrollBehavior = matchesScrollBehavior
-            )
-        }
-        entry<NavRoutesMain.Results> {
-            ResultsRoot(
-                scrollBehavior = resultsScrollBehavior,
-                onNavigateBack = {
-                    viewModel.changeMainScreen(navigator.goBackAndGetNewRoute())
-                }
             )
         }
         entry<NavRoutesMain.Players> {
@@ -182,7 +151,6 @@ fun MainScreen(
     fun isScreenSelected(route: NavKey) = navigationState.topLevelRoute == route
     val currentScrollBehavior = (navigationState.topLevelRoute).options(
         matchesScreen = matchesScrollBehavior,
-        resultsScreen = resultsScrollBehavior,
         playersScreen = playersScrollBehavior,
         rulesScreen = rulesScrollBehavior,
         empty = matchesScrollBehavior
@@ -256,7 +224,6 @@ fun MainScreen(
                         onClick = {
                             (navigationState.topLevelRoute).function(
                                 matchesScreen = { onNavigateToNewMatch() },
-                                resultsScreen = { onNavigateToNewResult() },
                                 playersScreen = { onNavigateToNewPlayer() },
                                 rulesScreen = { onNavigateToNewRule() }
                             )

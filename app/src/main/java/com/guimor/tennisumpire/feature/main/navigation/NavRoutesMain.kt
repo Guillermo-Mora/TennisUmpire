@@ -9,10 +9,6 @@ sealed interface NavRoutesMain {
         NavKey
 
     @Serializable
-    data object Results :
-        NavKey
-
-    @Serializable
     data object Players :
         NavKey
 
