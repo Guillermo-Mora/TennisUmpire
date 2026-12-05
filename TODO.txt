@@ -43,6 +43,8 @@
 
 - La pantalla de normas deberá de venir con una serie de normas por defecto ya disponibles para usar.
 
+- Mirar si debería de migrar los iconos que tengo actualmente a drawable por temas de rendimiento o si es posible si quiera.
+
 - Las pantallas de jugadores y de normas, tendrán buscador por nombre. El tema de filtros, es algo que me podría plantear para añadir más adelante. Igualmente, todas tendrán un filtro de filtrar sólo por favoritos, de manera que se vean los favoritos sólo. O quizás sería mejor poder ordenar por favoritos primero, aún no se como hacer esto la verdad.
 
 - Para la pantalla de partidos se podrá poner buscador por nombre de jugador que participa.

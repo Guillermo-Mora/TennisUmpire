@@ -12,16 +12,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonMenu
+import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -46,10 +57,14 @@ import com.guimor.tennisumpire.navigation.toEntries
 import com.guimor.tennisumpire.feature.main.MainScreensProperties.function
 import com.guimor.tennisumpire.feature.main.MainScreensProperties.options
 import com.guimor.tennisumpire.feature.main.navigation.NavRoutesMain
+import com.guimor.tennisumpire.feature.matches.MatchesRoot
 import com.guimor.tennisumpire.feature.matches.MatchesScreen
 import com.guimor.tennisumpire.feature.players.list.PlayersRoot
 import com.guimor.tennisumpire.feature.results.ResultsRoot
 import com.guimor.tennisumpire.feature.rules.list.RulesRoot
+import com.guimor.tennisumpire.ui.icons.addIcon
+import com.guimor.tennisumpire.ui.icons.closeIcon
+import kotlin.math.exp
 
 /*
 Text("On app launch, you will appear in matches screen")
@@ -130,7 +145,7 @@ fun MainScreen(
     val rulesScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val entryProvider = entryProvider {
         entry<NavRoutesMain.Matches> {
-            MatchesScreen(
+            MatchesRoot(
                 scrollBehavior = matchesScrollBehavior
             )
         }
@@ -178,19 +193,77 @@ fun MainScreen(
         scrollBehavior = currentScrollBehavior,
         snackBarHostState = LocalSnackbarHostState.current,
         floatingActionButton = {
-            MainFab(
-                icon = uiState.mainScreenData.fabIcon,
-                description = uiState.mainScreenData.fabDescription,
-                iconText = uiState.mainScreenData.fabIconText,
-                onClick = {
-                    (navigationState.topLevelRoute).function(
-                        matchesScreen = { onNavigateToNewMatch() },
-                        resultsScreen = { onNavigateToNewResult() },
-                        playersScreen = { onNavigateToNewPlayer() },
-                        rulesScreen = { onNavigateToNewRule() }
+            when (navigationState.topLevelRoute) {
+                is NavRoutesMain.Matches -> {
+                    var expanded by rememberSaveable { mutableStateOf(false) }
+
+                    data class FabMenuOption(
+                        val icon: ImageVector,
+                        val text: String,
+                        val action: () -> Unit,
+                    )
+
+                    val items = listOf(
+                        FabMenuOption(
+                            icon = sports_tennisFilledIcon,
+                            text = "New match",
+                            action = onNavigateToNewMatch
+                        ),
+                        FabMenuOption(
+                            icon = scoreboardFilledIcon,
+                            text = "Add result",
+                            action = onNavigateToNewResult
+                        )
+                    )
+                    FloatingActionButtonMenu(
+                        expanded = expanded,
+                        button = {
+                            ToggleFloatingActionButton(
+                                checked = expanded,
+                                onCheckedChange = { expanded = it }
+                            ) {
+                                Icon(
+                                    imageVector = if (expanded) closeIcon else addIcon,
+                                    contentDescription = null,
+                                    tint = if (expanded) MaterialTheme.colorScheme.onPrimary
+                                    else MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
+                        },
+                    ) {
+                        items.forEach {
+                            FloatingActionButtonMenuItem(
+                                onClick = {
+                                    expanded = false
+                                    it.action()
+                                },
+                                text = { Text(it.text) },
+                                icon = {
+                                    Icon(
+                                        imageVector = it.icon,
+                                        contentDescription = null
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
+                else -> {
+                    MainFab(
+                        icon = uiState.mainScreenData.fabIcon,
+                        description = uiState.mainScreenData.fabDescription,
+                        iconText = uiState.mainScreenData.fabIconText,
+                        onClick = {
+                            (navigationState.topLevelRoute).function(
+                                matchesScreen = { onNavigateToNewMatch() },
+                                resultsScreen = { onNavigateToNewResult() },
+                                playersScreen = { onNavigateToNewPlayer() },
+                                rulesScreen = { onNavigateToNewRule() }
+                            )
+                        }
                     )
                 }
-            )
+            }
         },
         bottomBar = {
             MainNavigationBar(
