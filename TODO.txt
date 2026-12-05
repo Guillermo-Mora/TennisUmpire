@@ -39,11 +39,11 @@
 
 - Hacer que las opciones de longitud/kilos apliquen su funcionalidad correctamente en las vistas. [Hecho]
 
-- La pantalla de partidos y resultados se combina en una, el FAB al pulsarlo permitirá elegir que acción hacer. (Consultar con el DeepSeek como hacer esto de la mejor forma para UI/UX)
+- La pantalla de partidos y resultados se combina en una, el FAB al pulsarlo permitirá elegir que acción hacer. (Consultar con el DeepSeek como hacer esto de la mejor forma para UI/UX) [Hecho]
 
-- Implementar una mejor forma de detectar la screen para aplicar el FAB correcto, actualmente se ha quedad algo desorden al añadir el FAB multiselección de partidos.
+- Implementar una mejor forma de detectar la screen para aplicar el FAB correcto, actualmente se ha quedad algo desorden al añadir el FAB multiselección de partidos. [Hecho]
+
 - Recolocar bien el FAB multiselección de partidos, ya que ahora mismo está en una posición diferente a la del resto de FABs.
--
 
 - La pantalla de normas deberá de venir con una serie de normas por defecto ya disponibles para usar.
 
