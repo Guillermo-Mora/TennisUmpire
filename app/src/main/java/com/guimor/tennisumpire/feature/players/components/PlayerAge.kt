@@ -64,8 +64,7 @@ fun PlayerAge(
             text = text,
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            fontSize = 12.sp
         )
     }
 }
