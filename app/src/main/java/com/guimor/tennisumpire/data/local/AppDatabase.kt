@@ -1,10 +1,8 @@
 package com.guimor.tennisumpire.data.local
 
-import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.guimor.tennisumpire.domain.model.rule.RuleServerChangesOn
 import com.guimor.tennisumpire.data.local.converter.LocalDateConverter
 import com.guimor.tennisumpire.data.local.converter.RuleServerChangesOnConverter
 import com.guimor.tennisumpire.data.local.converter.UriConverter
