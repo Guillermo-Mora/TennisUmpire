@@ -43,7 +43,7 @@
 
 - Implementar una mejor forma de detectar la screen para aplicar el FAB correcto, actualmente se ha quedad algo desorden al añadir el FAB multiselección de partidos. [Hecho]
 
-- Recolocar bien el FAB multiselección de partidos, ya que ahora mismo está en una posición diferente a la del resto de FABs.
+- Recolocar bien el FAB multiselección de partidos, ya que ahora mismo está en una posición diferente a la del resto de FABs. [Hecho]
 
 - La pantalla de normas deberá de venir con una serie de normas por defecto ya disponibles para usar.
 
