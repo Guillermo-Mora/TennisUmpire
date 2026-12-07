@@ -64,6 +64,8 @@
 
 - Al crear un partido/resultado, el jugador a elegir podrá dejarse sin rellenar, de manera que se guarde con valores string por defecto para los nombres de estos.
 
+- Al añadir un resultado, la norma se podrá elegir o dejar en ninguna. De esta manera, si más adelante la norma se edita o se elimina, el resultado no se ve afectado. En este caso de seleccionar ninguna, el usuario será el encargado de seleccionar el jugador/juadores ganadores. Ya que esto debe soportar también introdcir partidos individuales/dobles.
+
 - Al comenzar un partido, saldrá una interfaz para lanzar una moneda/ o directamente elegir quienes eligen, y si eligen sacar/no sacar primero o lado del campo.
 
 - En los partidos, la interfaz mostrará quien saca.
