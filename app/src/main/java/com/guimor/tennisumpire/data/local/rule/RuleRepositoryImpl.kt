@@ -24,6 +24,17 @@ class RuleRepositoryImpl(
         }
     }
 
+    override suspend fun insertRules(
+        rules: List<Rule>
+    ): MutationResult {
+        return try {
+            ruleDao.insertRules(rules)
+            OperationResult.Success(Unit)
+        } catch (_: SQLiteConstraintException) {
+            OperationResult.Failure(OperationError.AlreadyExists)
+        }
+    }
+
     override suspend fun getRule(
         ruleUid: Int
     ): Rule {

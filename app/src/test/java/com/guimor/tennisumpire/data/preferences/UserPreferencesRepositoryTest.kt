@@ -74,4 +74,20 @@ class UserPreferencesRepositoryTest {
         assertEquals(Theme.SYSTEM, preferences.theme)
         assertEquals(false, preferences.isOnboardingFinished)
     }
+
+    @Test
+    fun `default rules are not marked as seeded before an insert`() = runTest {
+        val repository = UserPreferencesRepository(FakePreferencesDataStore())
+
+        assertEquals(false, repository.areDefaultRulesSeeded())
+    }
+
+    @Test
+    fun `marking default rules as seeded persists the flag`() = runTest {
+        val repository = UserPreferencesRepository(FakePreferencesDataStore())
+
+        repository.markDefaultRulesSeeded()
+
+        assertEquals(true, repository.areDefaultRulesSeeded())
+    }
 }

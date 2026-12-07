@@ -71,6 +71,30 @@ class FakeRuleRepository(
         return result
     }
 
+    /**
+     * Mirrors `RuleDao.insertRules`: one queued result for the whole batch (so
+     * `failNextInsert` fails the batch), auto-generated uids for `uid == 0`, and rows whose
+     * name already exists are skipped instead of overwriting.
+     */
+    override suspend fun insertRules(rules: List<Rule>): MutationResult {
+        val result = insertResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
+        if (result is OperationResult.Success) {
+            val stored = storedRules.value.toMutableList()
+            var nextUid = (stored.maxOfOrNull { it.uid } ?: 0) + 1
+            rules.forEach { rule ->
+                if (stored.none { it.name == rule.name }) {
+                    stored += if (rule.uid == 0) {
+                        rule.copy(uid = nextUid++)
+                    } else {
+                        rule
+                    }
+                }
+            }
+            storedRules.value = stored
+        }
+        return result
+    }
+
     override suspend fun getRule(ruleUid: Int): Rule =
         storedRules.value.firstOrNull { it.uid == ruleUid }
             ?: storedRules.value.firstOrNull()

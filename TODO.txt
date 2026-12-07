@@ -45,11 +45,11 @@
 
 - Recolocar bien el FAB multiselección de partidos, ya que ahora mismo está en una posición diferente a la del resto de FABs. [Hecho]
 
-- Migrar por completo a MVI con onEvent para todo.
+- Migrar por completo a MVI con onEvent para todo. [Hecho]
 
-- La pantalla de normas deberá de venir con una serie de normas por defecto ya disponibles para usar.
+- La pantalla de normas deberá de venir con una serie de normas por defecto ya disponibles para usar. [Hecho]
 
-- Mirar si debería de migrar los iconos que tengo actualmente a drawable por temas de rendimiento o si es posible si quiera.
+- Mirar si debería de migrar los iconos que tengo actualmente a resources drawable por temas de rendimiento o si es posible si quiera.
 
 - Las pantallas de jugadores y de normas, tendrán buscador por nombre. El tema de filtros, es algo que me podría plantear para añadir más adelante. Igualmente, todas tendrán un filtro de filtrar sólo por favoritos, de manera que se vean los favoritos sólo. O quizás sería mejor poder ordenar por favoritos primero, aún no se como hacer esto la verdad.
 

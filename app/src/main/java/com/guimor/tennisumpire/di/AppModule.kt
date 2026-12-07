@@ -11,6 +11,7 @@ import com.guimor.tennisumpire.data.local.MIGRATION_1_2
 import com.guimor.tennisumpire.data.local.player.PlayerDao
 import com.guimor.tennisumpire.data.local.player.PlayerRepository
 import com.guimor.tennisumpire.data.local.player.PlayerRepositoryImpl
+import com.guimor.tennisumpire.data.local.rule.DefaultRulesInitializer
 import com.guimor.tennisumpire.data.local.rule.RuleDao
 import com.guimor.tennisumpire.data.local.rule.RuleRepository
 import com.guimor.tennisumpire.data.local.rule.RuleRepositoryImpl
@@ -22,6 +23,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import javax.inject.Singleton
 
 @Module
@@ -76,4 +80,22 @@ object AppModule {
     @Provides
     @Singleton
     fun provideUiMessageManager(): UiMessageManager = UiMessageManager()
+
+    /**
+     * Application-lifetime scope for work nobody waits for, such as seeding the default rules.
+     */
+    @Provides
+    @Singleton
+    fun provideApplicationScope(): CoroutineScope =
+        CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    @Provides
+    @Singleton
+    fun provideDefaultRulesInitializer(
+        ruleRepository: RuleRepository,
+        userPreferencesRepository: UserPreferencesRepository,
+    ): DefaultRulesInitializer = DefaultRulesInitializer(
+        ruleRepository = ruleRepository,
+        userPreferencesRepository = userPreferencesRepository,
+    )
 }

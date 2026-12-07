@@ -58,6 +58,15 @@ class UserPreferencesRepository(
         }
     }
 
+    suspend fun areDefaultRulesSeeded(): Boolean =
+        dataStore.data.first()[PreferencesDataStoreKeys.DEFAULT_RULES_SEEDED] ?: false
+
+    suspend fun markDefaultRulesSeeded() {
+        dataStore.edit {
+            it[PreferencesDataStoreKeys.DEFAULT_RULES_SEEDED] = true
+        }
+    }
+
     /**
      * Older versions stored `CENTIMETERS` and `INCHES`. They keep the user's choice by mapping
      * to the current formats. Unknown values fall back to the default format.

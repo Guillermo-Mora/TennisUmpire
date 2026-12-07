@@ -10,6 +10,12 @@ import kotlinx.coroutines.flow.Flow
 interface RuleRepository {
     fun getAllRules(): Flow<List<Rule>>
     suspend fun insertRule(rule: Rule): MutationResult
+
+    /**
+     * Inserts a batch atomically, skipping rows whose name already exists.
+     */
+    suspend fun insertRules(rules: List<Rule>): MutationResult
+
     suspend fun getRule(ruleUid: Int): Rule
     suspend fun deleteRule(ruleUid: Int): MutationResult
     suspend fun editRule(rule: Rule): MutationResult
