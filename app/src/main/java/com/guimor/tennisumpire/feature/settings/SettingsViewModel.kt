@@ -3,24 +3,23 @@ package com.guimor.tennisumpire.feature.settings
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.guimor.tennisumpire.data.preferences.UserPreferences
 import com.guimor.tennisumpire.data.preferences.PreferencesEvent
 import com.guimor.tennisumpire.data.preferences.UserPreferencesRepository
-import com.guimor.tennisumpire.di.MyApplication
 import com.guimor.tennisumpire.domain.SYSTEM_DEFAULT_LANGUAGE
 import com.guimor.tennisumpire.domain.model.preferences.Height
 import com.guimor.tennisumpire.domain.model.preferences.Theme
 import com.guimor.tennisumpire.domain.model.preferences.Weight
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class SettingsViewModel(
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     //private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -92,21 +91,6 @@ class SettingsViewModel(
     fun changeTheme(theme: Theme) {
         viewModelScope.launch {
             userPreferencesRepository.changeTheme(theme)
-        }
-    }
-
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                //Used for saving viewModel properties and then get them again when
-                //the viewmodel is instantiated in another place
-                //val savedStateHandle = createSavedStateHandle()
-                val userPreferencesRepository = MyApplication.appModule.userPreferencesRepository
-                SettingsViewModel(
-                    userPreferencesRepository = userPreferencesRepository,
-                    //savedStateHandle = savedStateHandle
-                )
-            }
         }
     }
 }

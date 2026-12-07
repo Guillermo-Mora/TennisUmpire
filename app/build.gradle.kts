@@ -55,12 +55,17 @@ room {
     schemaDirectory("$projectDir/roomSchemas")
 }
 
+hilt {
+    enableAggregatingTask = false
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.material3)
     ksp(libs.androidx.room.compiler)
     implementation(libs.hilt.android)
+    implementation(libs.androidx.hilt.hilt.lifecycle.viewmodel.compose)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.paging.compose)
     implementation(libs.io.coil.compose)
@@ -95,7 +100,6 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.room.testing)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

@@ -23,21 +23,24 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.di.MyApplication
+import com.guimor.tennisumpire.di.AppDependenciesEntryPoint
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.domain.model.StoredIn
 import com.guimor.tennisumpire.ui.icons.add_a_photoIcon
 import com.guimor.tennisumpire.ui.icons.add_photo_alternateIcon
 import com.guimor.tennisumpire.ui.icons.cancelIcon
 import com.guimor.tennisumpire.ui.message.OperationMessages
+import dagger.hilt.android.EntryPointAccessors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,16 +50,25 @@ fun AddPhotoAlertDialog(
     buttonContent: @Composable (onOpenDialog: () -> Unit) -> Unit
 ) {
     var openDialog by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val appDependencies = remember(context) {
+        EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            AppDependenciesEntryPoint::class.java
+        )
+    }
+    val appFileManager = appDependencies.appFileManager()
+    val uiMessageManager = appDependencies.uiMessageManager()
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         uri?.let {
-            MyApplication.appModule.appFileManager.createTempFileAndGetUri(
+            appFileManager.createTempFileAndGetUri(
                 storedIn = StoredIn.CAMERA_CACHE,
                 originalFileUri = uri
             ).also { result ->
                 when (result) {
-                    is OperationResult.Failure -> MyApplication.appModule.uiMessageManager.show(
+                    is OperationResult.Failure -> uiMessageManager.show(
                         OperationMessages.fileError(result.error)
                     )
 
@@ -133,15 +145,15 @@ fun AddPhotoAlertDialog(
                         }
                         TextButton(
                             onClick = {
-                                if (!MyApplication.appModule.appFileManager.deviceHasCamera())
+                                if (!appFileManager.deviceHasCamera())
                                     return@TextButton
                                 cameraPhotoUri =
-                                    MyApplication.appModule.appFileManager.createTempFileAndGetUri(
+                                    appFileManager.createTempFileAndGetUri(
                                         storedIn = StoredIn.CAMERA_CACHE,
                                     ).let {
                                         when (it) {
                                             is OperationResult.Failure -> {
-                                                MyApplication.appModule.uiMessageManager.show(
+                                                uiMessageManager.show(
                                                     OperationMessages.fileError(it.error)
                                                 )
                                                 return@TextButton
@@ -153,7 +165,7 @@ fun AddPhotoAlertDialog(
                                 cameraPhotoUri?.let { cameraLauncher.launch(input = it) }
                                 openDialog = false
                             },
-                            enabled = MyApplication.appModule.appFileManager.deviceHasCamera()
+                            enabled = appFileManager.deviceHasCamera()
                         ) {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),

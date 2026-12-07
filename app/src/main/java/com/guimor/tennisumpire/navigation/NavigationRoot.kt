@@ -12,13 +12,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.guimor.tennisumpire.di.MyApplication
+import com.guimor.tennisumpire.di.AppDependenciesEntryPoint
 import com.guimor.tennisumpire.feature.settings.SettingsViewModel
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.designsystem.OperationSnackBarVisuals
@@ -31,13 +31,14 @@ import com.guimor.tennisumpire.feature.onboarding.OnboardingRoot
 import com.guimor.tennisumpire.feature.players.profile.PlayerProfileRoot
 import com.guimor.tennisumpire.feature.rules.details.RuleDetailsRoot
 import com.guimor.tennisumpire.feature.settings.SettingsRoot
+import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.runBlocking
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun NavigationRoot(
-    preferencesDataStoreViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
+    preferencesDataStoreViewModel: SettingsViewModel = hiltViewModel()
 ) {
     //Get settings as reactive flow
     //val settings by settingsViewModel.userSettings.collectAsStateWithLifecycle()
@@ -57,8 +58,14 @@ fun NavigationRoot(
     )
     val navigator = remember { Navigator(navigationState) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val uiMessageManager = MyApplication.appModule.uiMessageManager
     val context = LocalContext.current
+    val appDependencies = remember(context) {
+        EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            AppDependenciesEntryPoint::class.java
+        )
+    }
+    val uiMessageManager = appDependencies.uiMessageManager()
     LaunchedEffect(uiMessageManager) {
         uiMessageManager.messages.collect { message ->
             snackbarHostState.showSnackbar(

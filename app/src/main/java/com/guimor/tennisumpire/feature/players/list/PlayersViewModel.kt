@@ -1,15 +1,11 @@
 package com.guimor.tennisumpire.feature.players.list
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import com.guimor.tennisumpire.di.MyApplication
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.data.local.player.PlayerRepository
@@ -17,10 +13,13 @@ import com.guimor.tennisumpire.ui.message.EntityType
 import com.guimor.tennisumpire.ui.message.OperationAction
 import com.guimor.tennisumpire.ui.message.OperationMessages
 import com.guimor.tennisumpire.ui.message.UiMessageManager
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class PlayersViewModel(
+@HiltViewModel
+class PlayersViewModel @Inject constructor(
     private val playerRepository: PlayerRepository,
     private val uiMessageManager: UiMessageManager,
 ) : ViewModel() {
@@ -60,17 +59,5 @@ class PlayersViewModel(
             }
         }
     }
-
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val playerRepository = MyApplication.appModule.playerRepository
-                val uiMessageManager = MyApplication.appModule.uiMessageManager
-                PlayersViewModel(
-                    playerRepository = playerRepository,
-                    uiMessageManager = uiMessageManager,
-                )
-            }
-        }
-    }
 }
+

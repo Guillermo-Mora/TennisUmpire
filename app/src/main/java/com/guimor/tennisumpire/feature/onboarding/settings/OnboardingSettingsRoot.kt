@@ -2,8 +2,8 @@ package com.guimor.tennisumpire.feature.onboarding.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guimor.tennisumpire.data.preferences.PreferencesEvent
 import com.guimor.tennisumpire.feature.settings.SettingsViewModel
 
@@ -11,7 +11,7 @@ import com.guimor.tennisumpire.feature.settings.SettingsViewModel
 fun OnboardingSettingsRoot(
     onNextPage: () -> Unit,
     preferencesDataStoreViewModel: SettingsViewModel =
-        viewModel(factory = SettingsViewModel.Factory)
+        hiltViewModel()
 ) {
     val uiState by preferencesDataStoreViewModel.userUserPreferences.collectAsStateWithLifecycle()
     OnboardingSettingsScreen(

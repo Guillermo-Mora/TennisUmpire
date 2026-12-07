@@ -4,8 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.effects.UiEffect
 
@@ -14,9 +14,10 @@ fun PlayerProfileRoot(
     playerUid: Int,
     onNavigateBack: () -> Unit,
     onNavigateToEditPlayer: (playerUid: Int) -> Unit,
-    viewModel: PlayerProfileViewModel = viewModel(
-        factory = PlayerProfileViewModel.Factory(playerUid = playerUid)
-    ),
+    viewModel: PlayerProfileViewModel = hiltViewModel<
+        PlayerProfileViewModel,
+        PlayerProfileViewModel.Factory
+    > { it.create(playerUid) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackBarHostState = LocalSnackbarHostState.current

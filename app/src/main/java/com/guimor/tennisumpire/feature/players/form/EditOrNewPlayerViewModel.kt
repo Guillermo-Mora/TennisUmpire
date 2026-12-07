@@ -22,6 +22,10 @@ import com.guimor.tennisumpire.ui.message.EntityType
 import com.guimor.tennisumpire.ui.message.OperationAction
 import com.guimor.tennisumpire.ui.message.OperationMessages
 import com.guimor.tennisumpire.ui.message.UiMessageManager
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,13 +34,14 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.Locale
 
-class EditOrNewPlayerViewModel(
+@HiltViewModel(assistedFactory = EditOrNewPlayerViewModel.Factory::class)
+class EditOrNewPlayerViewModel @AssistedInject constructor(
     private val playerRepository: PlayerRepository,
     private val photoStore: PhotoStore,
     private val uiMessageManager: UiMessageManager,
     private val userPreferencesRepository: UserPreferencesRepository,
-    private val locale: Locale = Locale.getDefault(),
-    private val playerUid: Int? = null
+    @Assisted private val locale: Locale = Locale.getDefault(),
+    @Assisted private val playerUid: Int? = null
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<EditOrNewPlayerUiState> =
         MutableStateFlow(EditOrNewPlayerUiState())
@@ -319,5 +324,10 @@ class EditOrNewPlayerViewModel(
                 }
             }
         }
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(locale: Locale, playerUid: Int?): EditOrNewPlayerViewModel
     }
 }

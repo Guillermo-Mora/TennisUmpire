@@ -8,45 +8,72 @@ import com.guimor.tennisumpire.data.file.AppPhotoStore
 import com.guimor.tennisumpire.data.file.PhotoStore
 import com.guimor.tennisumpire.data.local.AppDatabase
 import com.guimor.tennisumpire.data.local.MIGRATION_1_2
+import com.guimor.tennisumpire.data.local.player.PlayerDao
+import com.guimor.tennisumpire.data.local.player.PlayerRepository
 import com.guimor.tennisumpire.data.local.player.PlayerRepositoryImpl
+import com.guimor.tennisumpire.data.local.rule.RuleDao
+import com.guimor.tennisumpire.data.local.rule.RuleRepository
 import com.guimor.tennisumpire.data.local.rule.RuleRepositoryImpl
 import com.guimor.tennisumpire.data.preferences.UserPreferencesRepository
 import com.guimor.tennisumpire.data.preferences.dataStore
 import com.guimor.tennisumpire.ui.message.UiMessageManager
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
-interface AppModule {
-    val db : AppDatabase
-    val userPreferencesRepository: UserPreferencesRepository
-    val playerRepository: PlayerRepositoryImpl
-    val ruleRepository: RuleRepositoryImpl
-    val appFileManager: AppFileManager
-    val photoStore: PhotoStore
-    val uiMessageManager: UiMessageManager
-}
+@Module
+@InstallIn(SingletonComponent::class)
+object AppModule {
 
-class AppModuleImpl(
-    private val appContext: Context
-) : AppModule {
-    override val db = Room.databaseBuilder<AppDatabase>(
-        context = appContext,
+    @Provides
+    @Singleton
+    fun provideAppDatabase(
+        @ApplicationContext context: Context
+    ): AppDatabase = Room.databaseBuilder<AppDatabase>(
+        context = context,
         name = "tennis-umpire-db"
     ).setDriver(AndroidSQLiteDriver())
         .addMigrations(MIGRATION_1_2)
         .build()
-    //Same repository for all app, as the value is only instantiated once
-    // With get() = I could do new repositories for each time I need them, but in this
-    // case I want to use the same, so just '='.
-    override val userPreferencesRepository: UserPreferencesRepository =
-        UserPreferencesRepository(dataStore = appContext.dataStore)
-    override val playerRepository: PlayerRepositoryImpl = PlayerRepositoryImpl(
-        playerDao = db.playerDao()
-    )
-    override val ruleRepository: RuleRepositoryImpl = RuleRepositoryImpl(
-        ruleDao = db.ruleDao()
-    )
-    override val appFileManager: AppFileManager =
-        AppFileManager(context = appContext)
-    override val photoStore: PhotoStore =
+
+    @Provides
+    fun providePlayerDao(db: AppDatabase): PlayerDao = db.playerDao()
+
+    @Provides
+    fun provideRuleDao(db: AppDatabase): RuleDao = db.ruleDao()
+
+    @Provides
+    @Singleton
+    fun provideUserPreferencesRepository(
+        @ApplicationContext context: Context
+    ): UserPreferencesRepository =
+        UserPreferencesRepository(dataStore = context.dataStore)
+
+    @Provides
+    @Singleton
+    fun providePlayerRepository(playerDao: PlayerDao): PlayerRepository =
+        PlayerRepositoryImpl(playerDao = playerDao)
+
+    @Provides
+    @Singleton
+    fun provideRuleRepository(ruleDao: RuleDao): RuleRepository =
+        RuleRepositoryImpl(ruleDao = ruleDao)
+
+    @Provides
+    @Singleton
+    fun provideAppFileManager(
+        @ApplicationContext context: Context
+    ): AppFileManager = AppFileManager(context = context)
+
+    @Provides
+    @Singleton
+    fun providePhotoStore(appFileManager: AppFileManager): PhotoStore =
         AppPhotoStore(appFileManager = appFileManager)
-    override val uiMessageManager: UiMessageManager = UiMessageManager()
+
+    @Provides
+    @Singleton
+    fun provideUiMessageManager(): UiMessageManager = UiMessageManager()
 }

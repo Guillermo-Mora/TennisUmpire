@@ -45,6 +45,8 @@
 
 - Recolocar bien el FAB multiselección de partidos, ya que ahora mismo está en una posición diferente a la del resto de FABs. [Hecho]
 
+- Migrar por completo a MVI con onEvent para todo.
+
 - La pantalla de normas deberá de venir con una serie de normas por defecto ya disponibles para usar.
 
 - Mirar si debería de migrar los iconos que tengo actualmente a drawable por temas de rendimiento o si es posible si quiera.

@@ -8,7 +8,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 
@@ -19,7 +19,7 @@ fun PlayersRoot(
     onNavigateToEditPlayer: (Int) -> Unit,
     onNavigateToPlayerProfile: (Int) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
-    viewModel: PlayersViewModel = viewModel(factory = PlayersViewModel.Factory),
+    viewModel: PlayersViewModel = hiltViewModel(),
 ) {
     //Importante saber esto para más adelante
     //Si añades búsqueda o filtros: deberás recrear el Pager con flatMapLatest

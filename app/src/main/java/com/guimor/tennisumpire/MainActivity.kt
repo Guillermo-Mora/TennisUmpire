@@ -10,10 +10,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.guimor.tennisumpire.feature.settings.SettingsViewModel
 import com.guimor.tennisumpire.navigation.NavigationRoot
 import com.guimor.tennisumpire.ui.theme.TennisUmpireTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val preferencesDataStoreViewModel: SettingsViewModel
-            by viewModels { SettingsViewModel.Factory }
+            by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

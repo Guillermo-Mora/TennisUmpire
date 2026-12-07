@@ -1,13 +1,9 @@
 package com.guimor.tennisumpire.feature.rules.form
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.guimor.tennisumpire.data.local.rule.Rule
 import com.guimor.tennisumpire.data.local.rule.RuleRepository
-import com.guimor.tennisumpire.di.MyApplication
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.domain.validation.ValidationError
@@ -20,15 +16,20 @@ import com.guimor.tennisumpire.ui.message.EntityType
 import com.guimor.tennisumpire.ui.message.OperationAction
 import com.guimor.tennisumpire.ui.message.OperationMessages
 import com.guimor.tennisumpire.ui.message.UiMessageManager
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class EditOrNewRuleViewModel(
+@HiltViewModel(assistedFactory = EditOrNewRuleViewModel.Factory::class)
+class EditOrNewRuleViewModel @AssistedInject constructor(
     private val ruleRepository: RuleRepository,
     private val uiMessageManager: UiMessageManager,
-    private val ruleUid: Int? = null
+    @Assisted private val ruleUid: Int? = null
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(EditOrNewRuleUiState())
     val uiState = _uiState.asStateFlow()
@@ -220,19 +221,8 @@ class EditOrNewRuleViewModel(
         }
     }
 
-    companion object {
-        fun Factory(
-            ruleUid: Int? = null,
-        ): ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val ruleRepository = MyApplication.appModule.ruleRepository
-                val uiMessageManager = MyApplication.appModule.uiMessageManager
-                EditOrNewRuleViewModel(
-                    ruleRepository = ruleRepository,
-                    uiMessageManager = uiMessageManager,
-                    ruleUid = ruleUid
-                )
-            }
-        }
+    @AssistedFactory
+    interface Factory {
+        fun create(ruleUid: Int?): EditOrNewRuleViewModel
     }
 }

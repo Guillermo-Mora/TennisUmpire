@@ -4,8 +4,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guimor.tennisumpire.feature.settings.SettingsViewModel
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 
@@ -13,7 +13,7 @@ import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 @Composable
 fun SettingsRoot(
     onNavigateBack: () -> Unit,
-    viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
+    viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.userUserPreferences.collectAsStateWithLifecycle()
     val snackBarHostState = LocalSnackbarHostState.current

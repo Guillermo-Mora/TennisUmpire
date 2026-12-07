@@ -6,8 +6,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.effects.UiEffect
 
@@ -17,9 +17,10 @@ fun RuleDetailsRoot(
     ruleUid: Int,
     onNavigateBack: () -> Unit,
     onNavigateToEditRule: (ruleUid: Int) -> Unit,
-    viewModel: RuleDetailsViewModel = viewModel(
-        factory = RuleDetailsViewModel.Factory(ruleUid = ruleUid)
-    ),
+    viewModel: RuleDetailsViewModel = hiltViewModel<
+        RuleDetailsViewModel,
+        RuleDetailsViewModel.Factory
+    > { it.create(ruleUid) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()

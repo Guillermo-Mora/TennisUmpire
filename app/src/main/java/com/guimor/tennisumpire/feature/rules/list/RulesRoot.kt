@@ -9,7 +9,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 
@@ -20,7 +20,7 @@ fun RulesRoot(
     scrollBehavior: TopAppBarScrollBehavior,
     onNavigateToEditRule: (Int) -> Unit,
     onNavigateToRuleDetails: (Int) -> Unit,
-    viewModel: RulesViewModel = viewModel(factory = RulesViewModel.Factory),
+    viewModel: RulesViewModel = hiltViewModel(),
 ) {
     BackHandler { onNavigateBack() }
     val rules = viewModel.rules.collectAsLazyPagingItems()

@@ -1,11 +1,7 @@
 package com.guimor.tennisumpire.feature.rules.details
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.guimor.tennisumpire.di.MyApplication
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.data.local.rule.RuleRepository
 import com.guimor.tennisumpire.ui.effects.UiEffect
@@ -14,16 +10,21 @@ import com.guimor.tennisumpire.ui.message.EntityType
 import com.guimor.tennisumpire.ui.message.OperationAction
 import com.guimor.tennisumpire.ui.message.OperationMessages
 import com.guimor.tennisumpire.ui.message.UiMessageManager
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class RuleDetailsViewModel(
+@HiltViewModel(assistedFactory = RuleDetailsViewModel.Factory::class)
+class RuleDetailsViewModel @AssistedInject constructor(
     private val ruleRepository: RuleRepository,
     private val uiMessageManager: UiMessageManager,
-    val ruleUid: Int
+    @Assisted val ruleUid: Int
 ): ViewModel() {
     private val _uiState = MutableStateFlow(RuleDetailsUiState())
     private val uiEffects = UiEffectChannel()
@@ -74,19 +75,8 @@ class RuleDetailsViewModel(
         }
     }
 
-    companion object {
-        fun Factory(
-            ruleUid: Int,
-        ): ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val ruleRepository = MyApplication.appModule.ruleRepository
-                val uiMessageManager = MyApplication.appModule.uiMessageManager
-                RuleDetailsViewModel(
-                    ruleRepository = ruleRepository,
-                    uiMessageManager = uiMessageManager,
-                    ruleUid = ruleUid,
-                )
-            }
-        }
+    @AssistedFactory
+    interface Factory {
+        fun create(ruleUid: Int): RuleDetailsViewModel
     }
 }

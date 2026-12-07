@@ -7,8 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.effects.UiEffect
@@ -18,9 +18,10 @@ import com.guimor.tennisumpire.ui.effects.UiEffect
 fun RuleFormRoot(
     ruleUid: Int?,
     onNavigateBack: () -> Unit,
-    viewModel: EditOrNewRuleViewModel = viewModel(
-        factory = EditOrNewRuleViewModel.Factory(ruleUid = ruleUid)
-    ),
+    viewModel: EditOrNewRuleViewModel = hiltViewModel<
+        EditOrNewRuleViewModel,
+        EditOrNewRuleViewModel.Factory
+    > { it.create(ruleUid) },
 ) {
     val isEditing = ruleUid != null
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
