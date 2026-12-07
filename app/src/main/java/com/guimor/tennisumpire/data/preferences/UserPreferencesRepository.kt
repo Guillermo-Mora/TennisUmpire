@@ -23,11 +23,6 @@ class UserPreferencesRepository(
             )
         }
 
-    val themeFlow: Flow<Theme> =
-        dataStore.data.map {
-            it[PreferencesDataStoreKeys.THEME].toEnum(Theme.SYSTEM)
-        }
-
     suspend fun getUserSettingsValue(): UserPreferences.LoadedUserPreferences {
         val settings = dataStore.data.first()
         return UserPreferences.LoadedUserPreferences(

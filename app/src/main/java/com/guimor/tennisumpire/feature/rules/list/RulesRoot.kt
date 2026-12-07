@@ -1,17 +1,13 @@
 package com.guimor.tennisumpire.feature.rules.list
 
-import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.paging.compose.collectAsLazyPagingItems
-import com.guimor.tennisumpire.ui.message.UiMessageManager
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -22,11 +18,18 @@ fun RulesRoot(
     onNavigateToRuleDetails: (Int) -> Unit,
     viewModel: RulesViewModel = hiltViewModel(),
 ) {
-    BackHandler { onNavigateBack() }
-    val rules = viewModel.rules.collectAsLazyPagingItems()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    BackHandler { viewModel.onEvent(RulesEvent.OnBackPressed) }
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                RulesEffect.NavigateBack -> onNavigateBack()
+            }
+        }
+    }
     RulesScreen(
-        rules = rules,
-        viewModel = viewModel,
+        uiState = uiState,
+        onEvent = viewModel::onEvent,
         scrollBehavior = scrollBehavior,
         onNavigateToEditRule = onNavigateToEditRule,
         onNavigateToRuleDetails = onNavigateToRuleDetails,

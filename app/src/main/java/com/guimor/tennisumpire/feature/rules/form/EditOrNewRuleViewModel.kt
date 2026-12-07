@@ -7,7 +7,6 @@ import com.guimor.tennisumpire.data.local.rule.RuleRepository
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.domain.validation.ValidationError
-import com.guimor.tennisumpire.ui.effects.UiEffect
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
 import com.guimor.tennisumpire.ui.form.FormFieldData
 import com.guimor.tennisumpire.ui.form.ViewModelHelper
@@ -31,13 +30,10 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
     private val uiMessageManager: UiMessageManager,
     @Assisted private val ruleUid: Int? = null
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(EditOrNewRuleUiState())
+    private val _uiState = MutableStateFlow(EditOrNewRuleUiState(isEditing = ruleUid != null))
     val uiState = _uiState.asStateFlow()
-    private val uiEffects = UiEffectChannel()
+    private val uiEffects = UiEffectChannel<RuleFormEffect>()
     val effects = uiEffects.effects
-
-    val globalSetRulesCallbacks: SetRulesFormCallbacks = setRulesCallbacks(::updateGlobalSetRules)
-    val decidingSetRulesCallbacks: SetRulesFormCallbacks = setRulesCallbacks(::updateDecidingSetRules)
 
     fun onEvent(event: RuleFormEvent) {
         when (event) {
@@ -45,15 +41,58 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
             is RuleFormEvent.SetsQuantityTypeChanged -> setSetsQuantityType(event.value)
             is RuleFormEvent.SetsQuantityChanged -> setSetsQuantity(event.value)
             is RuleFormEvent.DecidingSetChanged -> setDecidingSet(event.value)
+            is RuleFormEvent.OnSetRulesChange -> onSetRulesChange(event)
+            RuleFormEvent.OnSave -> save()
+            RuleFormEvent.OnBackPressed -> uiEffects.send(RuleFormEffect.NavigateBack)
         }
     }
 
-    fun onSave(): EditOrNewRuleRequestableFieldIDs? =
-        if (validateRuleName()) EditOrNewRuleRequestableFieldIDs.RULE_NAME
-        else {
-            saveRule()
-            null
+    private fun save() {
+        val firstErrorFieldID =
+            if (validateRuleName()) EditOrNewRuleRequestableFieldIDs.RULE_NAME else null
+        _uiState.update { state ->
+            state.copy(
+                saveAttempt = state.saveAttempt + 1,
+                firstInvalidField = firstErrorFieldID
+            )
         }
+        if (firstErrorFieldID == null) saveRule()
+    }
+
+    private fun onSetRulesChange(event: RuleFormEvent.OnSetRulesChange) {
+        val update =
+            if (event.section == SetRulesSection.GLOBAL) ::updateGlobalSetRules
+            else ::updateDecidingSetRules
+        when (val change = event.event) {
+            is SetRulesEvent.OnSetTypeChange -> update { it.copy(setType = change.value) }
+            is SetRulesEvent.OnGamesPerSetChange -> update { it.copy(gamesPerSet = change.value) }
+            is SetRulesEvent.OnGameDeuceChange -> update { it.copy(onGameDeuce = change.value) }
+            is SetRulesEvent.OnSetDeciderChange -> update { it.copy(setDecider = change.value) }
+            is SetRulesEvent.OnPointsPerTiebreakChange -> update {
+                it.copy(pointsPerTiebreak = change.value)
+            }
+
+            is SetRulesEvent.OnTiebreakDeciderChange -> update {
+                it.copy(tiebreakDecider = change.value)
+            }
+
+            is SetRulesEvent.OnSetsServerChangesOrderChange -> update {
+                it.copy(setsServerChangesOrder = change.value)
+            }
+
+            is SetRulesEvent.OnSetsServerChangesQuantityChange -> update {
+                it.copy(setsServerChangesQuantity = change.value)
+            }
+
+            is SetRulesEvent.OnTiebreaksServerChangesOrderChange -> update {
+                it.copy(tiebreaksServerChangesOrder = change.value)
+            }
+
+            is SetRulesEvent.OnTiebreaksServerChangesQuantityChange -> update {
+                it.copy(tiebreaksServerChangesQuantity = change.value)
+            }
+        }
+    }
 
     private fun updateGlobalSetRules(transform: (SetRulesFormState) -> SetRulesFormState) {
         _uiState.update { state -> state.copy(globalSetRules = transform(state.globalSetRules)) }
@@ -62,29 +101,6 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
     private fun updateDecidingSetRules(transform: (SetRulesFormState) -> SetRulesFormState) {
         _uiState.update { state -> state.copy(decidingSetRules = transform(state.decidingSetRules)) }
     }
-
-    private fun setRulesCallbacks(
-        update: ((SetRulesFormState) -> SetRulesFormState) -> Unit,
-    ): SetRulesFormCallbacks = SetRulesFormCallbacks(
-        onSetTypeChange = { value -> update { it.copy(setType = value) } },
-        onGamesPerSetChange = { value -> update { it.copy(gamesPerSet = value) } },
-        onGameDeuceChange = { value -> update { it.copy(onGameDeuce = value) } },
-        onSetDeciderChange = { value -> update { it.copy(setDecider = value) } },
-        onPointsPerTiebreakChange = { value -> update { it.copy(pointsPerTiebreak = value) } },
-        onTiebreakDeciderChange = { value -> update { it.copy(tiebreakDecider = value) } },
-        onSetsServerChangesOrderChange = { value ->
-            update { it.copy(setsServerChangesOrder = value) }
-        },
-        onSetsServerChangesQuantityChange = { value ->
-            update { it.copy(setsServerChangesQuantity = value) }
-        },
-        onTiebreaksServerChangesOrderChange = { value ->
-            update { it.copy(tiebreaksServerChangesOrder = value) }
-        },
-        onTiebreaksServerChangesQuantityChange = { value ->
-            update { it.copy(tiebreaksServerChangesQuantity = value) }
-        },
-    )
 
     //Normal rules
 
@@ -169,7 +185,7 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
                             name = rule.name
                         )
                     )
-                    uiEffects.send(UiEffect.NavigateBack)
+                    uiEffects.send(RuleFormEffect.NavigateBack)
                 }
 
                 is OperationResult.Failure -> uiMessageManager.show(

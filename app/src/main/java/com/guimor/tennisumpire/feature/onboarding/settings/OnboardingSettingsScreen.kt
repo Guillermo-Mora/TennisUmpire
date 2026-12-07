@@ -13,22 +13,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.data.preferences.UserPreferences
-import com.guimor.tennisumpire.feature.settings.SettingsViewModel
 import com.guimor.tennisumpire.feature.onboarding.components.OnboardingScreenContent
+import com.guimor.tennisumpire.feature.settings.SettingsEvent
+import com.guimor.tennisumpire.feature.settings.SettingsUiState
 import com.guimor.tennisumpire.feature.settings.components.PreferencesForm
 import com.guimor.tennisumpire.ui.designsystem.BigSpacer
 
 @Composable
 fun OnboardingSettingsScreen(
-    onNextPage: () -> Unit,
-    uiState: UserPreferences,
-    viewModel: SettingsViewModel
+    uiState: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
 ) {
     OnboardingScreenContent(
         buttonText = stringResource(R.string.onboarding_ready),
         buttonAction = {
-            onNextPage()
+            onEvent(SettingsEvent.OnFinishOnboarding)
         }
     ) {
         Column(
@@ -45,8 +44,8 @@ fun OnboardingSettingsScreen(
             )
             BigSpacer()
             PreferencesForm(
-                uiState = uiState,
-                onEvent = viewModel::onEvent
+                uiState = uiState.preferences,
+                onEvent = onEvent
             )
         }
     }

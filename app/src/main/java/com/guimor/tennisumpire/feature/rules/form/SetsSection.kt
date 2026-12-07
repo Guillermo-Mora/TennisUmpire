@@ -84,7 +84,7 @@ private fun setRulesOptions(): SetRulesOptions = SetRulesOptions(
 fun SetsSection(
     isDecidingSet: Boolean,
     setRules: SetRulesFormState,
-    callbacks: SetRulesFormCallbacks,
+    onEvent: (SetRulesEvent) -> Unit,
 ) {
     fun stringValue(common: String, deciding: String) = if (isDecidingSet) deciding else common
     val options = setRulesOptions()
@@ -101,13 +101,13 @@ fun SetsSection(
             label = stringResource(R.string.rule_sets_type),
             selectedOption = setRules.setType,
             options = options.setTypes,
-            onClick = callbacks.onSetTypeChange,
+            onClick = { onEvent(SetRulesEvent.OnSetTypeChange(it)) },
         )
         DefaultSpacer()
         if (setRules.setType == RuleSetType.GAMES) {
             FormNumberPicker(
                 value = setRules.gamesPerSet,
-                onValueChange = callbacks.onGamesPerSetChange,
+                onValueChange = { onEvent(SetRulesEvent.OnGamesPerSetChange(it)) },
                 label = stringResource(R.string.rule_games_per_set),
                 enabledRemove = RuleFormLimits.canDecrementNumber(setRules.gamesPerSet),
                 enabledAdd = RuleFormLimits.canIncrementNumber(setRules.gamesPerSet),
@@ -117,19 +117,19 @@ fun SetsSection(
                 label = stringResource(R.string.rule_set_decider_on_max_games_draw),
                 selectedOption = setRules.setDecider,
                 options = options.setDeciders,
-                onClick = callbacks.onSetDeciderChange,
+                onClick = { onEvent(SetRulesEvent.OnSetDeciderChange(it)) },
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
                 label = stringResource(R.string.rule_serve_rotation),
                 selectedOption = setRules.setsServerChangesOrder,
                 options = options.servingOrders,
-                onClick = callbacks.onSetsServerChangesOrderChange,
+                onClick = { onEvent(SetRulesEvent.OnSetsServerChangesOrderChange(it)) },
             )
             DefaultSpacer()
             FormNumberPicker(
                 value = setRules.setsServerChangesQuantity,
-                onValueChange = callbacks.onSetsServerChangesQuantityChange,
+                onValueChange = { onEvent(SetRulesEvent.OnSetsServerChangesQuantityChange(it)) },
                 enabledRemove = RuleFormLimits.canDecrementNumber(setRules.setsServerChangesQuantity),
                 enabledAdd = RuleFormLimits.canIncrementNumber(setRules.setsServerChangesQuantity),
             )
@@ -151,7 +151,7 @@ fun SetsSection(
                 label = stringResource(R.string.rule_on_40_40),
                 selectedOption = setRules.onGameDeuce,
                 options = options.onGameDeuces,
-                onClick = callbacks.onGameDeuceChange,
+                onClick = { onEvent(SetRulesEvent.OnGameDeuceChange(it)) },
             )
             DefaultSpacer()
             FormInformativeText(
@@ -176,7 +176,7 @@ fun SetsSection(
             DefaultSpacer()
             FormNumberPicker(
                 value = setRules.pointsPerTiebreak,
-                onValueChange = callbacks.onPointsPerTiebreakChange,
+                onValueChange = { onEvent(SetRulesEvent.OnPointsPerTiebreakChange(it)) },
                 label = stringResource(R.string.rule_points_per_tiebreak),
                 enabledRemove = RuleFormLimits.canDecrementNumber(setRules.pointsPerTiebreak),
                 enabledAdd = RuleFormLimits.canIncrementNumber(setRules.pointsPerTiebreak),
@@ -186,19 +186,19 @@ fun SetsSection(
                 label = stringResource(R.string.rule_tiebreak_decider_on_max_points_draw),
                 selectedOption = setRules.tiebreakDecider,
                 options = options.tiebreakDeciders,
-                onClick = callbacks.onTiebreakDeciderChange,
+                onClick = { onEvent(SetRulesEvent.OnTiebreakDeciderChange(it)) },
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
                 label = stringResource(R.string.rule_serve_rotation),
                 selectedOption = setRules.tiebreaksServerChangesOrder,
                 options = options.servingOrders,
-                onClick = callbacks.onTiebreaksServerChangesOrderChange,
+                onClick = { onEvent(SetRulesEvent.OnTiebreaksServerChangesOrderChange(it)) },
             )
             DefaultSpacer()
             FormNumberPicker(
                 value = setRules.tiebreaksServerChangesQuantity,
-                onValueChange = callbacks.onTiebreaksServerChangesQuantityChange,
+                onValueChange = { onEvent(SetRulesEvent.OnTiebreaksServerChangesQuantityChange(it)) },
                 enabledRemove = RuleFormLimits.canDecrementNumber(setRules.tiebreaksServerChangesQuantity),
                 enabledAdd = RuleFormLimits.canIncrementNumber(setRules.tiebreaksServerChangesQuantity),
             )

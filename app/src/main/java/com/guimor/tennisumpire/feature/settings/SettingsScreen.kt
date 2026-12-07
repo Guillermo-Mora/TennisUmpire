@@ -9,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,9 +17,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.data.preferences.UserPreferences
-import com.guimor.tennisumpire.feature.settings.SettingsViewModel
 import com.guimor.tennisumpire.feature.settings.components.PreferencesForm
+import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.designsystem.OperationSnackBarHost
 import com.guimor.tennisumpire.ui.designsystem.MainTopAppBar
 import com.guimor.tennisumpire.ui.designsystem.NavigateBackIconButton
@@ -28,12 +26,12 @@ import com.guimor.tennisumpire.ui.designsystem.NavigateBackIconButton
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    uiState: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
     onNavigateBack: () -> Unit,
-    viewModel: SettingsViewModel,
-    uiState: UserPreferences,
-    snackBarHostState: SnackbarHostState,
     scrollBehavior: TopAppBarScrollBehavior
 ) {
+    val snackBarHostState = LocalSnackbarHostState.current
     Scaffold(
         snackbarHost = { OperationSnackBarHost(snackBarHostState = snackBarHostState) },
         topBar = {
@@ -61,8 +59,8 @@ fun SettingsScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             PreferencesForm(
-                uiState = uiState,
-                onEvent = viewModel::onEvent
+                uiState = uiState.preferences,
+                onEvent = onEvent
             )
         }
     }

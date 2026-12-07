@@ -2,19 +2,18 @@ package com.guimor.tennisumpire.feature.rules.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
-import com.guimor.tennisumpire.domain.operationresult.OperationResult
-import com.guimor.tennisumpire.data.local.rule.Rule
 import com.guimor.tennisumpire.data.local.rule.RuleRepository
+import com.guimor.tennisumpire.domain.operationresult.OperationResult
+import com.guimor.tennisumpire.ui.effects.UiEffectChannel
 import com.guimor.tennisumpire.ui.message.EntityType
 import com.guimor.tennisumpire.ui.message.OperationAction
 import com.guimor.tennisumpire.ui.message.OperationMessages
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -23,18 +22,30 @@ class RulesViewModel @Inject constructor(
     private val ruleRepository: RuleRepository,
     private val uiMessageManager: UiMessageManager,
 ) : ViewModel() {
-    val rules: Flow<PagingData<Rule>> = Pager(
-        config = PagingConfig(pageSize = 50)
-    )
-    { ruleRepository.getAllRules() }
-        .flow
-        .cachedIn(viewModelScope)
+    val uiState: StateFlow<RulesUiState> = ruleRepository.getAllRules()
+        .map { rules -> RulesUiState(rules = rules) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = RulesUiState()
+        )
 
-    fun toggleAddRuleToFavourites(ruleUid: Int) {
+    private val uiEffects = UiEffectChannel<RulesEffect>()
+    val effects = uiEffects.effects
+
+    fun onEvent(event: RulesEvent) {
+        when (event) {
+            is RulesEvent.OnDeleteRule -> deleteRule(ruleUid = event.ruleUid)
+            is RulesEvent.OnToggleFavourite -> toggleAddRuleToFavourites(ruleUid = event.ruleUid)
+            RulesEvent.OnBackPressed -> uiEffects.send(RulesEffect.NavigateBack)
+        }
+    }
+
+    private fun toggleAddRuleToFavourites(ruleUid: Int) {
         viewModelScope.launch { ruleRepository.toggleAddRulesToFavourites(ruleUid) }
     }
 
-    fun deleteRule(ruleUid: Int) {
+    private fun deleteRule(ruleUid: Int) {
         viewModelScope.launch {
             val ruleName = ruleRepository.getRule(ruleUid).name
             when (val result = ruleRepository.deleteRule(ruleUid)) {
@@ -57,4 +68,3 @@ class RulesViewModel @Inject constructor(
         }
     }
 }
-

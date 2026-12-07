@@ -11,7 +11,10 @@ import com.guimor.tennisumpire.domain.operationresult.MutationResult
 import com.guimor.tennisumpire.domain.operationresult.OperationError
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 /**
  * In-memory rule repository for previews and tests.
@@ -22,12 +25,12 @@ import kotlinx.coroutines.flow.flowOf
 class FakeRuleRepository(
     rules: List<Rule> = emptyList(),
 ) : RuleRepository {
-    private val storedRules = rules.toMutableList()
+    private val storedRules = MutableStateFlow(rules)
     private val insertResults = ArrayDeque<MutationResult>()
     private val editResults = ArrayDeque<MutationResult>()
     private val deleteResults = ArrayDeque<MutationResult>()
 
-    val rules: List<Rule> get() = storedRules.toList()
+    val rules: List<Rule> get() = storedRules.value
 
     fun enqueueInsertResult(result: MutationResult) {
         insertResults.addLast(result)
@@ -53,25 +56,14 @@ class FakeRuleRepository(
         enqueueDeleteResult(OperationResult.Failure(error))
     }
 
-    override fun getAllRules(): PagingSource<Int, Rule> {
-        val snapshot = storedRules.toList()
-        return object : PagingSource<Int, Rule>() {
-            override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Rule> =
-                LoadResult.Page(
-                    data = snapshot,
-                    prevKey = null,
-                    nextKey = null
-                )
-
-            override fun getRefreshKey(state: PagingState<Int, Rule>): Int = 1
-        }
-    }
+    override fun getAllRules(): Flow<List<Rule>> = storedRules.asStateFlow()
 
     override suspend fun insertRule(rule: Rule): MutationResult {
         val result = insertResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
         if (result is OperationResult.Success) {
-            storedRules += if (rule.uid == 0) {
-                rule.copy(uid = (storedRules.maxOfOrNull { it.uid } ?: 0) + 1)
+            val current = storedRules.value
+            storedRules.value = current + if (rule.uid == 0) {
+                rule.copy(uid = (current.maxOfOrNull { it.uid } ?: 0) + 1)
             } else {
                 rule
             }
@@ -80,14 +72,14 @@ class FakeRuleRepository(
     }
 
     override suspend fun getRule(ruleUid: Int): Rule =
-        storedRules.firstOrNull { it.uid == ruleUid }
-            ?: storedRules.firstOrNull()
+        storedRules.value.firstOrNull { it.uid == ruleUid }
+            ?: storedRules.value.firstOrNull()
             ?: demoRule()
 
     override suspend fun deleteRule(ruleUid: Int): MutationResult {
         val result = deleteResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
         if (result is OperationResult.Success) {
-            storedRules.removeAll { it.uid == ruleUid }
+            storedRules.value = storedRules.value.filterNot { it.uid == ruleUid }
         }
         return result
     }
@@ -95,24 +87,31 @@ class FakeRuleRepository(
     override suspend fun editRule(rule: Rule): MutationResult {
         val result = editResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
         if (result is OperationResult.Success) {
-            val index = storedRules.indexOfFirst { it.uid == rule.uid }
-            if (index >= 0) {
-                storedRules[index] = rule
+            val current = storedRules.value
+            val index = current.indexOfFirst { it.uid == rule.uid }
+            storedRules.value = if (index >= 0) {
+                current.toMutableList().also { it[index] = rule }
             } else {
-                storedRules += rule
+                current + rule
             }
         }
         return result
     }
 
-    override fun getRuleFlow(ruleUid: Int): Flow<Rule?> {
-        val rule = storedRules.firstOrNull { it.uid == ruleUid }
-            ?: storedRules.firstOrNull()
-            ?: demoRule()
-        return flowOf(rule)
-    }
+    override fun getRuleFlow(ruleUid: Int): Flow<Rule?> =
+        storedRules.map { rules ->
+            rules.firstOrNull { it.uid == ruleUid }
+                ?: rules.firstOrNull()
+                ?: demoRule()
+        }
 
-    override suspend fun toggleAddRulesToFavourites(ruleUid: Int) {}
+    override suspend fun toggleAddRulesToFavourites(ruleUid: Int) {
+        storedRules.update { rules ->
+            rules.map { rule ->
+                if (rule.uid == ruleUid) rule.copy(favourite = !rule.favourite) else rule
+            }
+        }
+    }
 
     companion object {
         fun demoRule(): Rule = Rule(

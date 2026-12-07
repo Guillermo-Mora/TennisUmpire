@@ -1,11 +1,14 @@
 package com.guimor.tennisumpire.data.local.rule
 
-import androidx.paging.PagingSource
 import com.guimor.tennisumpire.domain.operationresult.MutationResult
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Rules are a bounded catalog, so the whole list is exposed as a flow. Unbounded collections
+ * such as players keep a paging source.
+ */
 interface RuleRepository {
-    fun getAllRules(): PagingSource<Int, Rule>
+    fun getAllRules(): Flow<List<Rule>>
     suspend fun insertRule(rule: Rule): MutationResult
     suspend fun getRule(ruleUid: Int): Rule
     suspend fun deleteRule(ruleUid: Int): MutationResult

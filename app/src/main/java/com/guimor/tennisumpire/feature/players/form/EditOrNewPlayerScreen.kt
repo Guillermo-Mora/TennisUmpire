@@ -24,13 +24,12 @@ import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -52,6 +51,7 @@ import com.guimor.tennisumpire.ui.designsystem.FormDateField
 import com.guimor.tennisumpire.ui.designsystem.FormDropDownMenuWithSearch
 import com.guimor.tennisumpire.ui.designsystem.FormSingleChoiceSegmentedButtonRow
 import com.guimor.tennisumpire.ui.designsystem.FormTextField
+import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.designsystem.OperationSnackBarHost
 import com.guimor.tennisumpire.ui.designsystem.BigSpacer
 import com.guimor.tennisumpire.ui.designsystem.DefaultSpacer
@@ -71,25 +71,29 @@ import com.guimor.tennisumpire.ui.icons.sign_languageIcon
 import com.guimor.tennisumpire.ui.icons.straightenIcon
 import com.guimor.tennisumpire.ui.icons.weightIcon
 import com.guimor.tennisumpire.ui.form.SegmentedButtonOption
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditOrNewPlayerScreen(
     uiState: EditOrNewPlayerUiState,
-    title: String,
-    buttonText: String,
     scrollBehavior: TopAppBarScrollBehavior,
-    snackBarHostState: SnackbarHostState,
     onEvent: (PlayerFormEvent) -> Unit,
-    onSave: () -> EditOrNewPlayerRequestableFieldIDs?,
     onNavigateBack: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
+    val snackBarHostState = LocalSnackbarHostState.current
     val firstNameRequester = remember { BringIntoViewRequester() }
     val lastNameRequester = remember { BringIntoViewRequester() }
     val heightRequester = remember { BringIntoViewRequester() }
     val weightRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(uiState.saveAttempt) {
+        when (uiState.firstInvalidField) {
+            EditOrNewPlayerRequestableFieldIDs.FIRST_NAME -> firstNameRequester.bringIntoView()
+            EditOrNewPlayerRequestableFieldIDs.LAST_NAME -> lastNameRequester.bringIntoView()
+            EditOrNewPlayerRequestableFieldIDs.HEIGHT -> heightRequester.bringIntoView()
+            EditOrNewPlayerRequestableFieldIDs.WEIGHT -> weightRequester.bringIntoView()
+            null -> Unit
+        }
+    }
     val playerGenderOptions = listOf(
         SegmentedButtonOption(
             label = stringResource(PlayerGender.MALE.displayName),
@@ -133,7 +137,9 @@ fun EditOrNewPlayerScreen(
         },
         topBar = {
             MainTopAppBar(
-                title = title,
+                title = stringResource(
+                    if (uiState.isEditing) R.string.edit_player else R.string.new_player
+                ),
                 navigationIcon = {
                     NavigateBackIconButton(onNavigateBack = {
                         onNavigateBack()
@@ -341,30 +347,13 @@ fun EditOrNewPlayerScreen(
             )
             BigSpacer()
             Button(
-                onClick = {
-                    val firstError = onSave()
-                    when (firstError) {
-                        EditOrNewPlayerRequestableFieldIDs.FIRST_NAME -> {
-                            scope.launch { firstNameRequester.bringIntoView() }
-                        }
-
-                        EditOrNewPlayerRequestableFieldIDs.LAST_NAME -> {
-                            scope.launch { lastNameRequester.bringIntoView() }
-                        }
-
-                        EditOrNewPlayerRequestableFieldIDs.HEIGHT -> {
-                            scope.launch { heightRequester.bringIntoView() }
-                        }
-
-                        EditOrNewPlayerRequestableFieldIDs.WEIGHT -> {
-                            scope.launch { weightRequester.bringIntoView() }
-                        }
-
-                        null -> {}
-                    }
-                }
+                onClick = { onEvent(PlayerFormEvent.OnSave) }
             ) {
-                Text(buttonText)
+                Text(
+                    stringResource(
+                        if (uiState.isEditing) R.string.save_changes else R.string.create_player
+                    )
+                )
             }
             DefaultSpacer()
         }

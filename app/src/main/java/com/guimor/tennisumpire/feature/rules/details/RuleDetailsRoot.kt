@@ -8,8 +8,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
-import com.guimor.tennisumpire.ui.effects.UiEffect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -24,21 +22,20 @@ fun RuleDetailsRoot(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val snackBarHostState = LocalSnackbarHostState.current
-    BackHandler { onNavigateBack() }
+    BackHandler { viewModel.onEvent(RuleDetailsEvent.OnBackPressed) }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                UiEffect.NavigateBack -> onNavigateBack()
+                RuleDetailsEffect.NavigateBack -> onNavigateBack()
+                is RuleDetailsEffect.NavigateToEditRule ->
+                    onNavigateToEditRule(effect.ruleUid)
             }
         }
     }
     RuleDetailsScreen(
         uiState = uiState,
-        viewModel = viewModel,
+        onEvent = viewModel::onEvent,
         scrollBehavior = scrollBehavior,
-        snackBarHostState = snackBarHostState,
         onNavigateBack = onNavigateBack,
-        onNavigateToEditRule = onNavigateToEditRule,
     )
 }

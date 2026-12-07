@@ -41,16 +41,3 @@ enum class ServerChangesOrder {
             }
     }
 }
-
-data class SetRulesFormCallbacks(
-    val onSetTypeChange: (RuleSetType) -> Unit,
-    val onGamesPerSetChange: (Int) -> Unit,
-    val onGameDeuceChange: (RuleOnGameDeuce) -> Unit,
-    val onSetDeciderChange: (RuleSetDecider) -> Unit,
-    val onPointsPerTiebreakChange: (Int) -> Unit,
-    val onTiebreakDeciderChange: (RuleTiebreakDecider) -> Unit,
-    val onSetsServerChangesOrderChange: (ServerChangesOrder) -> Unit,
-    val onSetsServerChangesQuantityChange: (Int) -> Unit,
-    val onTiebreaksServerChangesOrderChange: (ServerChangesOrder) -> Unit,
-    val onTiebreaksServerChangesQuantityChange: (Int) -> Unit,
-)

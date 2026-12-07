@@ -18,8 +18,8 @@ import com.guimor.tennisumpire.domain.model.preferences.Height
 import com.guimor.tennisumpire.domain.model.preferences.Theme
 import com.guimor.tennisumpire.domain.model.preferences.Weight
 import com.guimor.tennisumpire.data.preferences.UserPreferences
-import com.guimor.tennisumpire.data.preferences.PreferencesEvent
 import com.guimor.tennisumpire.data.preferences.value
+import com.guimor.tennisumpire.feature.settings.SettingsEvent
 import com.guimor.tennisumpire.ui.designsystem.FormDropDownMenuWithSearch
 import com.guimor.tennisumpire.ui.designsystem.FormSingleChoiceSegmentedButtonRow
 import com.guimor.tennisumpire.ui.designsystem.DefaultSpacer
@@ -34,7 +34,7 @@ import com.guimor.tennisumpire.ui.form.SegmentedButtonOption
 @Composable
 fun PreferencesForm(
     uiState: UserPreferences,
-    onEvent: (PreferencesEvent) -> Unit,
+    onEvent: (SettingsEvent) -> Unit,
 ) {
     val languageOptions = AppLanguage.entries.map {
         SegmentedButtonOption(
@@ -94,7 +94,7 @@ fun PreferencesForm(
             label = stringResource(R.string.settings_language),
             onItemSelected = {
                 onEvent(
-                    PreferencesEvent.OnChangeLanguage(
+                    SettingsEvent.OnChangeLanguage(
                         it?.value ?: SYSTEM_DEFAULT_LANGUAGE
                     )
                 )
@@ -122,7 +122,7 @@ fun PreferencesForm(
             icon = paletteIcon,
             selectedOption = uiState.value { it.theme },
             options = themeOptions,
-            onClick = { onEvent(PreferencesEvent.OnChangeTheme(it)) }
+            onClick = { onEvent(SettingsEvent.OnChangeTheme(it)) }
         )
         DefaultSpacer()
         FormSingleChoiceSegmentedButtonRow(
@@ -130,7 +130,7 @@ fun PreferencesForm(
             icon = straightenIcon,
             selectedOption = uiState.value { it.heightFormat },
             options = heightOptions,
-            onClick = { onEvent(PreferencesEvent.OnChangeHeightFormat(it)) }
+            onClick = { onEvent(SettingsEvent.OnChangeHeightFormat(it)) }
         )
         DefaultSpacer()
         FormSingleChoiceSegmentedButtonRow(
@@ -138,7 +138,7 @@ fun PreferencesForm(
             icon = weightIcon,
             selectedOption = uiState.value { it.weightFormat },
             options = weightOptions,
-            onClick = { onEvent(PreferencesEvent.OnChangeWeightFormat(it)) }
+            onClick = { onEvent(SettingsEvent.OnChangeWeightFormat(it)) }
         )
     }
 }

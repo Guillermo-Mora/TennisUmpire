@@ -16,7 +16,6 @@ import com.guimor.tennisumpire.testing.builders.SetRulesBuilder
 import com.guimor.tennisumpire.testing.recording.EffectRecorder
 import com.guimor.tennisumpire.testing.recording.UiMessageRecorder
 import com.guimor.tennisumpire.testing.rules.MainDispatcherRule
-import com.guimor.tennisumpire.ui.effects.UiEffect
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 import com.guimor.tennisumpire.ui.message.UiMessageType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -49,6 +48,7 @@ class EditOrNewRuleViewModelTest {
         val viewModel = createViewModel()
 
         assertEquals(EditOrNewRuleUiState(), viewModel.uiState.value)
+        assertEquals(false, viewModel.uiState.value.isEditing)
     }
 
     @Test
@@ -131,7 +131,7 @@ class EditOrNewRuleViewModelTest {
             runCurrent()
 
             viewModel.onEvent(RuleFormEvent.RuleNameChanged("Fast four"))
-            assertEquals(null, viewModel.onSave())
+            viewModel.onEvent(RuleFormEvent.OnSave)
             advanceUntilIdle()
             runCurrent()
 
@@ -140,7 +140,7 @@ class EditOrNewRuleViewModelTest {
             assertEquals(1, messages.messages.size)
             assertEquals(UiMessageType.SUCCESS, messages.messages.single().type)
             assertEquals(R.string.rule_created, messages.messages.single().text.resourceId)
-            assertEquals(listOf(UiEffect.NavigateBack), effects.effects)
+            assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
         }
 
     @Test
@@ -158,7 +158,7 @@ class EditOrNewRuleViewModelTest {
             repository.failNextInsert(OperationError.AlreadyExists)
 
             viewModel.onEvent(RuleFormEvent.RuleNameChanged("Fast four"))
-            assertEquals(null, viewModel.onSave())
+            viewModel.onEvent(RuleFormEvent.OnSave)
             advanceUntilIdle()
             runCurrent()
 
@@ -197,6 +197,7 @@ class EditOrNewRuleViewModelTest {
             advanceUntilIdle()
 
             val state = viewModel.uiState.value
+            assertEquals(true, state.isEditing)
             assertEquals("My rule", state.ruleName.value)
             assertEquals(RuleSetsQuantityType.FIXED_QUANTITY, state.ruleSetsQuantityType)
             assertEquals(4, state.ruleSetsQuantity)
@@ -222,41 +223,129 @@ class EditOrNewRuleViewModelTest {
             viewModel.onEvent(RuleFormEvent.SetsQuantityChanged(4))
             viewModel.onEvent(RuleFormEvent.DecidingSetChanged(true))
 
-            viewModel.globalSetRulesCallbacks.onSetTypeChange(RuleSetType.GAMES)
-            viewModel.globalSetRulesCallbacks.onGamesPerSetChange(4)
-            viewModel.globalSetRulesCallbacks.onGameDeuceChange(RuleOnGameDeuce.GOLDEN_POINT)
-            viewModel.globalSetRulesCallbacks.onSetDeciderChange(RuleSetDecider.TIEBREAK)
-            viewModel.globalSetRulesCallbacks.onPointsPerTiebreakChange(7)
-            viewModel.globalSetRulesCallbacks.onTiebreakDeciderChange(
-                RuleTiebreakDecider.TWO_POINTS_DIFFERENCE
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnSetTypeChange(RuleSetType.GAMES)
+                )
             )
-            viewModel.globalSetRulesCallbacks.onSetsServerChangesOrderChange(
-                ServerChangesOrder.ONE_THEN_EVERY_QUANTITY
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnGamesPerSetChange(4)
+                )
             )
-            viewModel.globalSetRulesCallbacks.onSetsServerChangesQuantityChange(2)
-            viewModel.globalSetRulesCallbacks.onTiebreaksServerChangesOrderChange(
-                ServerChangesOrder.EVERY_QUANTITY
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnGameDeuceChange(RuleOnGameDeuce.GOLDEN_POINT)
+                )
             )
-            viewModel.globalSetRulesCallbacks.onTiebreaksServerChangesQuantityChange(3)
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnSetDeciderChange(RuleSetDecider.TIEBREAK)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnPointsPerTiebreakChange(7)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnTiebreakDeciderChange(RuleTiebreakDecider.TWO_POINTS_DIFFERENCE)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnSetsServerChangesOrderChange(ServerChangesOrder.ONE_THEN_EVERY_QUANTITY)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnSetsServerChangesQuantityChange(2)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnTiebreaksServerChangesOrderChange(ServerChangesOrder.EVERY_QUANTITY)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnTiebreaksServerChangesQuantityChange(3)
+                )
+            )
 
-            viewModel.decidingSetRulesCallbacks.onSetTypeChange(RuleSetType.GAMES)
-            viewModel.decidingSetRulesCallbacks.onGamesPerSetChange(4)
-            viewModel.decidingSetRulesCallbacks.onGameDeuceChange(RuleOnGameDeuce.GOLDEN_POINT)
-            viewModel.decidingSetRulesCallbacks.onSetDeciderChange(RuleSetDecider.TIEBREAK)
-            viewModel.decidingSetRulesCallbacks.onPointsPerTiebreakChange(10)
-            viewModel.decidingSetRulesCallbacks.onTiebreakDeciderChange(
-                RuleTiebreakDecider.GOLDEN_POINT
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnSetTypeChange(RuleSetType.GAMES)
+                )
             )
-            viewModel.decidingSetRulesCallbacks.onSetsServerChangesOrderChange(
-                ServerChangesOrder.EVERY_QUANTITY
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnGamesPerSetChange(4)
+                )
             )
-            viewModel.decidingSetRulesCallbacks.onSetsServerChangesQuantityChange(1)
-            viewModel.decidingSetRulesCallbacks.onTiebreaksServerChangesOrderChange(
-                ServerChangesOrder.ONE_THEN_EVERY_QUANTITY
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnGameDeuceChange(RuleOnGameDeuce.GOLDEN_POINT)
+                )
             )
-            viewModel.decidingSetRulesCallbacks.onTiebreaksServerChangesQuantityChange(2)
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnSetDeciderChange(RuleSetDecider.TIEBREAK)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnPointsPerTiebreakChange(10)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnTiebreakDeciderChange(RuleTiebreakDecider.GOLDEN_POINT)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnSetsServerChangesOrderChange(ServerChangesOrder.EVERY_QUANTITY)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnSetsServerChangesQuantityChange(1)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnTiebreaksServerChangesOrderChange(ServerChangesOrder.ONE_THEN_EVERY_QUANTITY)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnTiebreaksServerChangesQuantityChange(2)
+                )
+            )
 
-            assertEquals(null, viewModel.onSave())
+            viewModel.onEvent(RuleFormEvent.OnSave)
             advanceUntilIdle()
 
             val savedRule = repository.rules.single()
@@ -286,5 +375,66 @@ class EditOrNewRuleViewModelTest {
             assertEquals(4, savedRule.setsQuantity)
             assertEquals(expectedGlobalSetRules, savedRule.setRules)
             assertEquals(expectedDecidingSetRules, savedRule.decidingSetRules)
+        }
+
+    @Test
+    fun `save with a blank name exposes the first invalid field and does not write`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakeRuleRepository()
+            val viewModel = createViewModel(repository = repository)
+
+            viewModel.onEvent(RuleFormEvent.OnSave)
+
+            val state = viewModel.uiState.value
+            assertEquals(EditOrNewRuleRequestableFieldIDs.RULE_NAME, state.firstInvalidField)
+            assertEquals(1, state.saveAttempt)
+            assertTrue(repository.rules.isEmpty())
+        }
+
+    @Test
+    fun `repeated invalid save increments the save attempt and keeps the field`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            viewModel.onEvent(RuleFormEvent.OnSave)
+
+            assertEquals(2, viewModel.uiState.value.saveAttempt)
+            assertEquals(
+                EditOrNewRuleRequestableFieldIDs.RULE_NAME,
+                viewModel.uiState.value.firstInvalidField
+            )
+        }
+
+    @Test
+    fun `global set rule change stays scoped to the global section`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnGamesPerSetChange(4)
+                )
+            )
+
+            assertEquals(4, viewModel.uiState.value.globalSetRules.gamesPerSet)
+            assertEquals(6, viewModel.uiState.value.decidingSetRules.gamesPerSet)
+        }
+
+    @Test
+    fun `deciding set rule change stays scoped to the deciding section`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnGamesPerSetChange(4)
+                )
+            )
+
+            assertEquals(6, viewModel.uiState.value.globalSetRules.gamesPerSet)
+            assertEquals(4, viewModel.uiState.value.decidingSetRules.gamesPerSet)
         }
 }

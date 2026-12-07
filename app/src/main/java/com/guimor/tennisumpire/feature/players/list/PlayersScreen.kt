@@ -8,26 +8,33 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.data.local.player.Player
+import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.feature.players.components.PlayerListCard
 import com.guimor.tennisumpire.ui.designsystem.textEmptyListAction
 import com.guimor.tennisumpire.ui.icons.person_addIcon
+import kotlinx.coroutines.flow.flowOf
+import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayersScreen(
     players: LazyPagingItems<Player>,
-    viewModel: PlayersViewModel,
+    onEvent: (PlayersEvent) -> Unit,
     onNavigateToEditPlayer: (Int) -> Unit,
     onNavigateToPlayerProfile: (Int) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
@@ -62,12 +69,12 @@ fun PlayersScreen(
                     PlayerListCard(
                         player = player,
                         onClickToggleAddPlayerToFavourites = {
-                            viewModel.toggleAddPlayerToFavourites(
-                                playerUid = player.uid
-                            )
+                            onEvent(PlayersEvent.OnToggleFavourite(playerUid = player.uid))
                         },
                         onClickPlayerProfile = { onNavigateToPlayerProfile(player.uid) },
-                        onClickDeletePlayer = { viewModel.deletePlayer(playerUid = player.uid) },
+                        onClickDeletePlayer = {
+                            onEvent(PlayersEvent.OnDeletePlayer(playerUid = player.uid))
+                        },
                         onClickEditPlayer = { onNavigateToEditPlayer(player.uid) }
                     )
                     //Spacer so on the last registry you can access the actions button. Because
@@ -79,4 +86,36 @@ fun PlayersScreen(
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun PlayersScreenPreview() {
+    val players = flowOf(
+        PagingData.from(
+            listOf(
+                Player(
+                    uid = 1,
+                    firstName = "Nina",
+                    lastName = "Larsson",
+                    birthdate = LocalDate.of(2005, 9, 7),
+                    height = 1.79f,
+                    weight = 67f,
+                    country = Country.COLOMBIA,
+                    gender = null,
+                    dominantHand = null,
+                    backhand = null,
+                    photo = null,
+                )
+            )
+        )
+    ).collectAsLazyPagingItems()
+    PlayersScreen(
+        players = players,
+        onEvent = {},
+        onNavigateToEditPlayer = {},
+        onNavigateToPlayerProfile = {},
+        scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
+    )
 }

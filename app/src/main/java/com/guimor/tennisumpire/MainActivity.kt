@@ -22,9 +22,9 @@ class MainActivity : AppCompatActivity() {
         onAppLaunch(context = this)
         enableEdgeToEdge()
         setContent {
-            val themeState by preferencesDataStoreViewModel.theme.collectAsStateWithLifecycle()
+            val uiState by preferencesDataStoreViewModel.uiState.collectAsStateWithLifecycle()
             TennisUmpireTheme(
-                theme = themeState
+                theme = uiState.theme
             ) {
                 NavigationRoot()
             }

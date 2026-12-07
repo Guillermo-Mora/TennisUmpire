@@ -6,8 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.guimor.tennisumpire.feature.settings.SettingsViewModel
-import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -15,14 +13,12 @@ fun SettingsRoot(
     onNavigateBack: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.userUserPreferences.collectAsStateWithLifecycle()
-    val snackBarHostState = LocalSnackbarHostState.current
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     SettingsScreen(
-        onNavigateBack = onNavigateBack,
-        viewModel = viewModel,
         uiState = uiState,
-        snackBarHostState = snackBarHostState,
+        onEvent = viewModel::onEvent,
+        onNavigateBack = onNavigateBack,
         scrollBehavior = scrollBehavior,
     )
 }

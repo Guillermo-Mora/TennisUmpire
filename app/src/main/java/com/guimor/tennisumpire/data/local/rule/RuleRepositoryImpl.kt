@@ -1,7 +1,6 @@
 package com.guimor.tennisumpire.data.local.rule
 
 import android.database.sqlite.SQLiteConstraintException
-import androidx.paging.PagingSource
 import com.guimor.tennisumpire.domain.operationresult.MutationResult
 import com.guimor.tennisumpire.domain.operationresult.OperationError
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
@@ -10,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 class RuleRepositoryImpl(
     val ruleDao: RuleDao
 ): RuleRepository {
-    override fun getAllRules(): PagingSource<Int, Rule> {
+    override fun getAllRules(): Flow<List<Rule>> {
         return ruleDao.getAllRules()
     }
 

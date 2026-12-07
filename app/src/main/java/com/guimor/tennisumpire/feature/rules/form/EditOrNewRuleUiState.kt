@@ -4,6 +4,9 @@ import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
 import com.guimor.tennisumpire.ui.form.FormFieldData
 
 data class EditOrNewRuleUiState(
+    val isEditing: Boolean = false,
+    val saveAttempt: Int = 0,
+    val firstInvalidField: EditOrNewRuleRequestableFieldIDs? = null,
     //Rules
     val ruleName: FormFieldData = FormFieldData(),
     val ruleSetsQuantityType: RuleSetsQuantityType = RuleSetsQuantityType.BEST_OF,

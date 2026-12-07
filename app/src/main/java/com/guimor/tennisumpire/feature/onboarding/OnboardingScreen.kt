@@ -1,5 +1,6 @@
 package com.guimor.tennisumpire.feature.onboarding
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Scaffold
@@ -25,16 +27,25 @@ import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.feature.onboarding.settings.OnboardingSettingsRoot
 import kotlinx.coroutines.launch
 
+private const val ONBOARDING_PAGE_COUNT = 3
+
 @Composable
 fun OnboardingScreen(
-    uiState: OnboardingUiState,
-    viewModel: OnboardingViewModel,
     onNavigateToMainScreen: () -> Unit,
 ) {
+    //The pager is Compose-only state, so it lives in the screen instead of a ViewModel.
+    val pagerState = rememberPagerState { ONBOARDING_PAGE_COUNT }
     val scope = rememberCoroutineScope()
+    if (pagerState.currentPage >= 1) {
+        BackHandler {
+            scope.launch {
+                pagerState.animateScrollToPage(pagerState.currentPage - 1)
+            }
+        }
+    }
     val goToPage: (Int) -> Unit = { index ->
         scope.launch {
-            uiState.pagerState.animateScrollToPage(viewModel.targetPage(index))
+            pagerState.animateScrollToPage(index.coerceIn(0, ONBOARDING_PAGE_COUNT - 1))
         }
     }
     Box(
@@ -48,7 +59,7 @@ fun OnboardingScreen(
                     .padding(horizontal = 16.dp)
             ) {
                 HorizontalPager(
-                    state = uiState.pagerState,
+                    state = pagerState,
                     modifier = Modifier
                         .fillMaxSize()
                         .weight(
@@ -67,17 +78,15 @@ fun OnboardingScreen(
                     ) {
                         when (page) {
                             0 -> OnboardingScreen1(
-                                onNextPage = { goToPage(uiState.pagerState.currentPage + 1) },
+                                onNextPage = { goToPage(pagerState.currentPage + 1) },
                             )
 
                             1 -> OnboardingScreen2(
-                                onNextPage = { goToPage(uiState.pagerState.currentPage + 1) },
+                                onNextPage = { goToPage(pagerState.currentPage + 1) },
                             )
 
                             else -> OnboardingSettingsRoot(
-                                onNextPage = {
-                                    onNavigateToMainScreen()
-                                }
+                                onNavigateToMainScreen = onNavigateToMainScreen,
                             )
                         }
                     }
@@ -92,9 +101,9 @@ fun OnboardingScreen(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.Bottom
                 ) {
-                    repeat(uiState.pagerState.pageCount) {
+                    repeat(ONBOARDING_PAGE_COUNT) {
                         val color =
-                            if (uiState.pagerState.currentPage == it) colorScheme.primary
+                            if (pagerState.currentPage == it) colorScheme.primary
                             else colorScheme.surfaceContainerHighest
                         Box(
                             modifier = Modifier

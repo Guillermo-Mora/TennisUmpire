@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
@@ -29,6 +28,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.feature.players.components.PlayerTitleCard
+import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.designsystem.OperationSnackBarHost
 import com.guimor.tennisumpire.ui.designsystem.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.designsystem.TitleCustomTopAppBar
@@ -44,11 +44,10 @@ import com.guimor.tennisumpire.feature.players.profile.tabs.statistics.Statistic
 @Composable
 fun PlayerProfileScreen(
     uiState: PlayerProfileUiState,
-    viewModel: PlayerProfileViewModel,
-    snackBarHostState: SnackbarHostState,
+    onEvent: (PlayerProfileEvent) -> Unit,
     onNavigateBack: () -> Unit,
-    onNavigateToEditPlayer: (playerUid: Int) -> Unit,
 ) {
+    val snackBarHostState = LocalSnackbarHostState.current
     val navigationState = rememberNavigationState(
         startRoute = NavRoutesPlayerProfile.Details,
         topLevelRoutes = setOf(
@@ -85,9 +84,11 @@ fun PlayerProfileScreen(
                 titleContent = {
                     PlayerTitleCard(
                         player = uiState.player,
-                        onClickToggleAddPlayerToFavourites = { viewModel.toggleAddPlayerToFavourites() },
-                        onClickEditPlayer = { onNavigateToEditPlayer(viewModel.playerUid) },
-                        onClickDeletePlayer = { viewModel.deletePlayer() },
+                        onClickToggleAddPlayerToFavourites = {
+                            onEvent(PlayerProfileEvent.OnToggleFavourite)
+                        },
+                        onClickEditPlayer = { onEvent(PlayerProfileEvent.OnEditPlayer) },
+                        onClickDeletePlayer = { onEvent(PlayerProfileEvent.OnDeletePlayer) },
                     )
                 },
                 navigationIcon = {

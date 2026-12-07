@@ -12,6 +12,9 @@ import com.guimor.tennisumpire.ui.form.FormFieldDataType
 import java.time.LocalDate
 
 data class EditOrNewPlayerUiState(
+    val isEditing: Boolean = false,
+    val saveAttempt: Int = 0,
+    val firstInvalidField: EditOrNewPlayerRequestableFieldIDs? = null,
     val oldPlayerEditPhotoUri: Uri? = null,
     val playerFirstName: FormFieldData = FormFieldData(),
     val playerLastName: FormFieldData = FormFieldData(),

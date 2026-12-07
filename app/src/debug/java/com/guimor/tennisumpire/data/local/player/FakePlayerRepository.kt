@@ -10,7 +10,9 @@ import com.guimor.tennisumpire.domain.operationresult.MutationResult
 import com.guimor.tennisumpire.domain.operationresult.OperationError
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import java.time.LocalDate
 
 /**
@@ -22,12 +24,12 @@ import java.time.LocalDate
 class FakePlayerRepository(
     players: List<Player> = defaultPlayers(),
 ) : PlayerRepository {
-    private val storedPlayers = players.toMutableList()
+    private val storedPlayers = MutableStateFlow(players)
     private val insertResults = ArrayDeque<MutationResult>()
     private val editResults = ArrayDeque<MutationResult>()
     private val deleteResults = ArrayDeque<MutationResult>()
 
-    val players: List<Player> get() = storedPlayers.toList()
+    val players: List<Player> get() = storedPlayers.value
 
     fun enqueueInsertResult(result: MutationResult) {
         insertResults.addLast(result)
@@ -54,7 +56,7 @@ class FakePlayerRepository(
     }
 
     override fun getAllPlayers(): PagingSource<Int, Player> {
-        val snapshot = storedPlayers.toList()
+        val snapshot = storedPlayers.value
         return object : PagingSource<Int, Player>() {
             override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Player> =
                 LoadResult.Page(
@@ -70,8 +72,9 @@ class FakePlayerRepository(
     override suspend fun insertPlayer(player: Player): MutationResult {
         val result = insertResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
         if (result is OperationResult.Success) {
-            storedPlayers += if (player.uid == 0) {
-                player.copy(uid = (storedPlayers.maxOfOrNull { it.uid } ?: 0) + 1)
+            val current = storedPlayers.value
+            storedPlayers.value = current + if (player.uid == 0) {
+                player.copy(uid = (current.maxOfOrNull { it.uid } ?: 0) + 1)
             } else {
                 player
             }
@@ -80,21 +83,20 @@ class FakePlayerRepository(
     }
 
     override suspend fun getPlayer(playerUid: Int): Player =
-        storedPlayers.firstOrNull { it.uid == playerUid }
-            ?: storedPlayers.firstOrNull()
+        storedPlayers.value.firstOrNull { it.uid == playerUid }
+            ?: storedPlayers.value.firstOrNull()
             ?: defaultPlayers().first()
 
-    override fun getPlayerFlow(playerUid: Int): Flow<Player?> {
-        val player = storedPlayers.firstOrNull { it.uid == playerUid }
-            ?: storedPlayers.firstOrNull()
+    override fun getPlayerFlow(playerUid: Int): Flow<Player?> = storedPlayers.map { players ->
+        players.firstOrNull { it.uid == playerUid }
+            ?: players.firstOrNull()
             ?: defaultPlayers().first()
-        return flowOf(player)
     }
 
     override suspend fun deletePlayer(playerUid: Int): MutationResult {
         val result = deleteResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
         if (result is OperationResult.Success) {
-            storedPlayers.removeAll { it.uid == playerUid }
+            storedPlayers.value = storedPlayers.value.filterNot { it.uid == playerUid }
         }
         return result
     }
@@ -102,17 +104,28 @@ class FakePlayerRepository(
     override suspend fun editPlayer(player: Player): MutationResult {
         val result = editResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
         if (result is OperationResult.Success) {
-            val index = storedPlayers.indexOfFirst { it.uid == player.uid }
-            if (index >= 0) {
-                storedPlayers[index] = player
+            val current = storedPlayers.value
+            val index = current.indexOfFirst { it.uid == player.uid }
+            storedPlayers.value = if (index >= 0) {
+                current.toMutableList().also { it[index] = player }
             } else {
-                storedPlayers += player
+                current + player
             }
         }
         return result
     }
 
-    override suspend fun toggleAddPlayerToFavourites(playerUid: Int) {}
+    override suspend fun toggleAddPlayerToFavourites(playerUid: Int) {
+        storedPlayers.update { players ->
+            players.map { player ->
+                if (player.uid == playerUid) {
+                    player.copy(favourite = !player.favourite)
+                } else {
+                    player
+                }
+            }
+        }
+    }
 
     companion object {
         fun defaultPlayers(): List<Player> = listOf(

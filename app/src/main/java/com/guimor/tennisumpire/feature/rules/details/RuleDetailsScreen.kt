@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,6 +16,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.feature.rules.components.RuleDetailsCard
 import com.guimor.tennisumpire.feature.rules.components.RuleTitleCard
+import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.designsystem.OperationSnackBarHost
 import com.guimor.tennisumpire.ui.designsystem.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.designsystem.TitleCustomTopAppBar
@@ -25,22 +25,23 @@ import com.guimor.tennisumpire.ui.designsystem.TitleCustomTopAppBar
 @Composable
 fun RuleDetailsScreen(
     uiState: RuleDetailsUiState,
-    viewModel: RuleDetailsViewModel,
+    onEvent: (RuleDetailsEvent) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
-    snackBarHostState: SnackbarHostState,
     onNavigateBack: () -> Unit,
-    onNavigateToEditRule: (ruleUid: Int) -> Unit,
 ) {
+    val snackBarHostState = LocalSnackbarHostState.current
     Scaffold(
         topBar = {
             TitleCustomTopAppBar(
                 titleContent = {
                     RuleTitleCard(
                         ruleName = uiState.rule?.name,
-                        onClickToggleAddRuleToFavourites = { viewModel.toggleAddRuleToFavourites() },
+                        onClickToggleAddRuleToFavourites = {
+                            onEvent(RuleDetailsEvent.OnToggleFavourite)
+                        },
                         isFavourite = uiState.rule?.favourite,
-                        onClickEditRule = { onNavigateToEditRule(uiState.rule?.uid ?: 0) },
-                        onClickDeleteRule = { viewModel.deleteRule(uiState.rule?.uid ?: 0) },
+                        onClickEditRule = { onEvent(RuleDetailsEvent.OnEditRule) },
+                        onClickDeleteRule = { onEvent(RuleDetailsEvent.OnDeleteRule) },
                     )
                 },
                 navigationIcon = { NavigateBackIconButton { onNavigateBack() } },

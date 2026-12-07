@@ -13,7 +13,6 @@ import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
-import com.guimor.tennisumpire.ui.effects.UiEffect
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
 import com.guimor.tennisumpire.ui.form.FormFieldData
 import com.guimor.tennisumpire.ui.form.FormFieldDataType
@@ -44,9 +43,9 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
     @Assisted private val playerUid: Int? = null
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<EditOrNewPlayerUiState> =
-        MutableStateFlow(EditOrNewPlayerUiState())
+        MutableStateFlow(EditOrNewPlayerUiState(isEditing = playerUid != null))
     val uiState: StateFlow<EditOrNewPlayerUiState> = _uiState.asStateFlow()
-    private val uiEffects = UiEffectChannel()
+    private val uiEffects = UiEffectChannel<PlayerFormEffect>()
     val effects = uiEffects.effects
     private val debounceValidatePlayerFirstName = validationDebounce { validatePlayerFirstName() }
     private val debounceValidatePlayerLastName = validationDebounce { validatePlayerLastName() }
@@ -65,10 +64,12 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
             is PlayerFormEvent.DominantHandChanged -> setPlayerDominantHand(event.value)
             is PlayerFormEvent.BackhandChanged -> setPlayerBackhand(event.value)
             is PlayerFormEvent.PhotoChanged -> setPlayerPhoto(event.value)
+            PlayerFormEvent.OnSave -> save()
+            PlayerFormEvent.OnBackPressed -> uiEffects.send(PlayerFormEffect.NavigateBack)
         }
     }
 
-    fun onSave(): EditOrNewPlayerRequestableFieldIDs? {
+    private fun save() {
         var firstErrorFieldID: EditOrNewPlayerRequestableFieldIDs? = null
         if (validatePlayerFirstName() && firstErrorFieldID == null)
             firstErrorFieldID = EditOrNewPlayerRequestableFieldIDs.FIRST_NAME
@@ -79,9 +80,14 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
         if (validatePlayerWeight() && firstErrorFieldID == null)
             firstErrorFieldID = EditOrNewPlayerRequestableFieldIDs.WEIGHT
 
-        if (firstErrorFieldID != null) return firstErrorFieldID
+        _uiState.update { state ->
+            state.copy(
+                saveAttempt = state.saveAttempt + 1,
+                firstInvalidField = firstErrorFieldID
+            )
+        }
+        if (firstErrorFieldID != null) return
         savePlayer()
-        return null
     }
 
     private fun savePlayer() {
@@ -126,7 +132,7 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
                             name = playerAbbreviatedName
                         )
                     )
-                    uiEffects.send(UiEffect.NavigateBack)
+                    uiEffects.send(PlayerFormEffect.NavigateBack)
                 }
 
                 is OperationResult.Failure -> {

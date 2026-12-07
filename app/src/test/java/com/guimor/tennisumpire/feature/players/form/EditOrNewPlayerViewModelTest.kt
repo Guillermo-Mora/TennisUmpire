@@ -20,7 +20,6 @@ import com.guimor.tennisumpire.testing.fakes.FakePreferencesDataStore
 import com.guimor.tennisumpire.testing.recording.EffectRecorder
 import com.guimor.tennisumpire.testing.recording.UiMessageRecorder
 import com.guimor.tennisumpire.testing.rules.MainDispatcherRule
-import com.guimor.tennisumpire.ui.effects.UiEffect
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 import com.guimor.tennisumpire.ui.message.UiMessageType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -77,6 +76,7 @@ class EditOrNewPlayerViewModelTest {
         val viewModel = createViewModel()
 
         assertEquals(EditOrNewPlayerUiState(), viewModel.uiState.value)
+        assertEquals(false, viewModel.uiState.value.isEditing)
     }
 
     @Test
@@ -200,32 +200,62 @@ class EditOrNewPlayerViewModelTest {
         }
 
     @Test
-    fun `onSave returns FIRST_NAME when the required fields are empty`() =
+    fun `save without required fields exposes the first invalid field and does not write`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakePlayerRepository()
+            val viewModel = createViewModel(repository = repository)
+
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+
+            val state = viewModel.uiState.value
+            assertEquals(EditOrNewPlayerRequestableFieldIDs.FIRST_NAME, state.firstInvalidField)
+            assertEquals(1, state.saveAttempt)
+            assertEquals(ValidationError.IS_REQUIRED, state.playerFirstName.error)
+            assertEquals(2, repository.players.size)
+        }
+
+    @Test
+    fun `repeated invalid save increments the save attempt and keeps the field`() =
         runTest(mainDispatcherRule.testDispatcher) {
             val viewModel = createViewModel()
 
-            assertEquals(EditOrNewPlayerRequestableFieldIDs.FIRST_NAME, viewModel.onSave())
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+
+            assertEquals(2, viewModel.uiState.value.saveAttempt)
             assertEquals(
-                ValidationError.IS_REQUIRED,
-                viewModel.uiState.value.playerFirstName.error
+                EditOrNewPlayerRequestableFieldIDs.FIRST_NAME,
+                viewModel.uiState.value.firstInvalidField
             )
         }
 
     @Test
-    fun `onSave returns the first invalid field in form order`() =
+    fun `save exposes the first invalid field in form order`() =
         runTest(mainDispatcherRule.testDispatcher) {
             val viewModel = createViewModel()
 
             viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
-            assertEquals(EditOrNewPlayerRequestableFieldIDs.LAST_NAME, viewModel.onSave())
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            assertEquals(
+                EditOrNewPlayerRequestableFieldIDs.LAST_NAME,
+                viewModel.uiState.value.firstInvalidField
+            )
 
             viewModel.onEvent(PlayerFormEvent.LastNameChanged("García"))
             viewModel.onEvent(PlayerFormEvent.HeightChanged("0"))
-            assertEquals(EditOrNewPlayerRequestableFieldIDs.HEIGHT, viewModel.onSave())
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            assertEquals(
+                EditOrNewPlayerRequestableFieldIDs.HEIGHT,
+                viewModel.uiState.value.firstInvalidField
+            )
 
             viewModel.onEvent(PlayerFormEvent.HeightChanged("183"))
             viewModel.onEvent(PlayerFormEvent.WeightChanged("-1"))
-            assertEquals(EditOrNewPlayerRequestableFieldIDs.WEIGHT, viewModel.onSave())
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            assertEquals(
+                EditOrNewPlayerRequestableFieldIDs.WEIGHT,
+                viewModel.uiState.value.firstInvalidField
+            )
         }
 
     @Test
@@ -243,17 +273,18 @@ class EditOrNewPlayerViewModelTest {
 
             viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
             viewModel.onEvent(PlayerFormEvent.LastNameChanged("García"))
-            assertNull(viewModel.onSave())
+            viewModel.onEvent(PlayerFormEvent.OnSave)
             advanceUntilIdle()
             runCurrent()
 
             assertEquals(3, repository.players.size)
             assertEquals("Ana", repository.players.last().firstName)
+            assertEquals(null, viewModel.uiState.value.firstInvalidField)
             assertEquals(1, messages.messages.size)
             assertEquals(UiMessageType.SUCCESS, messages.messages.single().type)
             assertEquals(R.string.player_created, messages.messages.single().text.resourceId)
             assertEquals(listOf("A. García"), messages.messages.single().text.args)
-            assertEquals(listOf(UiEffect.NavigateBack), effects.effects)
+            assertEquals(listOf(PlayerFormEffect.NavigateBack), effects.effects)
         }
 
     @Test
@@ -270,7 +301,7 @@ class EditOrNewPlayerViewModelTest {
             viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
             viewModel.onEvent(PlayerFormEvent.LastNameChanged("García"))
             viewModel.onEvent(PlayerFormEvent.PhotoChanged(uri))
-            assertNull(viewModel.onSave())
+            viewModel.onEvent(PlayerFormEvent.OnSave)
             advanceUntilIdle()
 
             assertEquals(listOf(uri), photoStore.persistedPhotos)
@@ -299,7 +330,7 @@ class EditOrNewPlayerViewModelTest {
             advanceUntilIdle()
             val messages = UiMessageRecorder(messageManager, backgroundScope)
 
-            assertNull(viewModel.onSave())
+            viewModel.onEvent(PlayerFormEvent.OnSave)
             advanceUntilIdle()
             runCurrent()
 
@@ -326,7 +357,7 @@ class EditOrNewPlayerViewModelTest {
 
             viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
             viewModel.onEvent(PlayerFormEvent.LastNameChanged("García"))
-            assertNull(viewModel.onSave())
+            viewModel.onEvent(PlayerFormEvent.OnSave)
             advanceUntilIdle()
             runCurrent()
 
@@ -356,7 +387,7 @@ class EditOrNewPlayerViewModelTest {
             viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
             viewModel.onEvent(PlayerFormEvent.LastNameChanged("García"))
             viewModel.onEvent(PlayerFormEvent.PhotoChanged(Uri.parse("content://test/photo")))
-            assertNull(viewModel.onSave())
+            viewModel.onEvent(PlayerFormEvent.OnSave)
             advanceUntilIdle()
             runCurrent()
 
@@ -392,6 +423,7 @@ class EditOrNewPlayerViewModelTest {
             advanceUntilIdle()
 
             val state = viewModel.uiState.value
+            assertEquals(true, state.isEditing)
             assertEquals("Ned", state.playerFirstName.value)
             assertEquals("Kelly", state.playerLastName.value)
             assertEquals(player.birthdate, state.playerBirthdate.value)
@@ -467,7 +499,7 @@ class EditOrNewPlayerViewModelTest {
             viewModel.onEvent(PlayerFormEvent.LastNameChanged("García"))
             viewModel.onEvent(PlayerFormEvent.HeightChanged("1.85"))
             viewModel.onEvent(PlayerFormEvent.WeightChanged("72,5"))
-            assertNull(viewModel.onSave())
+            viewModel.onEvent(PlayerFormEvent.OnSave)
             advanceUntilIdle()
 
             val player = repository.players.last()
@@ -492,7 +524,7 @@ class EditOrNewPlayerViewModelTest {
             viewModel.onEvent(PlayerFormEvent.LastNameChanged("García"))
             viewModel.onEvent(PlayerFormEvent.HeightChanged("6,01"))
             viewModel.onEvent(PlayerFormEvent.WeightChanged("125.23"))
-            assertNull(viewModel.onSave())
+            viewModel.onEvent(PlayerFormEvent.OnSave)
             advanceUntilIdle()
 
             val player = repository.players.last()

@@ -13,45 +13,48 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.ui.designsystem.BigSpacer
 import com.guimor.tennisumpire.ui.designsystem.DefaultSpacer
+import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.designsystem.MainTopAppBar
 import com.guimor.tennisumpire.ui.designsystem.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.designsystem.OperationSnackBarHost
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditOrNewRuleScreen(
     uiState: EditOrNewRuleUiState,
-    title: String,
-    buttonText: String,
     scrollBehavior: TopAppBarScrollBehavior,
-    snackBarHostState: SnackbarHostState,
-    globalSetRulesCallbacks: SetRulesFormCallbacks,
-    decidingSetRulesCallbacks: SetRulesFormCallbacks,
     onEvent: (RuleFormEvent) -> Unit,
-    onSave: () -> EditOrNewRuleRequestableFieldIDs?,
     onNavigateBack: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
+    val snackBarHostState = LocalSnackbarHostState.current
     val ruleNameRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(uiState.saveAttempt) {
+        when (uiState.firstInvalidField) {
+            EditOrNewRuleRequestableFieldIDs.RULE_NAME -> ruleNameRequester.bringIntoView()
+            null -> Unit
+        }
+    }
     Scaffold(
         snackbarHost = {
             OperationSnackBarHost(snackBarHostState = snackBarHostState)
         },
         topBar = {
             MainTopAppBar(
-                title = title,
+                title = stringResource(
+                    if (uiState.isEditing) R.string.rule_edit else R.string.new_rule
+                ),
                 navigationIcon = {
                     NavigateBackIconButton(onNavigateBack = {
                         onNavigateBack()
@@ -91,32 +94,28 @@ fun EditOrNewRuleScreen(
                 SetsSection(
                     isDecidingSet = false,
                     setRules = uiState.globalSetRules,
-                    callbacks = globalSetRulesCallbacks,
+                    onEvent = { onEvent(RuleFormEvent.OnSetRulesChange(SetRulesSection.GLOBAL, it)) },
                 )
                 HorizontalDivider()
                 DecidingSetSection(
                     uiState = uiState,
                     onEvent = onEvent,
-                    decidingSetRulesCallbacks = decidingSetRulesCallbacks,
+                    onSetRulesChange = {
+                        onEvent(RuleFormEvent.OnSetRulesChange(SetRulesSection.DECIDING, it))
+                    },
                 )
                 BigSpacer()
                 Button(
-                    onClick = {
-                        val firstError = onSave()
-                        when (firstError) {
-                            EditOrNewRuleRequestableFieldIDs.RULE_NAME -> {
-                                scope.launch { ruleNameRequester.bringIntoView() }
-                            }
-
-                            else -> {}
-                        }
-                    }
+                    onClick = { onEvent(RuleFormEvent.OnSave) }
                 ) {
-                    Text(buttonText)
+                    Text(
+                        stringResource(
+                            if (uiState.isEditing) R.string.save_changes else R.string.rule_create
+                        )
+                    )
                 }
                 DefaultSpacer()
             }
         }
     }
 }
-

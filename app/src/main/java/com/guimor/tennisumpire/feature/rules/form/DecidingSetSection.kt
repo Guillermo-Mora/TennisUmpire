@@ -12,7 +12,7 @@ import com.guimor.tennisumpire.ui.designsystem.FormSwitch
 fun DecidingSetSection(
     uiState: EditOrNewRuleUiState,
     onEvent: (RuleFormEvent) -> Unit,
-    decidingSetRulesCallbacks: SetRulesFormCallbacks,
+    onSetRulesChange: (SetRulesEvent) -> Unit,
 ) {
     RuleSection {
         DefaultSpacer()
@@ -32,7 +32,7 @@ fun DecidingSetSection(
         SetsSection(
             isDecidingSet = true,
             setRules = uiState.decidingSetRules,
-            callbacks = decidingSetRulesCallbacks,
+            onEvent = onSetRulesChange,
         )
         HorizontalDivider()
     }

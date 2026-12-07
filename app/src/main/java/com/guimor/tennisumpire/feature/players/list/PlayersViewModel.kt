@@ -6,9 +6,10 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.data.local.player.PlayerRepository
+import com.guimor.tennisumpire.domain.operationresult.OperationResult
+import com.guimor.tennisumpire.ui.effects.UiEffectChannel
 import com.guimor.tennisumpire.ui.message.EntityType
 import com.guimor.tennisumpire.ui.message.OperationAction
 import com.guimor.tennisumpire.ui.message.OperationMessages
@@ -23,19 +24,37 @@ class PlayersViewModel @Inject constructor(
     private val playerRepository: PlayerRepository,
     private val uiMessageManager: UiMessageManager,
 ) : ViewModel() {
+    /**
+     * Players are an unbounded collection, so they keep the paging stream. The screen receives
+     * the resulting `LazyPagingItems` as a declared UI exception.
+     */
     val players: Flow<PagingData<Player>> = Pager(
-        config = PagingConfig(pageSize = 50) )
-    { playerRepository.getAllPlayers() }
+        config = PagingConfig(pageSize = 50)
+    ) { playerRepository.getAllPlayers() }
         .flow
         .cachedIn(viewModelScope)
 
-    fun toggleAddPlayerToFavourites(playerUid: Int) {
+    private val uiEffects = UiEffectChannel<PlayersEffect>()
+    val effects = uiEffects.effects
+
+    fun onEvent(event: PlayersEvent) {
+        when (event) {
+            is PlayersEvent.OnDeletePlayer -> deletePlayer(playerUid = event.playerUid)
+            is PlayersEvent.OnToggleFavourite -> toggleAddPlayerToFavourites(
+                playerUid = event.playerUid
+            )
+
+            PlayersEvent.OnBackPressed -> uiEffects.send(PlayersEffect.NavigateBack)
+        }
+    }
+
+    private fun toggleAddPlayerToFavourites(playerUid: Int) {
         viewModelScope.launch {
             playerRepository.toggleAddPlayerToFavourites(playerUid)
         }
     }
 
-    fun deletePlayer(playerUid: Int) {
+    private fun deletePlayer(playerUid: Int) {
         viewModelScope.launch {
             val playerAbbreviatedName = playerRepository.getPlayer(playerUid).let {
                 "${it.firstName.first().uppercase()}. ${it.lastName}"
@@ -60,4 +79,3 @@ class PlayersViewModel @Inject constructor(
         }
     }
 }
-

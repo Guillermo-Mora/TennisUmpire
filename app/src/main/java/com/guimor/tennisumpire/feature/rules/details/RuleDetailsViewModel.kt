@@ -2,9 +2,8 @@ package com.guimor.tennisumpire.feature.rules.details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.data.local.rule.RuleRepository
-import com.guimor.tennisumpire.ui.effects.UiEffect
+import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
 import com.guimor.tennisumpire.ui.message.EntityType
 import com.guimor.tennisumpire.ui.message.OperationAction
@@ -14,9 +13,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -24,32 +22,36 @@ import kotlinx.coroutines.launch
 class RuleDetailsViewModel @AssistedInject constructor(
     private val ruleRepository: RuleRepository,
     private val uiMessageManager: UiMessageManager,
-    @Assisted val ruleUid: Int
-): ViewModel() {
-    private val _uiState = MutableStateFlow(RuleDetailsUiState())
-    private val uiEffects = UiEffectChannel()
-    val effects = uiEffects.effects
-    private val _rule = ruleRepository.getRuleFlow(ruleUid)
+    @Assisted private val ruleUid: Int
+) : ViewModel() {
+    val uiState = ruleRepository.getRuleFlow(ruleUid)
+        .map { rule -> RuleDetailsUiState(ruleUid = ruleUid, rule = rule) }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(),
-            initialValue = null
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = RuleDetailsUiState(ruleUid = ruleUid)
         )
-    val uiState = combine(_uiState, _rule) { uiState, rule ->
-        uiState.copy(
-            rule = rule
-        )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = RuleDetailsUiState()
-    )
 
-    fun toggleAddRuleToFavourites() {
+    private val uiEffects = UiEffectChannel<RuleDetailsEffect>()
+    val effects = uiEffects.effects
+
+    fun onEvent(event: RuleDetailsEvent) {
+        when (event) {
+            RuleDetailsEvent.OnToggleFavourite -> toggleAddRuleToFavourites()
+            RuleDetailsEvent.OnDeleteRule -> deleteRule()
+            RuleDetailsEvent.OnEditRule -> uiEffects.send(
+                RuleDetailsEffect.NavigateToEditRule(ruleUid = ruleUid)
+            )
+
+            RuleDetailsEvent.OnBackPressed -> uiEffects.send(RuleDetailsEffect.NavigateBack)
+        }
+    }
+
+    private fun toggleAddRuleToFavourites() {
         viewModelScope.launch { ruleRepository.toggleAddRulesToFavourites(ruleUid) }
     }
 
-    fun deleteRule(ruleUid: Int) {
+    private fun deleteRule() {
         viewModelScope.launch {
             val ruleName = ruleRepository.getRule(ruleUid).name
             when (val result = ruleRepository.deleteRule(ruleUid)) {
@@ -61,7 +63,7 @@ class RuleDetailsViewModel @AssistedInject constructor(
                             name = ruleName
                         )
                     )
-                    uiEffects.send(UiEffect.NavigateBack)
+                    uiEffects.send(RuleDetailsEffect.NavigateBack)
                 }
 
                 is OperationResult.Failure -> uiMessageManager.show(

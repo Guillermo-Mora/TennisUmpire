@@ -9,7 +9,7 @@ import java.time.LocalDate
 
 /**
  * Everything the player form can ask the ViewModel to do while the user edits the form.
- * Saving is a command that returns a result, so it is exposed as `onSave` instead of an event.
+ * Saving is an event too: the outcome lives in the state.
  */
 sealed interface PlayerFormEvent {
     data class FirstNameChanged(val value: String) : PlayerFormEvent
@@ -22,4 +22,6 @@ sealed interface PlayerFormEvent {
     data class DominantHandChanged(val value: PlayerDominantHand) : PlayerFormEvent
     data class BackhandChanged(val value: PlayerBackhand) : PlayerFormEvent
     data class PhotoChanged(val value: Uri?) : PlayerFormEvent
+    data object OnSave : PlayerFormEvent
+    data object OnBackPressed : PlayerFormEvent
 }

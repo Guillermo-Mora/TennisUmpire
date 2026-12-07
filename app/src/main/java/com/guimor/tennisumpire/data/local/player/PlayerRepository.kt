@@ -4,6 +4,10 @@ import androidx.paging.PagingSource
 import com.guimor.tennisumpire.domain.operationresult.MutationResult
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Players are an unbounded collection, so the list is exposed as a paging source. Bounded
+ * catalogs such as rules expose a complete `Flow<List<T>>` instead.
+ */
 interface PlayerRepository {
     fun getAllPlayers(): PagingSource<Int, Player>
     suspend fun insertPlayer(player: Player): MutationResult

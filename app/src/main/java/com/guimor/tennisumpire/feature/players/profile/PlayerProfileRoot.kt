@@ -4,10 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
-import com.guimor.tennisumpire.ui.effects.UiEffect
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
 @Composable
 fun PlayerProfileRoot(
@@ -20,20 +18,19 @@ fun PlayerProfileRoot(
     > { it.create(playerUid) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackBarHostState = LocalSnackbarHostState.current
-    BackHandler { onNavigateBack() }
+    BackHandler { viewModel.onEvent(PlayerProfileEvent.OnBackPressed) }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                UiEffect.NavigateBack -> onNavigateBack()
+                PlayerProfileEffect.NavigateBack -> onNavigateBack()
+                is PlayerProfileEffect.NavigateToEditPlayer ->
+                    onNavigateToEditPlayer(effect.playerUid)
             }
         }
     }
     PlayerProfileScreen(
         uiState = uiState,
-        viewModel = viewModel,
-        snackBarHostState = snackBarHostState,
+        onEvent = viewModel::onEvent,
         onNavigateBack = onNavigateBack,
-        onNavigateToEditPlayer = onNavigateToEditPlayer,
     )
 }

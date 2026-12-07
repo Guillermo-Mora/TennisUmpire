@@ -20,7 +20,7 @@ class RecordersTest {
         val eventRecorder = EventRecorder<String>()
         val messageManager = UiMessageManager()
         val messageRecorder = UiMessageRecorder(messageManager, backgroundScope)
-        val effectChannel = UiEffectChannel()
+        val effectChannel = UiEffectChannel<UiEffect>()
         val effectRecorder = EffectRecorder(effectChannel.effects, backgroundScope)
         runCurrent()
 
