@@ -51,7 +51,7 @@
 
 - Limitar el máximo de sets al crear/editar rules a 9. Esto es suficientemente flexible y no da problemas. En cuanto a los puntos de tiebreaks, limitarlo hasta 50 en vez del 21 actual. [Hecho]
 
-- Mirar si debería de migrar los iconos que tengo actualmente a resources drawable por temas de rendimiento o si es posible si quiera.
+- Mirar si debería de migrar los iconos que tengo actualmente a resources drawable por temas de rendimiento o si es posible si quiera. [Hecho]
 
 - Las pantallas de jugadores y de normas, tendrán buscador por nombre. El tema de filtros, es algo que me podría plantear para añadir más adelante. Igualmente, todas tendrán un filtro de filtrar sólo por favoritos, de manera que se vean los favoritos sólo. O quizás sería mejor poder ordenar por favoritos primero, aún no se como hacer esto la verdad.
 
