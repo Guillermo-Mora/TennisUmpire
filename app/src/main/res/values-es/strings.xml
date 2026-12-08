@@ -435,6 +435,8 @@
     <string name="tap_to_add_player">Toca el botón + para añadir un jugador</string>
     <string name="no_rules_yet">Aún no hay reglas</string>
     <string name="tap_to_add_rule">Toca el botón + para añadir una regla</string>
+    <string name="no_players_found">No se encontraron jugadores</string>
+    <string name="no_rules_found">No se encontraron reglas</string>
     //Photo dialog
     <string name="add_photo_title">Añadir una foto</string>
     <string name="select_from_gallery">Seleccionar de la galería</string>
@@ -455,6 +457,8 @@
     <string name="content_description_close_message">Cerrar mensaje</string>
     <string name="content_description_select_date">Seleccionar fecha</string>
     <string name="content_description_search">Buscar</string>
+    <string name="content_description_clear_search">Borrar búsqueda</string>
+    <string name="content_description_filter">Filtrar</string>
     <string name="content_description_select_none">Seleccionar ninguno</string>
     <string name="content_description_remove">Eliminar</string>
     <string name="content_description_add">Añadir</string>

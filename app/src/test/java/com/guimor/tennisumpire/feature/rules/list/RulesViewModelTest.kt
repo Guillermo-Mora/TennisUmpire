@@ -45,6 +45,101 @@ class RulesViewModelTest {
         }
 
     @Test
+    fun `search query filters the rules state by name`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val tiebreak = RuleBuilder().withUid(1).withName("Tiebreak rule").build()
+            val advantage = RuleBuilder().withUid(2).withName("Advantage rule").build()
+            val viewModel = createViewModel(
+                FakeRuleRepository(rules = listOf(tiebreak, advantage))
+            )
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            runCurrent()
+
+            viewModel.onEvent(RulesEvent.OnSearchQueryChange("tie break"))
+            runCurrent()
+
+            assertEquals("tie break", viewModel.uiState.value.query)
+            assertEquals(listOf(tiebreak), viewModel.uiState.value.rules)
+        }
+
+    @Test
+    fun `rule filtering ignores case and accents`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val jose = RuleBuilder().withUid(1).withName("José rule").build()
+            val other = RuleBuilder().withUid(2).withName("Other rule").build()
+            val viewModel = createViewModel(FakeRuleRepository(rules = listOf(jose, other)))
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            runCurrent()
+
+            viewModel.onEvent(RulesEvent.OnSearchQueryChange("JOSE"))
+            runCurrent()
+
+            assertEquals(listOf(jose), viewModel.uiState.value.rules)
+        }
+
+    @Test
+    fun `blank query restores the complete rules list`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rules = listOf(
+                RuleBuilder().withUid(1).withName("Tiebreak rule").build(),
+                RuleBuilder().withUid(2).withName("Advantage rule").build(),
+            )
+            val viewModel = createViewModel(FakeRuleRepository(rules = rules))
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            runCurrent()
+
+            viewModel.onEvent(RulesEvent.OnSearchQueryChange("tiebreak"))
+            runCurrent()
+            assertEquals(1, viewModel.uiState.value.rules.size)
+
+            viewModel.onEvent(RulesEvent.OnSearchQueryChange(""))
+            runCurrent()
+
+            assertEquals(rules, viewModel.uiState.value.rules)
+        }
+
+    @Test
+    fun `favourite event still targets the filtered rule`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val tiebreak = RuleBuilder().withUid(1)
+                .withName("Tiebreak rule")
+                .withFavourite(false)
+                .build()
+            val advantage = RuleBuilder().withUid(2).withName("Advantage rule").build()
+            val repository = FakeRuleRepository(rules = listOf(tiebreak, advantage))
+            val viewModel = createViewModel(repository)
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            runCurrent()
+
+            viewModel.onEvent(RulesEvent.OnSearchQueryChange("tiebreak"))
+            runCurrent()
+            viewModel.onEvent(RulesEvent.OnToggleFavourite(tiebreak.uid))
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.rules.single().favourite)
+            assertEquals(listOf(tiebreak.copy(favourite = true), advantage), repository.rules)
+        }
+
+    @Test
+    fun `delete event still targets the filtered rule`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val tiebreak = RuleBuilder().withUid(1).withName("Tiebreak rule").build()
+            val advantage = RuleBuilder().withUid(2).withName("Advantage rule").build()
+            val repository = FakeRuleRepository(rules = listOf(tiebreak, advantage))
+            val viewModel = createViewModel(repository)
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            runCurrent()
+
+            viewModel.onEvent(RulesEvent.OnSearchQueryChange("tiebreak"))
+            runCurrent()
+            viewModel.onEvent(RulesEvent.OnDeleteRule(tiebreak.uid))
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.rules.isEmpty())
+            assertEquals(listOf(advantage), repository.rules)
+        }
+
+    @Test
     fun `favourite event toggles the rule inside the state`() =
         runTest(mainDispatcherRule.testDispatcher) {
             val rule = RuleBuilder().withUid(7).withFavourite(false).build()

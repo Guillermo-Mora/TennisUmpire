@@ -21,6 +21,7 @@ fun PlayersRootPreview() {
     MaterialTheme {
         Scaffold {
             PlayersRoot(
+                searchQuery = "",
                 onNavigateBack = { },
                 scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
                 viewModel = viewModel {

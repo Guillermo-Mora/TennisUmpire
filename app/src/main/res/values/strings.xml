@@ -437,6 +437,8 @@
     <string name="tap_to_add_player">Tap the + button to add a player</string>
     <string name="no_rules_yet">No rules yet</string>
     <string name="tap_to_add_rule">Tap the + button to add a rule</string>
+    <string name="no_players_found">No players found</string>
+    <string name="no_rules_found">No rules found</string>
     //Photo dialog
     <string name="add_photo_title">Add a photo</string>
     <string name="select_from_gallery">Select from gallery</string>
@@ -457,6 +459,8 @@
     <string name="content_description_close_message">Close message</string>
     <string name="content_description_select_date">Select date</string>
     <string name="content_description_search">Search</string>
+    <string name="content_description_clear_search">Clear search</string>
+    <string name="content_description_filter">Filter</string>
     <string name="content_description_select_none">Select none</string>
     <string name="content_description_remove">Remove</string>
     <string name="content_description_add">Add</string>

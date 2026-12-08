@@ -34,15 +34,15 @@ class RuleFormLimitsTest {
     }
 
     @Test
-    fun `serve rotation quantities cover the whole 1 to 21 range`() {
-        for (value in 1..21) {
+    fun `serve rotation quantities cover the whole 1 to 50 range`() {
+        for (value in 1..50) {
             assertEquals(value > 1, RuleFormLimits.canDecrementNumber(value))
-            assertEquals(value < 21, RuleFormLimits.canIncrementServerChangesQuantity(value))
+            assertEquals(value < 50, RuleFormLimits.canIncrementServerChangesQuantity(value))
         }
         assertFalse(RuleFormLimits.canDecrementNumber(1))
-        assertTrue(RuleFormLimits.canDecrementNumber(21))
-        assertTrue(RuleFormLimits.canIncrementServerChangesQuantity(20))
-        assertFalse(RuleFormLimits.canIncrementServerChangesQuantity(21))
+        assertTrue(RuleFormLimits.canDecrementNumber(50))
+        assertTrue(RuleFormLimits.canIncrementServerChangesQuantity(49))
+        assertFalse(RuleFormLimits.canIncrementServerChangesQuantity(50))
     }
 
     @Test

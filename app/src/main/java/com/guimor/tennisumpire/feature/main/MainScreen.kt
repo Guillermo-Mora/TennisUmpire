@@ -12,7 +12,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,6 +25,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.feature.main.components.MainFab
+import com.guimor.tennisumpire.feature.main.components.MainSearchTopAppBar
 import com.guimor.tennisumpire.feature.main.navigation.NavRoutesMain
 import com.guimor.tennisumpire.feature.matches.MatchesRoot
 import com.guimor.tennisumpire.feature.players.list.PlayersRoot
@@ -30,6 +35,7 @@ import com.guimor.tennisumpire.navigation.rememberNavigationState
 import com.guimor.tennisumpire.navigation.toEntries
 import com.guimor.tennisumpire.ui.designsystem.BaseNavigationBarItemData
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
+import com.guimor.tennisumpire.ui.designsystem.MainTopAppBar
 import com.guimor.tennisumpire.ui.icons.assignmentFilledIcon
 import com.guimor.tennisumpire.ui.icons.assignmentIcon
 import com.guimor.tennisumpire.ui.icons.groupsFilledIcon
@@ -100,17 +106,25 @@ fun MainScreen(
         )
     )
 
-    val currentScreenData: MainScreenData = navigationState.topLevelRoute.getCurrentScreenData(
-        onNavigateToNewMatch = onNavigateToNewMatch,
-        onNavigateToNewResult = onNavigateToNewResult,
-        onNavigateToNewPlayer = onNavigateToNewPlayer,
-        onNavigateToNewRule = onNavigateToNewRule
-    )
+    var playersQuery by rememberSaveable { mutableStateOf("") }
+    var rulesQuery by rememberSaveable { mutableStateOf("") }
+    var matchesQuery by rememberSaveable { mutableStateOf("") }
 
-    //Scroll behavior for each individual screen
     val matchesScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val playersScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val rulesScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
+    val currentScreenData: MainScreenData = navigationState.topLevelRoute.getCurrentScreenData(
+        //Navigation
+        onNavigateToNewMatch = onNavigateToNewMatch,
+        onNavigateToNewResult = onNavigateToNewResult,
+        onNavigateToNewPlayer = onNavigateToNewPlayer,
+        onNavigateToNewRule = onNavigateToNewRule,
+        //Scroll behavior
+        matchesScrollBehavior = { matchesScrollBehavior },
+        playersScrollBehavior = { playersScrollBehavior },
+        rulesScrollBehavior = { rulesScrollBehavior }
+    )
     val entryProvider = entryProvider {
         entry<NavRoutesMain.Matches> {
             MatchesRoot(
@@ -119,6 +133,7 @@ fun MainScreen(
         }
         entry<NavRoutesMain.Players> {
             PlayersRoot(
+                searchQuery = playersQuery,
                 scrollBehavior = playersScrollBehavior,
                 onNavigateBack = navigator::goBackAndGetNewRoute,
                 onNavigateToEditPlayer = onNavigateToEditPlayer,
@@ -127,6 +142,7 @@ fun MainScreen(
         }
         entry<NavRoutesMain.Rules> {
             RulesRoot(
+                searchQuery = rulesQuery,
                 scrollBehavior = rulesScrollBehavior,
                 onNavigateBack = navigator::goBackAndGetNewRoute,
                 onNavigateToEditRule = onNavigateToEditRule,
@@ -135,17 +151,31 @@ fun MainScreen(
         }
     }
 
-    val currentScrollBehavior: TopAppBarScrollBehavior =
-        when (navigationState.topLevelRoute) {
-            is NavRoutesMain.Matches -> matchesScrollBehavior
-            is NavRoutesMain.Players -> playersScrollBehavior
-            is NavRoutesMain.Rules -> rulesScrollBehavior
-            else -> matchesScrollBehavior
-        }
+    val currentScrollBehavior: TopAppBarScrollBehavior = currentScreenData.scrollBehavior.invoke()
     MainScaffold(
-        title = stringResource(currentScreenData.title),
-        onNavigateToSettings = { onNavigateToSettings() },
-        scrollBehavior = currentScrollBehavior,
+        topBar = {
+            when (navigationState.topLevelRoute) {
+                is NavRoutesMain.Players -> MainSearchTopAppBar(
+                    query = playersQuery,
+                    onQueryChange = { playersQuery = it },
+                    onNavigateToSettings = onNavigateToSettings,
+                    scrollBehavior = currentScrollBehavior,
+                )
+
+                is NavRoutesMain.Rules -> MainSearchTopAppBar(
+                    query = rulesQuery,
+                    onQueryChange = { rulesQuery = it },
+                    onNavigateToSettings = onNavigateToSettings,
+                    scrollBehavior = currentScrollBehavior,
+                )
+
+                else -> MainTopAppBar(
+                    title = stringResource(currentScreenData.title),
+                    onNavigateToSettings = onNavigateToSettings,
+                    scrollBehavior = currentScrollBehavior,
+                )
+            }
+        },
         snackBarHostState = LocalSnackbarHostState.current,
         floatingActionButton = {
             currentScreenData.fab?.let { fab ->

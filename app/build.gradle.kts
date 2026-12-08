@@ -92,6 +92,7 @@ dependencies {
     implementation(libs.androidx.multidex)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.paging.testing)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.rules)
     testImplementation(libs.robolectric)

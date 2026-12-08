@@ -21,6 +21,7 @@ fun RulesRootPreview() {
     MaterialTheme {
         Scaffold {
             RulesRoot(
+                searchQuery = "",
                 onNavigateBack = { },
                 scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
                 viewModel = viewModel {

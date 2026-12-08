@@ -1,5 +1,6 @@
 package com.guimor.tennisumpire.ui.designsystem
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -23,7 +24,8 @@ fun TitleCustomTopAppBar(
     onNavigateToSettings: (() -> Unit)? = null,
     navigationIcon: @Composable (() -> Unit)? = null,
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    colors: TopAppBarColors? = null
+    colors: TopAppBarColors? = null,
+    actions: @Composable RowScope.() -> Unit = {}
 ) {
     TopAppBar(
         scrollBehavior = scrollBehavior,
@@ -32,6 +34,7 @@ fun TitleCustomTopAppBar(
             navigationIcon?.invoke()
         },
         actions = {
+            actions()
             onNavigateToSettings?.let { onNavigateToSettings ->
                 IconButton(
                     onClick = { onNavigateToSettings() }

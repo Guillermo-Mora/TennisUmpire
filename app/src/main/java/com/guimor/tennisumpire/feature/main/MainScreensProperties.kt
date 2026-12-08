@@ -1,5 +1,6 @@
 package com.guimor.tennisumpire.feature.main
 
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.navigation3.runtime.NavKey
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.feature.main.navigation.NavRoutesMain
@@ -14,10 +15,14 @@ fun NavKey.getCurrentScreenData(
     onNavigateToNewResult: () -> Unit,
     onNavigateToNewPlayer: () -> Unit,
     onNavigateToNewRule: () -> Unit,
+    matchesScrollBehavior: () -> TopAppBarScrollBehavior,
+    playersScrollBehavior: () -> TopAppBarScrollBehavior,
+    rulesScrollBehavior: () -> TopAppBarScrollBehavior,
 ): MainScreenData {
     return when (this) {
         NavRoutesMain.Matches -> MainScreenData(
             title = R.string.matches,
+
             fab = FabData(
                 description = null,
                 icon = addIcon,
@@ -37,6 +42,7 @@ fun NavKey.getCurrentScreenData(
                     action = onNavigateToNewResult
                 ),
             ),
+            scrollBehavior = matchesScrollBehavior,
         )
 
         NavRoutesMain.Players -> MainScreenData(
@@ -45,7 +51,8 @@ fun NavKey.getCurrentScreenData(
                 description = R.string.new_player,
                 icon = person_addIcon,
                 action = onNavigateToNewPlayer
-            )
+            ),
+            scrollBehavior = playersScrollBehavior,
         )
 
         NavRoutesMain.Rules -> MainScreenData(
@@ -55,8 +62,12 @@ fun NavKey.getCurrentScreenData(
                 icon = assignment_addFilledIcon,
                 action = onNavigateToNewRule
             ),
+            scrollBehavior = rulesScrollBehavior,
         )
 
-        else -> MainScreenData(title = R.string.matches)
+        else -> MainScreenData(
+            title = R.string.matches,
+            scrollBehavior = matchesScrollBehavior,
+        )
     }
 }

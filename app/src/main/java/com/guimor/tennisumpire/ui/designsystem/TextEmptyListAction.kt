@@ -16,6 +16,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 
+fun LazyListScope.textNoResultsMessage(
+    show: Boolean,
+    message: String
+) {
+    if (show) {
+        item {
+            Text(
+                text = message,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+}
+
 fun LazyListScope.textEmptyListAction(
     itemCount: Int,
     title: String,

@@ -18,8 +18,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.feature.rules.components.RuleListCard
+import com.guimor.tennisumpire.ui.designsystem.DefaultSpacer
 import com.guimor.tennisumpire.ui.designsystem.LastRegistrySpacer
 import com.guimor.tennisumpire.ui.designsystem.textEmptyListAction
+import com.guimor.tennisumpire.ui.designsystem.textNoResultsMessage
 import com.guimor.tennisumpire.ui.icons.add_notesIcon
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,6 +35,7 @@ fun RulesScreen(
 ) {
     val noRulesTitle = stringResource(R.string.no_rules_yet)
     val tapToAddRuleText = stringResource(R.string.tap_to_add_rule)
+    val noRulesFoundText = stringResource(R.string.no_rules_found)
     Column(
         modifier = Modifier
             .fillMaxWidth(),
@@ -44,13 +47,22 @@ fun RulesScreen(
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
                 .widthIn(max = 560.dp)
                 .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            textEmptyListAction(
-                itemCount = uiState.rules.size,
-                title = noRulesTitle,
-                actionText = tapToAddRuleText,
-                icon = add_notesIcon
-            )
+            item { DefaultSpacer() }
+            if (uiState.query.isBlank()) {
+                textEmptyListAction(
+                    itemCount = uiState.rules.size,
+                    title = noRulesTitle,
+                    actionText = tapToAddRuleText,
+                    icon = add_notesIcon
+                )
+            } else {
+                textNoResultsMessage(
+                    show = uiState.rules.isEmpty(),
+                    message = noRulesFoundText
+                )
+            }
             itemsIndexed(
                 items = uiState.rules,
                 key = { _, rule -> rule.uid }

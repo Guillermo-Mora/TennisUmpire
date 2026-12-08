@@ -10,9 +10,10 @@ import com.guimor.tennisumpire.ui.message.OperationAction
 import com.guimor.tennisumpire.ui.message.OperationMessages
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -22,13 +23,21 @@ class RulesViewModel @Inject constructor(
     private val ruleRepository: RuleRepository,
     private val uiMessageManager: UiMessageManager,
 ) : ViewModel() {
-    val uiState: StateFlow<RulesUiState> = ruleRepository.getAllRules()
-        .map { rules -> RulesUiState(rules = rules) }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = RulesUiState()
+    private val searchQuery = MutableStateFlow("")
+
+    val uiState: StateFlow<RulesUiState> = combine(
+        ruleRepository.getAllRules(),
+        searchQuery,
+    ) { rules, query ->
+        RulesUiState(
+            query = query,
+            rules = rules.filter { rule -> rule.matchesSearch(query) }
         )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = RulesUiState()
+    )
 
     private val uiEffects = UiEffectChannel<RulesEffect>()
     val effects = uiEffects.effects
@@ -37,6 +46,7 @@ class RulesViewModel @Inject constructor(
         when (event) {
             is RulesEvent.OnDeleteRule -> deleteRule(ruleUid = event.ruleUid)
             is RulesEvent.OnToggleFavourite -> toggleAddRuleToFavourites(ruleUid = event.ruleUid)
+            is RulesEvent.OnSearchQueryChange -> searchQuery.value = event.query
             RulesEvent.OnBackPressed -> uiEffects.send(RulesEffect.NavigateBack)
         }
     }

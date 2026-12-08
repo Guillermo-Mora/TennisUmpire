@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RulesRoot(
+    searchQuery: String,
     onNavigateBack: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     onNavigateToEditRule: (Int) -> Unit,
@@ -20,6 +21,9 @@ fun RulesRoot(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     BackHandler { viewModel.onEvent(RulesEvent.OnBackPressed) }
+    LaunchedEffect(searchQuery) {
+        viewModel.onEvent(RulesEvent.OnSearchQueryChange(searchQuery))
+    }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {

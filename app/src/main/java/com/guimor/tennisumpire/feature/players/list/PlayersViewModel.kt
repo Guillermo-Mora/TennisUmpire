@@ -6,6 +6,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.paging.filter
 import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.data.local.player.PlayerRepository
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
@@ -15,7 +16,16 @@ import com.guimor.tennisumpire.ui.message.OperationAction
 import com.guimor.tennisumpire.ui.message.OperationMessages
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -24,14 +34,39 @@ class PlayersViewModel @Inject constructor(
     private val playerRepository: PlayerRepository,
     private val uiMessageManager: UiMessageManager,
 ) : ViewModel() {
+    private val searchQuery = MutableStateFlow("")
+
+    /**
+     * The query updates immediately so the empty-results message reacts as the user types. The
+     * paged result below is the part that waits for the debounce.
+     */
+    val uiState: StateFlow<PlayersUiState> = searchQuery
+        .map { query -> PlayersUiState(query = query) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = PlayersUiState()
+        )
+
     /**
      * Players are an unbounded collection, so they keep the paging stream. The screen receives
      * the resulting `LazyPagingItems` as a declared UI exception.
+     *
+     * The Pager is recreated on every (debounced) query change and each loaded page is filtered
+     * in memory, so paging still loads further matches instead of switching to a complete list.
      */
-    val players: Flow<PagingData<Player>> = Pager(
-        config = PagingConfig(pageSize = 50)
-    ) { playerRepository.getAllPlayers() }
-        .flow
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    val players: Flow<PagingData<Player>> = searchQuery
+        .debounce { query -> if (query.isBlank()) 0L else SEARCH_DEBOUNCE_MILLIS }
+        .flatMapLatest { query ->
+            Pager(
+                config = PagingConfig(pageSize = 50)
+            ) { playerRepository.getAllPlayers() }
+                .flow
+                .map { pagingData ->
+                    pagingData.filter { player -> player.matchesSearch(query) }
+                }
+        }
         .cachedIn(viewModelScope)
 
     private val uiEffects = UiEffectChannel<PlayersEffect>()
@@ -44,6 +79,7 @@ class PlayersViewModel @Inject constructor(
                 playerUid = event.playerUid
             )
 
+            is PlayersEvent.OnSearchQueryChange -> searchQuery.value = event.query
             PlayersEvent.OnBackPressed -> uiEffects.send(PlayersEffect.NavigateBack)
         }
     }
@@ -77,5 +113,9 @@ class PlayersViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    private companion object {
+        const val SEARCH_DEBOUNCE_MILLIS = 300L
     }
 }

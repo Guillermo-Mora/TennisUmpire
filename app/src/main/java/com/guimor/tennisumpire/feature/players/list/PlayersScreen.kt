@@ -25,7 +25,9 @@ import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.feature.players.components.PlayerListCard
+import com.guimor.tennisumpire.ui.designsystem.DefaultSpacer
 import com.guimor.tennisumpire.ui.designsystem.textEmptyListAction
+import com.guimor.tennisumpire.ui.designsystem.textNoResultsMessage
 import com.guimor.tennisumpire.ui.icons.person_addIcon
 import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
@@ -34,6 +36,7 @@ import java.time.LocalDate
 @Composable
 fun PlayersScreen(
     players: LazyPagingItems<Player>,
+    uiState: PlayersUiState,
     onEvent: (PlayersEvent) -> Unit,
     onNavigateToEditPlayer: (Int) -> Unit,
     onNavigateToPlayerProfile: (Int) -> Unit,
@@ -41,6 +44,7 @@ fun PlayersScreen(
 ) {
     val noPlayersTitle = stringResource(R.string.no_players_yet)
     val tapToAddPlayerText = stringResource(R.string.tap_to_add_player)
+    val noPlayersFoundText = stringResource(R.string.no_players_found)
     Column(
         modifier = Modifier
             .fillMaxWidth(),
@@ -54,12 +58,20 @@ fun PlayersScreen(
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            textEmptyListAction(
-                itemCount = players.itemCount,
-                title = noPlayersTitle,
-                actionText = tapToAddPlayerText,
-                icon = person_addIcon
-            )
+            item { DefaultSpacer() }
+            if (uiState.query.isBlank()) {
+                textEmptyListAction(
+                    itemCount = players.itemCount,
+                    title = noPlayersTitle,
+                    actionText = tapToAddPlayerText,
+                    icon = person_addIcon
+                )
+            } else {
+                textNoResultsMessage(
+                    show = players.itemCount == 0,
+                    message = noPlayersFoundText
+                )
+            }
             items(
                 count = players.itemCount,
                 key = players.itemKey { it.uid }
@@ -113,6 +125,7 @@ private fun PlayersScreenPreview() {
     ).collectAsLazyPagingItems()
     PlayersScreen(
         players = players,
+        uiState = PlayersUiState(),
         onEvent = {},
         onNavigateToEditPlayer = {},
         onNavigateToPlayerProfile = {},
