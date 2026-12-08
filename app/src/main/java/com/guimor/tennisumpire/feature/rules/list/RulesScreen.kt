@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
+import com.guimor.tennisumpire.domain.model.rule.RuleFilters
 import com.guimor.tennisumpire.feature.rules.components.RuleListCard
 import com.guimor.tennisumpire.ui.designsystem.DefaultSpacer
 import com.guimor.tennisumpire.ui.designsystem.LastRegistrySpacer
@@ -50,18 +51,26 @@ fun RulesScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             item { DefaultSpacer() }
-            if (uiState.query.isBlank()) {
-                textEmptyListAction(
+            when (
+                rulesEmptyState(
+                    itemCount = uiState.rules.size,
+                    query = uiState.query,
+                    filters = uiState.filters,
+                )
+            ) {
+                RulesEmptyState.EmptyStore -> textEmptyListAction(
                     itemCount = uiState.rules.size,
                     title = noRulesTitle,
                     actionText = tapToAddRuleText,
                     icon = add_notesIcon
                 )
-            } else {
-                textNoResultsMessage(
-                    show = uiState.rules.isEmpty(),
+
+                RulesEmptyState.NoResults -> textNoResultsMessage(
+                    show = true,
                     message = noRulesFoundText
                 )
+
+                RulesEmptyState.None -> Unit
             }
             itemsIndexed(
                 items = uiState.rules,
@@ -91,6 +100,20 @@ fun RulesScreen(
 private fun RulesScreenPreview() {
     RulesScreen(
         uiState = RulesUiState(),
+        onEvent = {},
+        scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
+        onNavigateToEditRule = {},
+        onNavigateToRuleDetails = {},
+    )
+}
+
+@Preview
+@Composable
+private fun RulesScreenFilteredNoResultsPreview() {
+    RulesScreen(
+        uiState = RulesUiState(
+            filters = RuleFilters(onlyFavourites = true),
+        ),
         onEvent = {},
         scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
         onNavigateToEditRule = {},

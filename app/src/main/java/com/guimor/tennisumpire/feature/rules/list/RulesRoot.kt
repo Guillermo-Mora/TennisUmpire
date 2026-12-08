@@ -8,11 +8,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.guimor.tennisumpire.domain.model.rule.RuleFilters
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RulesRoot(
     searchQuery: String,
+    filters: RuleFilters,
     onNavigateBack: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     onNavigateToEditRule: (Int) -> Unit,
@@ -23,6 +25,9 @@ fun RulesRoot(
     BackHandler { viewModel.onEvent(RulesEvent.OnBackPressed) }
     LaunchedEffect(searchQuery) {
         viewModel.onEvent(RulesEvent.OnSearchQueryChange(searchQuery))
+    }
+    LaunchedEffect(filters) {
+        viewModel.onEvent(RulesEvent.OnFiltersChange(filters))
     }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->

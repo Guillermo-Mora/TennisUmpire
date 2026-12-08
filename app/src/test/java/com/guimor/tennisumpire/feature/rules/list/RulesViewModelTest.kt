@@ -1,8 +1,11 @@
 package com.guimor.tennisumpire.feature.rules.list
 
 import com.guimor.tennisumpire.data.local.rule.FakeRuleRepository
+import com.guimor.tennisumpire.domain.model.rule.RuleFilters
+import com.guimor.tennisumpire.domain.model.rule.RuleOnGameDeuce
 import com.guimor.tennisumpire.domain.operationresult.OperationError
 import com.guimor.tennisumpire.testing.builders.RuleBuilder
+import com.guimor.tennisumpire.testing.builders.SetRulesBuilder
 import com.guimor.tennisumpire.testing.recording.EffectRecorder
 import com.guimor.tennisumpire.testing.recording.UiMessageRecorder
 import com.guimor.tennisumpire.testing.rules.MainDispatcherRule
@@ -137,6 +140,143 @@ class RulesViewModelTest {
 
             assertTrue(viewModel.uiState.value.rules.isEmpty())
             assertEquals(listOf(advantage), repository.rules)
+        }
+
+    @Test
+    fun `filters filter the rules state`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val advantage = RuleBuilder().withUid(1)
+                .withName("Advantage rule")
+                .withSetRules(
+                    SetRulesBuilder().withOnGameDeuce(RuleOnGameDeuce.ADVANTAGE).build()
+                )
+                .build()
+            val goldenPoint = RuleBuilder().withUid(2)
+                .withName("Golden rule")
+                .withSetRules(
+                    SetRulesBuilder().withOnGameDeuce(RuleOnGameDeuce.GOLDEN_POINT).build()
+                )
+                .build()
+            val filters = RuleFilters(onGameDeuces = setOf(RuleOnGameDeuce.ADVANTAGE))
+            val viewModel = createViewModel(
+                FakeRuleRepository(rules = listOf(advantage, goldenPoint))
+            )
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            runCurrent()
+
+            viewModel.onEvent(RulesEvent.OnFiltersChange(filters))
+            runCurrent()
+
+            assertEquals(filters, viewModel.uiState.value.filters)
+            assertEquals(listOf(advantage), viewModel.uiState.value.rules)
+        }
+
+    @Test
+    fun `query and filters combine in the rules state`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val matching = RuleBuilder().withUid(1)
+                .withName("Advantage rule")
+                .withSetRules(
+                    SetRulesBuilder().withOnGameDeuce(RuleOnGameDeuce.ADVANTAGE).build()
+                )
+                .build()
+            val wrongFilter = RuleBuilder().withUid(2)
+                .withName("Advantage rule two")
+                .withSetRules(
+                    SetRulesBuilder().withOnGameDeuce(RuleOnGameDeuce.GOLDEN_POINT).build()
+                )
+                .build()
+            val wrongQuery = RuleBuilder().withUid(3)
+                .withName("Golden rule")
+                .withSetRules(
+                    SetRulesBuilder().withOnGameDeuce(RuleOnGameDeuce.ADVANTAGE).build()
+                )
+                .build()
+            val viewModel = createViewModel(
+                FakeRuleRepository(rules = listOf(matching, wrongFilter, wrongQuery))
+            )
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            runCurrent()
+
+            viewModel.onEvent(RulesEvent.OnSearchQueryChange("advantage rule"))
+            viewModel.onEvent(
+                RulesEvent.OnFiltersChange(
+                    RuleFilters(onGameDeuces = setOf(RuleOnGameDeuce.ADVANTAGE))
+                )
+            )
+            runCurrent()
+
+            assertEquals(listOf(matching), viewModel.uiState.value.rules)
+        }
+
+    @Test
+    fun `favourite event still targets a rule selected by the filters`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val advantage = RuleBuilder().withUid(1)
+                .withName("Advantage rule")
+                .withFavourite(false)
+                .withSetRules(
+                    SetRulesBuilder().withOnGameDeuce(RuleOnGameDeuce.ADVANTAGE).build()
+                )
+                .build()
+            val goldenPoint = RuleBuilder().withUid(2)
+                .withName("Golden rule")
+                .withSetRules(
+                    SetRulesBuilder().withOnGameDeuce(RuleOnGameDeuce.GOLDEN_POINT).build()
+                )
+                .build()
+            val repository = FakeRuleRepository(rules = listOf(advantage, goldenPoint))
+            val viewModel = createViewModel(repository)
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            runCurrent()
+
+            viewModel.onEvent(
+                RulesEvent.OnFiltersChange(
+                    RuleFilters(onGameDeuces = setOf(RuleOnGameDeuce.ADVANTAGE))
+                )
+            )
+            runCurrent()
+            viewModel.onEvent(RulesEvent.OnToggleFavourite(advantage.uid))
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.rules.single().favourite)
+            assertEquals(
+                listOf(advantage.copy(favourite = true), goldenPoint),
+                repository.rules,
+            )
+        }
+
+    @Test
+    fun `delete event still targets a rule selected by the filters`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val advantage = RuleBuilder().withUid(1)
+                .withName("Advantage rule")
+                .withSetRules(
+                    SetRulesBuilder().withOnGameDeuce(RuleOnGameDeuce.ADVANTAGE).build()
+                )
+                .build()
+            val goldenPoint = RuleBuilder().withUid(2)
+                .withName("Golden rule")
+                .withSetRules(
+                    SetRulesBuilder().withOnGameDeuce(RuleOnGameDeuce.GOLDEN_POINT).build()
+                )
+                .build()
+            val repository = FakeRuleRepository(rules = listOf(advantage, goldenPoint))
+            val viewModel = createViewModel(repository)
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            runCurrent()
+
+            viewModel.onEvent(
+                RulesEvent.OnFiltersChange(
+                    RuleFilters(onGameDeuces = setOf(RuleOnGameDeuce.ADVANTAGE))
+                )
+            )
+            runCurrent()
+            viewModel.onEvent(RulesEvent.OnDeleteRule(advantage.uid))
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.rules.isEmpty())
+            assertEquals(listOf(goldenPoint), repository.rules)
         }
 
     @Test

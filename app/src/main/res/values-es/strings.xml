@@ -445,6 +445,10 @@
     <string name="filter_all">Todos</string>
     <string name="filter_all_countries">Todos los países</string>
     <string name="filter_favourites_only">Solo favoritos</string>
+    //Rule filters
+    <string name="rule_filters_title">Filtros de reglas</string>
+    <string name="rule_deciding_set_same">Igual</string>
+    <string name="rule_deciding_set_different">Diferente</string>
     <plurals name="filter_country_count">
         <item quantity="one">%1$d país</item>
         <item quantity="other">%1$d países</item>

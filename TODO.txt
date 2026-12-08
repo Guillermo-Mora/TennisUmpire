@@ -53,11 +53,11 @@
 
 - Mirar si debería de migrar los iconos que tengo actualmente a resources drawable por temas de rendimiento o si es posible si quiera. [Hecho]
 
-- Las pantallas de jugadores y de normas, tendrán buscador por nombre. El tema de filtros, es algo que me podría plantear para añadir más adelante. Igualmente, todas tendrán un filtro de filtrar sólo por favoritos, de manera que se vean los favoritos sólo. O quizás sería mejor poder ordenar por favoritos primero, aún no se como hacer esto la verdad.
-
-- Para la pantalla de partidos se podrá poner buscador por nombre de jugador que participa.
+- Las pantallas de jugadores y de normas, tendrán buscador por nombre. El tema de filtros, es algo que me podría plantear para añadir más adelante. Igualmente, todas tendrán un filtro de filtrar sólo por favoritos, de manera que se vean los favoritos sólo. O quizás sería mejor poder ordenar por favoritos primero, aún no se como hacer esto la verdad. [Hecho]
 
 - Las pantallas de edición/creación deberían de mostrar un alert dialog si hay datos en ellas, y el usuario le da a volver atrás. Indicando si quiere descartar los datos.
+
+- Para la pantalla de partidos se podrá poner buscador por nombre de jugador que participa.
 
 
 - Se podrá poner la opción de retirado de un partido un jugador, de manera que se terminará instantáneamente y ganará el que no se ha retirado.

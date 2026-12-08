@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
+import com.guimor.tennisumpire.ui.designsystem.FilterChipIcon
 import com.guimor.tennisumpire.ui.icons.femaleIcon
 import com.guimor.tennisumpire.ui.icons.maleIcon
 import com.guimor.tennisumpire.ui.icons.pan_toolIcon
@@ -40,3 +41,12 @@ val PlayerBackhand.attributeIcon: PlayerAttributeIcon
         PlayerBackhand.ONE_HANDED -> PlayerAttributeIcon(imageVector = pan_toolIcon)
         PlayerBackhand.TWO_HANDED -> PlayerAttributeIcon(imageVector = sign_languageIcon)
     }
+
+/**
+ * Adapts the player-specific icon to the shared filter chip group.
+ */
+fun PlayerAttributeIcon.toFilterChipIcon(): FilterChipIcon =
+    FilterChipIcon(
+        imageVector = imageVector,
+        mirrorHorizontally = mirrorHorizontally,
+    )

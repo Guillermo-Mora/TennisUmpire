@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guimor.tennisumpire.data.local.rule.FakeRuleRepository
+import com.guimor.tennisumpire.domain.model.rule.RuleFilters
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -22,6 +23,7 @@ fun RulesRootPreview() {
         Scaffold {
             RulesRoot(
                 searchQuery = "",
+                filters = RuleFilters(),
                 onNavigateBack = { },
                 scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
                 viewModel = viewModel {

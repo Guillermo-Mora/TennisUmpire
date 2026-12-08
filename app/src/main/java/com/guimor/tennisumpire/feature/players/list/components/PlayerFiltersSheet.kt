@@ -1,17 +1,6 @@
 package com.guimor.tennisumpire.feature.players.list.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -19,7 +8,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,13 +15,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
@@ -42,15 +27,15 @@ import com.guimor.tennisumpire.domain.model.player.PlayerFilters
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
 import com.guimor.tennisumpire.domain.search.SearchText
 import com.guimor.tennisumpire.feature.players.components.attributeIcon
+import com.guimor.tennisumpire.feature.players.components.toFilterChipIcon
 import com.guimor.tennisumpire.feature.players.list.PlayerFiltersSaver
+import com.guimor.tennisumpire.ui.designsystem.FilterChipGroup
+import com.guimor.tennisumpire.ui.designsystem.FilterSheetSection
+import com.guimor.tennisumpire.ui.designsystem.FilterSheetShell
 import com.guimor.tennisumpire.ui.designsystem.FormMultiSelectDropDownMenuWithSearch
 import com.guimor.tennisumpire.ui.icons.closeIcon
 import com.guimor.tennisumpire.ui.icons.starFilledIcon
 import com.guimor.tennisumpire.ui.icons.starIcon
-
-private const val CONTENT_MAX_WIDTH_DP = 560
-private val SectionPadding = 16.dp
-private val SectionVerticalPadding = 8.dp
 
 /**
  * Modal sheet that edits a draft of the player filters. Applying commits the draft; cancelling or
@@ -96,159 +81,107 @@ internal fun PlayerFiltersSheetContent(
     onApply: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.TopCenter,
+    FilterSheetShell(
+        title = stringResource(R.string.filter_title),
+        onCancel = onCancel,
+        onReset = { onDraftChange(PlayerFilters()) },
+        resetEnabled = draft.isActive,
+        onApply = onApply,
     ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = CONTENT_MAX_WIDTH_DP.dp)
-                .fillMaxWidth()
-                .imePadding(),
-        ) {
-            Text(
-                text = stringResource(R.string.filter_title),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(
-                    horizontal = SectionPadding,
-                    vertical = SectionVerticalPadding,
-                ),
+        FilterSheetSection {
+            FormMultiSelectDropDownMenuWithSearch(
+                label = stringResource(R.string.player_country),
+                options = Country.entries,
+                selectedOptions = draft.countries,
+                onSelectionChange = { countries ->
+                    onDraftChange(draft.copy(countries = countries))
+                },
+                getItemValue = { country -> stringResource(country.displayName) },
+                allLabel = stringResource(R.string.filter_all_countries),
+                searchFilter = { searchValue, countries ->
+                    countries.filter { country ->
+                        SearchText.matches(
+                            query = searchValue,
+                            target = stringResource(country.displayName),
+                        )
+                    }
+                },
+                itemIcon = { country -> painterResource(country.flag) },
+                countLabel = { count ->
+                    pluralStringResource(R.plurals.filter_country_count, count, count)
+                },
             )
-            Column(
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                Column(
-                    modifier = Modifier.padding(
-                        horizontal = SectionPadding,
-                        vertical = SectionVerticalPadding,
-                    ),
-                ) {
-                    FormMultiSelectDropDownMenuWithSearch(
-                        label = stringResource(R.string.player_country),
-                        options = Country.entries,
-                        selectedOptions = draft.countries,
-                        onSelectionChange = { countries ->
-                            onDraftChange(draft.copy(countries = countries))
-                        },
-                        getItemValue = { country -> stringResource(country.displayName) },
-                        allLabel = stringResource(R.string.filter_all_countries),
-                        searchFilter = { searchValue, countries ->
-                            countries.filter { country ->
-                                SearchText.matches(
-                                    query = searchValue,
-                                    target = stringResource(country.displayName),
-                                )
-                            }
-                        },
-                        itemIcon = { country -> painterResource(country.flag) },
-                        countLabel = { count ->
-                            pluralStringResource(R.plurals.filter_country_count, count, count)
-                        },
-                    )
-                }
-                HorizontalDivider()
-                PlayerFilterChipGroup(
-                    title = stringResource(R.string.player_gender),
-                    options = PlayerGender.entries,
-                    selectedOptions = draft.genders,
-                    optionLabel = { gender -> stringResource(gender.displayName) },
-                    optionIcon = { gender -> gender.attributeIcon },
-                    onToggle = { gender ->
-                        onDraftChange(draft.copy(genders = draft.genders.toggle(gender)))
-                    },
+        }
+        HorizontalDivider()
+        FilterChipGroup(
+            title = stringResource(R.string.player_gender),
+            options = PlayerGender.entries,
+            selectedOptions = draft.genders,
+            optionLabel = { gender -> stringResource(gender.displayName) },
+            onToggle = { gender ->
+                onDraftChange(draft.copy(genders = draft.genders.toggle(gender)))
+            },
+            optionIcon = { gender -> gender.attributeIcon.toFilterChipIcon() },
+        )
+        HorizontalDivider()
+        FilterChipGroup(
+            title = stringResource(R.string.player_dominant_hand),
+            options = PlayerDominantHand.entries,
+            selectedOptions = draft.dominantHands,
+            optionLabel = { hand -> stringResource(hand.displayName) },
+            onToggle = { hand ->
+                onDraftChange(
+                    draft.copy(dominantHands = draft.dominantHands.toggle(hand))
                 )
-                HorizontalDivider()
-                PlayerFilterChipGroup(
-                    title = stringResource(R.string.player_dominant_hand),
-                    options = PlayerDominantHand.entries,
-                    selectedOptions = draft.dominantHands,
-                    optionLabel = { hand -> stringResource(hand.displayName) },
-                    optionIcon = { hand -> hand.attributeIcon },
-                    onToggle = { hand ->
+            },
+            optionIcon = { hand -> hand.attributeIcon.toFilterChipIcon() },
+        )
+        HorizontalDivider()
+        FilterChipGroup(
+            title = stringResource(R.string.player_backhand),
+            options = PlayerBackhand.entries,
+            selectedOptions = draft.backhands,
+            optionLabel = { backhand -> stringResource(backhand.displayName) },
+            onToggle = { backhand ->
+                onDraftChange(draft.copy(backhands = draft.backhands.toggle(backhand)))
+            },
+            optionIcon = { backhand -> backhand.attributeIcon.toFilterChipIcon() },
+        )
+        HorizontalDivider()
+        FilterSheetSection {
+            Row {
+                FilterChip(
+                    selected = draft.onlyFavourites,
+                    onClick = {
                         onDraftChange(
-                            draft.copy(dominantHands = draft.dominantHands.toggle(hand))
+                            draft.copy(onlyFavourites = !draft.onlyFavourites)
                         )
                     },
-                )
-                HorizontalDivider()
-                PlayerFilterChipGroup(
-                    title = stringResource(R.string.player_backhand),
-                    options = PlayerBackhand.entries,
-                    selectedOptions = draft.backhands,
-                    optionLabel = { backhand -> stringResource(backhand.displayName) },
-                    optionIcon = { backhand -> backhand.attributeIcon },
-                    onToggle = { backhand ->
-                        onDraftChange(draft.copy(backhands = draft.backhands.toggle(backhand)))
+                    label = { Text(stringResource(R.string.filter_favourites_only)) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = if (draft.onlyFavourites) {
+                                starFilledIcon
+                            } else {
+                                starIcon
+                            },
+                            contentDescription = null,
+                        )
+                    },
+                    trailingIcon = if (draft.onlyFavourites) {
+                        {
+                            Icon(
+                                imageVector = closeIcon,
+                                contentDescription = stringResource(
+                                    R.string.content_description_remove_item,
+                                    stringResource(R.string.filter_favourites_only),
+                                ),
+                            )
+                        }
+                    } else {
+                        null
                     },
                 )
-                HorizontalDivider()
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = SectionPadding,
-                            vertical = SectionVerticalPadding,
-                        ),
-                ) {
-                    FilterChip(
-                        selected = draft.onlyFavourites,
-                        onClick = {
-                            onDraftChange(
-                                draft.copy(onlyFavourites = !draft.onlyFavourites)
-                            )
-                        },
-                        label = { Text(stringResource(R.string.filter_favourites_only)) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = if (draft.onlyFavourites) {
-                                    starFilledIcon
-                                } else {
-                                    starIcon
-                                },
-                                contentDescription = null,
-                            )
-                        },
-                        trailingIcon = if (draft.onlyFavourites) {
-                            {
-                                Icon(
-                                    imageVector = closeIcon,
-                                    contentDescription = stringResource(
-                                        R.string.content_description_remove_item,
-                                        stringResource(R.string.filter_favourites_only),
-                                    ),
-                                )
-                            }
-                        } else {
-                            null
-                        },
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = SectionPadding,
-                        vertical = SectionVerticalPadding,
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = onCancel) {
-                    Text(text = stringResource(R.string.filter_cancel))
-                }
-                TextButton(
-                    onClick = { onDraftChange(PlayerFilters()) },
-                    enabled = draft.isActive,
-                ) {
-                    Text(text = stringResource(R.string.filter_reset))
-                }
-                Spacer(modifier = Modifier.weight(1f))
-                Button(onClick = onApply) {
-                    Text(text = stringResource(R.string.filter_apply))
-                }
             }
         }
     }

@@ -3,6 +3,7 @@ package com.guimor.tennisumpire.feature.rules.list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.guimor.tennisumpire.data.local.rule.RuleRepository
+import com.guimor.tennisumpire.domain.model.rule.RuleFilters
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
 import com.guimor.tennisumpire.ui.message.EntityType
@@ -24,14 +25,17 @@ class RulesViewModel @Inject constructor(
     private val uiMessageManager: UiMessageManager,
 ) : ViewModel() {
     private val searchQuery = MutableStateFlow("")
+    private val filters = MutableStateFlow(RuleFilters())
 
     val uiState: StateFlow<RulesUiState> = combine(
         ruleRepository.getAllRules(),
         searchQuery,
-    ) { rules, query ->
+        filters,
+    ) { rules, query, filters ->
         RulesUiState(
             query = query,
-            rules = rules.filter { rule -> rule.matchesSearch(query) }
+            filters = filters,
+            rules = rules.filter { rule -> rule.matchesQueryAndFilters(query, filters) }
         )
     }.stateIn(
         scope = viewModelScope,
@@ -47,6 +51,7 @@ class RulesViewModel @Inject constructor(
             is RulesEvent.OnDeleteRule -> deleteRule(ruleUid = event.ruleUid)
             is RulesEvent.OnToggleFavourite -> toggleAddRuleToFavourites(ruleUid = event.ruleUid)
             is RulesEvent.OnSearchQueryChange -> searchQuery.value = event.query
+            is RulesEvent.OnFiltersChange -> filters.value = event.filters
             RulesEvent.OnBackPressed -> uiEffects.send(RulesEffect.NavigateBack)
         }
     }

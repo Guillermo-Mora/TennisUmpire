@@ -1,4 +1,4 @@
-package com.guimor.tennisumpire.feature.players.list.components
+package com.guimor.tennisumpire.ui.designsystem
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,31 +14,37 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.domain.model.player.PlayerGender
-import com.guimor.tennisumpire.feature.players.components.PlayerAttributeIcon
-import com.guimor.tennisumpire.feature.players.components.attributeIcon
-import com.guimor.tennisumpire.ui.designsystem.SmallSpacer
 import com.guimor.tennisumpire.ui.icons.closeIcon
+
+/**
+ * Leading icon of a filter chip. [mirrorHorizontally] lets a directional icon point the other
+ * way without needing a separate asset.
+ */
+data class FilterChipIcon(
+    val imageVector: ImageVector,
+    val mirrorHorizontally: Boolean = false,
+)
 
 /**
  * One filter section: a subtitle followed by a wrapping row of chips. A selected chip shows a
  * trailing X as the visual affordance, while the whole chip keeps the tap target and the built-in
- * selected semantics of `FilterChip`.
+ * selected semantics of `FilterChip`. The leading icon is optional.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun <T> PlayerFilterChipGroup(
+fun <T> FilterChipGroup(
     title: String,
     options: List<T>,
     selectedOptions: Set<T>,
     optionLabel: @Composable (T) -> String,
-    optionIcon: (T) -> PlayerAttributeIcon,
     onToggle: (T) -> Unit,
     modifier: Modifier = Modifier,
+    optionIcon: ((T) -> FilterChipIcon)? = null,
 ) {
     Column(
         modifier = modifier
@@ -56,22 +62,24 @@ fun <T> PlayerFilterChipGroup(
         ) {
             options.forEach { option ->
                 val isSelected = option in selectedOptions
-                val attributeIcon = optionIcon(option)
+                val icon = optionIcon?.invoke(option)
                 val label = optionLabel(option)
                 FilterChip(
                     selected = isSelected,
                     onClick = { onToggle(option) },
                     label = { Text(label) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = attributeIcon.imageVector,
-                            contentDescription = null,
-                            modifier = if (attributeIcon.mirrorHorizontally) {
-                                Modifier.scale(scaleX = -1f, scaleY = 1f)
-                            } else {
-                                Modifier
-                            },
-                        )
+                    leadingIcon = icon?.let {
+                        {
+                            Icon(
+                                imageVector = it.imageVector,
+                                contentDescription = null,
+                                modifier = if (it.mirrorHorizontally) {
+                                    Modifier.scale(scaleX = -1f, scaleY = 1f)
+                                } else {
+                                    Modifier
+                                },
+                            )
+                        }
                     },
                     trailingIcon = if (isSelected) {
                         {
@@ -92,16 +100,15 @@ fun <T> PlayerFilterChipGroup(
     }
 }
 
-@Preview(showBackground = true, widthDp = 160)
+@Preview(showBackground = true, widthDp = 240)
 @Composable
-private fun PlayerFilterChipGroupPreview() {
+private fun FilterChipGroupPreview() {
     MaterialTheme {
-        PlayerFilterChipGroup(
-            title = "Gender",
-            options = PlayerGender.entries,
-            selectedOptions = setOf(PlayerGender.FEMALE),
-            optionLabel = { gender -> stringResource(gender.displayName) },
-            optionIcon = { gender -> gender.attributeIcon },
+        FilterChipGroup(
+            title = "Options",
+            options = listOf("First", "Second", "Third"),
+            selectedOptions = setOf("Second"),
+            optionLabel = { option -> option },
             onToggle = {},
         )
     }
