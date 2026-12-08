@@ -9,11 +9,13 @@ import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.guimor.tennisumpire.domain.model.player.PlayerFilters
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayersRoot(
     searchQuery: String,
+    filters: PlayerFilters,
     onNavigateBack: () -> Unit,
     onNavigateToEditPlayer: (Int) -> Unit,
     onNavigateToPlayerProfile: (Int) -> Unit,
@@ -24,6 +26,9 @@ fun PlayersRoot(
     BackHandler { viewModel.onEvent(PlayersEvent.OnBackPressed) }
     LaunchedEffect(searchQuery) {
         viewModel.onEvent(PlayersEvent.OnSearchQueryChange(searchQuery))
+    }
+    LaunchedEffect(filters) {
+        viewModel.onEvent(PlayersEvent.OnFiltersChange(filters))
     }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->

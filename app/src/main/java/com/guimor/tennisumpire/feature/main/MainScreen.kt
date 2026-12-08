@@ -24,11 +24,14 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.guimor.tennisumpire.R
+import com.guimor.tennisumpire.domain.model.player.PlayerFilters
 import com.guimor.tennisumpire.feature.main.components.MainFab
 import com.guimor.tennisumpire.feature.main.components.MainSearchTopAppBar
 import com.guimor.tennisumpire.feature.main.navigation.NavRoutesMain
 import com.guimor.tennisumpire.feature.matches.MatchesRoot
+import com.guimor.tennisumpire.feature.players.list.PlayerFiltersSaver
 import com.guimor.tennisumpire.feature.players.list.PlayersRoot
+import com.guimor.tennisumpire.feature.players.list.components.PlayerFiltersSheet
 import com.guimor.tennisumpire.feature.rules.list.RulesRoot
 import com.guimor.tennisumpire.navigation.Navigator
 import com.guimor.tennisumpire.navigation.rememberNavigationState
@@ -109,6 +112,10 @@ fun MainScreen(
     var playersQuery by rememberSaveable { mutableStateOf("") }
     var rulesQuery by rememberSaveable { mutableStateOf("") }
     var matchesQuery by rememberSaveable { mutableStateOf("") }
+    var playersFilters by rememberSaveable(stateSaver = PlayerFiltersSaver) {
+        mutableStateOf(PlayerFilters())
+    }
+    var showPlayersFilters by rememberSaveable { mutableStateOf(false) }
 
     val matchesScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val playersScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -134,6 +141,7 @@ fun MainScreen(
         entry<NavRoutesMain.Players> {
             PlayersRoot(
                 searchQuery = playersQuery,
+                filters = playersFilters,
                 scrollBehavior = playersScrollBehavior,
                 onNavigateBack = navigator::goBackAndGetNewRoute,
                 onNavigateToEditPlayer = onNavigateToEditPlayer,
@@ -158,6 +166,8 @@ fun MainScreen(
                 is NavRoutesMain.Players -> MainSearchTopAppBar(
                     query = playersQuery,
                     onQueryChange = { playersQuery = it },
+                    onFilterClick = { showPlayersFilters = true },
+                    activeFilterCount = playersFilters.activeCount,
                     onNavigateToSettings = onNavigateToSettings,
                     scrollBehavior = currentScrollBehavior,
                 )
@@ -165,6 +175,8 @@ fun MainScreen(
                 is NavRoutesMain.Rules -> MainSearchTopAppBar(
                     query = rulesQuery,
                     onQueryChange = { rulesQuery = it },
+                    onFilterClick = { },
+                    activeFilterCount = 0,
                     onNavigateToSettings = onNavigateToSettings,
                     scrollBehavior = currentScrollBehavior,
                 )
@@ -216,5 +228,15 @@ fun MainScreen(
                 },
             )
         }
+    }
+    if (showPlayersFilters && navigationState.topLevelRoute is NavRoutesMain.Players) {
+        PlayerFiltersSheet(
+            appliedFilters = playersFilters,
+            onApply = { filters ->
+                playersFilters = filters
+                showPlayersFilters = false
+            },
+            onDismiss = { showPlayersFilters = false },
+        )
     }
 }

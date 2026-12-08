@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guimor.tennisumpire.data.local.player.FakePlayerRepository
+import com.guimor.tennisumpire.domain.model.player.PlayerFilters
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -22,6 +23,7 @@ fun PlayersRootPreview() {
         Scaffold {
             PlayersRoot(
                 searchQuery = "",
+                filters = PlayerFilters(),
                 onNavigateBack = { },
                 scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
                 viewModel = viewModel {

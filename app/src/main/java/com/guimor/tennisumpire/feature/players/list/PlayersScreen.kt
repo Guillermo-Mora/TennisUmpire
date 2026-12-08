@@ -59,18 +59,26 @@ fun PlayersScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             item { DefaultSpacer() }
-            if (uiState.query.isBlank()) {
-                textEmptyListAction(
+            when (
+                playersEmptyState(
+                    itemCount = players.itemCount,
+                    query = uiState.query,
+                    filters = uiState.filters,
+                )
+            ) {
+                PlayersEmptyState.EmptyStore -> textEmptyListAction(
                     itemCount = players.itemCount,
                     title = noPlayersTitle,
                     actionText = tapToAddPlayerText,
                     icon = person_addIcon
                 )
-            } else {
-                textNoResultsMessage(
-                    show = players.itemCount == 0,
+
+                PlayersEmptyState.NoResults -> textNoResultsMessage(
+                    show = true,
                     message = noPlayersFoundText
                 )
+
+                PlayersEmptyState.None -> Unit
             }
             items(
                 count = players.itemCount,

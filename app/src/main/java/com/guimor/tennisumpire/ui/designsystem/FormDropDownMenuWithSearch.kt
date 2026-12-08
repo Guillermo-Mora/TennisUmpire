@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
@@ -79,6 +80,7 @@ fun <T>FormDropDownMenuWithSearch(
     iconSpace: Boolean = false,
     value: String? = null,
     valueIcon: Painter? = null,
+    rowLabel: String? = null,
     label: String,
     onItemSelected: (T?) -> Unit,
     getItemValue: @Composable (T) -> String,
@@ -86,6 +88,10 @@ fun <T>FormDropDownMenuWithSearch(
     keyboardType: KeyboardType = KeyboardOptions.Default.keyboardType,
     searchFilter: @Composable (searchValue: String, options: List<T>) -> List<T>,
     required: Boolean = false,
+    noneLabel: String = stringResource(R.string.none),
+    menuModifier: Modifier = Modifier
+        .width(560.dp)
+        .height(200.dp),
     menuItem: @Composable (itemValue: T, selectedValue: String?) -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -103,52 +109,71 @@ fun <T>FormDropDownMenuWithSearch(
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.Center
     ) {
+        if (rowLabel == null) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+            ) {
+                iconTitle?.let { iconTitle ->
+                    Icon(
+                        imageVector = iconTitle,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(24.dp),
+                    )
+                }
+                labelTitle?.let { labelTitle -> Text(labelTitle) }
+            }
+            SmallSpacer()
+        }
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-        ) {
-            iconTitle?.let { iconTitle ->
-                Icon(
-                    imageVector = iconTitle,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(24.dp),
-                )
-            }
-            labelTitle?.let { labelTitle -> Text(labelTitle) }
-        }
-        SmallSpacer()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
+                .then(
+                    if (rowLabel != null) {
+                        Modifier.semantics(mergeDescendants = true) {}
+                    } else {
+                        Modifier
+                    }
+                ),
             horizontalArrangement = Arrangement.spacedBy(
                 space = 16.dp,
                 alignment = Alignment.CenterHorizontally
             ),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            icon?.let {
-                Icon(
-                    modifier = Modifier
-                        .padding(bottom = 20.dp),
-                    imageVector = it,
-                    contentDescription = null,
+            if (rowLabel != null) {
+                Text(
+                    text = rowLabel,
+                    modifier = Modifier.weight(1f),
                 )
+            } else {
+                icon?.let {
+                    Icon(
+                        modifier = Modifier
+                            .padding(bottom = 20.dp),
+                        imageVector = it,
+                        contentDescription = null,
+                    )
+                }
+                if (iconSpace) Spacer(modifier = Modifier.size(24.dp))
             }
-            if (iconSpace) Spacer(modifier = Modifier.size(24.dp))
             ExposedDropdownMenuBox(
                 expanded = expanded,
                 onExpandedChange = {
                     expanded = !expanded
                     if (expanded) searchValue = ""
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
+                modifier = if (rowLabel != null) {
+                    Modifier.weight(1f)
+                } else {
+                    Modifier.fillMaxWidth()
+                }
             ) {
                 TextField(
-                    value = value ?: label,
+                    value = value ?: if (rowLabel != null) noneLabel else label,
                     onValueChange = {},
                     readOnly = true,
                     trailingIcon = {
@@ -199,9 +224,7 @@ fun <T>FormDropDownMenuWithSearch(
                             .focusRequester(focusRequester)
                     )
                     LazyColumn(
-                        modifier = Modifier
-                            .width(560.dp)
-                            .height(200.dp)
+                        modifier = menuModifier
                     ) {
                         if (!required) {
                             item {
@@ -218,7 +241,7 @@ fun <T>FormDropDownMenuWithSearch(
                                                 imageVector = cancelIcon,
                                                 contentDescription = stringResource(R.string.content_description_select_none)
                                             )
-                                            Text(stringResource(R.string.none))
+                                            Text(noneLabel)
                                         }
                                     },
                                     onClick = {

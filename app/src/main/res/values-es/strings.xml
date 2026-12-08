@@ -435,8 +435,24 @@
     <string name="tap_to_add_player">Toca el botón + para añadir un jugador</string>
     <string name="no_rules_yet">Aún no hay reglas</string>
     <string name="tap_to_add_rule">Toca el botón + para añadir una regla</string>
-    <string name="no_players_found">No se encontraron jugadores</string>
+    <string name="no_players_found">No hay jugadores que coincidan con la búsqueda o los filtros</string>
     <string name="no_rules_found">No se encontraron reglas</string>
+    //Player filters
+    <string name="filter_title">Filtros de jugadores</string>
+    <string name="filter_apply">Aplicar</string>
+    <string name="filter_cancel">Cancelar</string>
+    <string name="filter_reset">Restablecer</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_all_countries">Todos los países</string>
+    <string name="filter_favourites_only">Solo favoritos</string>
+    <plurals name="filter_country_count">
+        <item quantity="one">%1$d país</item>
+        <item quantity="other">%1$d países</item>
+    </plurals>
+    <plurals name="filter_selected_count">
+        <item quantity="one">%1$d seleccionado</item>
+        <item quantity="other">%1$d seleccionados</item>
+    </plurals>
     //Photo dialog
     <string name="add_photo_title">Añadir una foto</string>
     <string name="select_from_gallery">Seleccionar de la galería</string>
@@ -459,8 +475,10 @@
     <string name="content_description_search">Buscar</string>
     <string name="content_description_clear_search">Borrar búsqueda</string>
     <string name="content_description_filter">Filtrar</string>
+    <string name="content_description_filter_with_count">Filtrar, %1$d activos</string>
     <string name="content_description_select_none">Seleccionar ninguno</string>
     <string name="content_description_remove">Eliminar</string>
+    <string name="content_description_remove_item">Eliminar %1$s</string>
     <string name="content_description_add">Añadir</string>
     <string name="content_description_toggle_favourite">Alternar añadir a favoritos</string>
     <string name="content_description_more_options">Más opciones</string>

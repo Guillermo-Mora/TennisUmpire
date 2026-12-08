@@ -46,6 +46,7 @@ import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
 import com.guimor.tennisumpire.domain.model.preferences.Height
 import com.guimor.tennisumpire.domain.model.preferences.Weight
+import com.guimor.tennisumpire.feature.players.components.attributeIcon
 import com.guimor.tennisumpire.ui.designsystem.AddPhotoAlertDialog
 import com.guimor.tennisumpire.ui.designsystem.FormDateField
 import com.guimor.tennisumpire.ui.designsystem.FormDropDownMenuWithSearch
@@ -61,13 +62,9 @@ import com.guimor.tennisumpire.ui.designsystem.HeightVisualTransformation
 import com.guimor.tennisumpire.ui.designsystem.WeightVisualTransformation
 import com.guimor.tennisumpire.ui.icons.add_photo_alternateIcon
 import com.guimor.tennisumpire.ui.icons.cakeIcon
-import com.guimor.tennisumpire.ui.icons.femaleIcon
 import com.guimor.tennisumpire.ui.icons.globe_location_pinIcon
-import com.guimor.tennisumpire.ui.icons.maleIcon
-import com.guimor.tennisumpire.ui.icons.pan_toolIcon
 import com.guimor.tennisumpire.ui.icons.personFilledIcon
 import com.guimor.tennisumpire.ui.icons.personIcon
-import com.guimor.tennisumpire.ui.icons.sign_languageIcon
 import com.guimor.tennisumpire.ui.icons.straightenIcon
 import com.guimor.tennisumpire.ui.icons.weightIcon
 import com.guimor.tennisumpire.ui.form.SegmentedButtonOption
@@ -94,43 +91,34 @@ fun EditOrNewPlayerScreen(
             null -> Unit
         }
     }
-    val playerGenderOptions = listOf(
+    val playerGenderOptions = PlayerGender.entries.map { gender ->
+        val attributeIcon = gender.attributeIcon
         SegmentedButtonOption(
-            label = stringResource(PlayerGender.MALE.displayName),
-            icon = maleIcon,
-            value = PlayerGender.MALE
-        ),
+            label = stringResource(gender.displayName),
+            icon = attributeIcon.imageVector,
+            mirrorIcon = attributeIcon.mirrorHorizontally,
+            value = gender,
+        )
+    }
+    val playerDominantHandOptions = PlayerDominantHand.entries.map { hand ->
+        val attributeIcon = hand.attributeIcon
         SegmentedButtonOption(
-            label = stringResource(PlayerGender.FEMALE.displayName),
-            icon = femaleIcon,
-            value = PlayerGender.FEMALE
-        ),
-    )
-    val playerDominantHandOptions = listOf(
+            label = stringResource(hand.displayName),
+            icon = attributeIcon.imageVector,
+            mirrorIcon = attributeIcon.mirrorHorizontally,
+            value = hand,
+        )
+    }
+    // The form keeps its historical order: two-handed first, then one-handed.
+    val playerBackhandOptions = listOf(PlayerBackhand.TWO_HANDED, PlayerBackhand.ONE_HANDED).map { backhand ->
+        val attributeIcon = backhand.attributeIcon
         SegmentedButtonOption(
-            label = stringResource(PlayerDominantHand.LEFT.displayName),
-            icon = pan_toolIcon,
-            mirrorIcon = true,
-            value = PlayerDominantHand.LEFT
-        ),
-        SegmentedButtonOption(
-            label = stringResource(PlayerDominantHand.RIGHT.displayName),
-            icon = pan_toolIcon,
-            value = PlayerDominantHand.RIGHT
-        ),
-    )
-    val playerBackhandOptions = listOf(
-        SegmentedButtonOption(
-            label = stringResource(PlayerBackhand.TWO_HANDED.displayName),
-            icon = sign_languageIcon,
-            value = PlayerBackhand.TWO_HANDED
-        ),
-        SegmentedButtonOption(
-            label = stringResource(PlayerBackhand.ONE_HANDED.displayName),
-            icon = pan_toolIcon,
-            value = PlayerBackhand.ONE_HANDED
-        ),
-    )
+            label = stringResource(backhand.displayName),
+            icon = attributeIcon.imageVector,
+            mirrorIcon = attributeIcon.mirrorHorizontally,
+            value = backhand,
+        )
+    }
     Scaffold(
         snackbarHost = {
             OperationSnackBarHost(snackBarHostState = snackBarHostState)

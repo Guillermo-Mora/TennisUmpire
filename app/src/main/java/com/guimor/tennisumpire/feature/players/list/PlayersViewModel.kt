@@ -9,6 +9,7 @@ import androidx.paging.cachedIn
 import androidx.paging.filter
 import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.data.local.player.PlayerRepository
+import com.guimor.tennisumpire.domain.model.player.PlayerFilters
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
 import com.guimor.tennisumpire.ui.message.EntityType
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -35,36 +37,42 @@ class PlayersViewModel @Inject constructor(
     private val uiMessageManager: UiMessageManager,
 ) : ViewModel() {
     private val searchQuery = MutableStateFlow("")
+    private val filters = MutableStateFlow(PlayerFilters())
 
     /**
-     * The query updates immediately so the empty-results message reacts as the user types. The
-     * paged result below is the part that waits for the debounce.
+     * The query and the filters update immediately so the empty-results message reacts as the
+     * user types or applies filters. The paged result below is the part that waits for the query
+     * debounce.
      */
-    val uiState: StateFlow<PlayersUiState> = searchQuery
-        .map { query -> PlayersUiState(query = query) }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = PlayersUiState()
-        )
+    val uiState: StateFlow<PlayersUiState> = combine(searchQuery, filters) { query, filters ->
+        PlayersUiState(query = query, filters = filters)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = PlayersUiState()
+    )
 
     /**
      * Players are an unbounded collection, so they keep the paging stream. The screen receives
      * the resulting `LazyPagingItems` as a declared UI exception.
      *
-     * The Pager is recreated on every (debounced) query change and each loaded page is filtered
-     * in memory, so paging still loads further matches instead of switching to a complete list.
+     * Only the query is debounced. The debounced query is combined with the filters so applying a
+     * filter recreates the Pager immediately. Each loaded page is filtered in memory with both
+     * predicates, so paging still loads further matches instead of switching to a complete list.
      */
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     val players: Flow<PagingData<Player>> = searchQuery
         .debounce { query -> if (query.isBlank()) 0L else SEARCH_DEBOUNCE_MILLIS }
-        .flatMapLatest { query ->
+        .combine(filters) { query, filters -> query to filters }
+        .flatMapLatest { (query, filters) ->
             Pager(
                 config = PagingConfig(pageSize = 50)
             ) { playerRepository.getAllPlayers() }
                 .flow
                 .map { pagingData ->
-                    pagingData.filter { player -> player.matchesSearch(query) }
+                    pagingData.filter { player ->
+                        player.matchesQueryAndFilters(query = query, filters = filters)
+                    }
                 }
         }
         .cachedIn(viewModelScope)
@@ -80,6 +88,7 @@ class PlayersViewModel @Inject constructor(
             )
 
             is PlayersEvent.OnSearchQueryChange -> searchQuery.value = event.query
+            is PlayersEvent.OnFiltersChange -> filters.value = event.filters
             PlayersEvent.OnBackPressed -> uiEffects.send(PlayersEffect.NavigateBack)
         }
     }
