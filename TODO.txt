@@ -59,8 +59,6 @@
 
 - Las pantallas de edición/creación deberían de mostrar un alert dialog si hay datos en ellas, y el usuario le da a volver atrás. Indicando si quiere descartar los datos.
 
-- Añadir opción de importación/exportación de BD. Esta opción debería de soportar la importación/exportación de las imágenes de los jugadores también, que se guardan en el almacenamiento privado de la aplicación.
-
 
 - Se podrá poner la opción de retirado de un partido un jugador, de manera que se terminará instantáneamente y ganará el que no se ha retirado.
 
@@ -79,6 +77,7 @@
 - Cuando este subido a la play store y f-droid, crear página web con Github para la aplicación. Presentándola de la mejor manera posible.
 
 
+- Añadir opción de importación/exportación de BD. Esta opción debería de soportar la importación/exportación de las imágenes de los jugadores también, que se guardan en el almacenamiento privado de la aplicación.
 
 
 
