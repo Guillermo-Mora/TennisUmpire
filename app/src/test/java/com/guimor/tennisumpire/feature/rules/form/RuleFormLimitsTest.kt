@@ -8,23 +8,49 @@ import org.junit.Test
 
 class RuleFormLimitsTest {
     @Test
-    fun `number limits cover the whole 1 to 21 range`() {
-        for (value in 1..21) {
+    fun `games per set cover the whole 1 to 50 range`() {
+        for (value in 1..50) {
             assertEquals(value > 1, RuleFormLimits.canDecrementNumber(value))
-            assertEquals(value < 21, RuleFormLimits.canIncrementNumber(value))
+            assertEquals(value < 50, RuleFormLimits.canIncrementGamesPerSet(value))
         }
-        assertFalse(RuleFormLimits.canDecrementNumber(1))
-        assertTrue(RuleFormLimits.canIncrementNumber(1))
-        assertTrue(RuleFormLimits.canDecrementNumber(21))
-        assertFalse(RuleFormLimits.canIncrementNumber(21))
+        assertFalse(RuleFormLimits.canDecrementNumber(0))
+        assertTrue(RuleFormLimits.canDecrementNumber(50))
+        assertTrue(RuleFormLimits.canIncrementGamesPerSet(49))
+        assertFalse(RuleFormLimits.canIncrementGamesPerSet(50))
+        assertFalse(RuleFormLimits.canIncrementGamesPerSet(51))
     }
 
     @Test
-    fun `best of sets move in steps of two and allow reaching 21 from 19`() {
+    fun `points per tiebreak cover the whole 1 to 50 range`() {
+        for (value in 1..50) {
+            assertEquals(value > 1, RuleFormLimits.canDecrementNumber(value))
+            assertEquals(value < 50, RuleFormLimits.canIncrementPointsPerTiebreak(value))
+        }
+        assertFalse(RuleFormLimits.canDecrementNumber(0))
+        assertTrue(RuleFormLimits.canDecrementNumber(50))
+        assertTrue(RuleFormLimits.canIncrementPointsPerTiebreak(49))
+        assertFalse(RuleFormLimits.canIncrementPointsPerTiebreak(50))
+        assertFalse(RuleFormLimits.canIncrementPointsPerTiebreak(51))
+    }
+
+    @Test
+    fun `serve rotation quantities cover the whole 1 to 21 range`() {
+        for (value in 1..21) {
+            assertEquals(value > 1, RuleFormLimits.canDecrementNumber(value))
+            assertEquals(value < 21, RuleFormLimits.canIncrementServerChangesQuantity(value))
+        }
+        assertFalse(RuleFormLimits.canDecrementNumber(1))
+        assertTrue(RuleFormLimits.canDecrementNumber(21))
+        assertTrue(RuleFormLimits.canIncrementServerChangesQuantity(20))
+        assertFalse(RuleFormLimits.canIncrementServerChangesQuantity(21))
+    }
+
+    @Test
+    fun `best of sets move in steps of two and allow reaching 9 from 7`() {
         assertEquals(2, RuleFormLimits.setsStep(RuleSetsQuantityType.BEST_OF))
-        assertTrue(RuleFormLimits.canIncrementSets(19, RuleSetsQuantityType.BEST_OF))
-        assertFalse(RuleFormLimits.canIncrementSets(20, RuleSetsQuantityType.BEST_OF))
-        assertFalse(RuleFormLimits.canIncrementSets(21, RuleSetsQuantityType.BEST_OF))
+        assertTrue(RuleFormLimits.canIncrementSets(7, RuleSetsQuantityType.BEST_OF))
+        assertFalse(RuleFormLimits.canIncrementSets(8, RuleSetsQuantityType.BEST_OF))
+        assertFalse(RuleFormLimits.canIncrementSets(9, RuleSetsQuantityType.BEST_OF))
 
         assertTrue(RuleFormLimits.canDecrementSets(3, RuleSetsQuantityType.BEST_OF))
         assertFalse(RuleFormLimits.canDecrementSets(2, RuleSetsQuantityType.BEST_OF))
@@ -32,32 +58,28 @@ class RuleFormLimitsTest {
     }
 
     @Test
-    fun `number bounds include the whole range and reject values outside it`() {
-        assertFalse(RuleFormLimits.canDecrementNumber(0))
-        assertTrue(RuleFormLimits.canDecrementNumber(2))
-        assertTrue(RuleFormLimits.canIncrementNumber(20))
-        assertFalse(RuleFormLimits.canIncrementNumber(22))
-    }
-
-    @Test
-    fun `best of sets stay odd and within the bounds`() {
-        assertTrue(RuleFormLimits.canIncrementSets(1, RuleSetsQuantityType.BEST_OF))
-        assertTrue(RuleFormLimits.canIncrementSets(3, RuleSetsQuantityType.BEST_OF))
-        assertTrue(RuleFormLimits.canIncrementSets(19, RuleSetsQuantityType.BEST_OF))
-        assertFalse(RuleFormLimits.canIncrementSets(21, RuleSetsQuantityType.BEST_OF))
-
-        assertFalse(RuleFormLimits.canDecrementSets(1, RuleSetsQuantityType.BEST_OF))
-        assertFalse(RuleFormLimits.canDecrementSets(2, RuleSetsQuantityType.BEST_OF))
-        assertTrue(RuleFormLimits.canDecrementSets(5, RuleSetsQuantityType.BEST_OF))
-    }
-
-    @Test
-    fun `fixed quantity sets move in steps of one`() {
+    fun `fixed quantity sets move in steps of one and stop at 9`() {
         assertEquals(1, RuleFormLimits.setsStep(RuleSetsQuantityType.FIXED_QUANTITY))
-        assertTrue(RuleFormLimits.canIncrementSets(20, RuleSetsQuantityType.FIXED_QUANTITY))
-        assertFalse(RuleFormLimits.canIncrementSets(21, RuleSetsQuantityType.FIXED_QUANTITY))
+        assertTrue(RuleFormLimits.canIncrementSets(8, RuleSetsQuantityType.FIXED_QUANTITY))
+        assertFalse(RuleFormLimits.canIncrementSets(9, RuleSetsQuantityType.FIXED_QUANTITY))
 
         assertTrue(RuleFormLimits.canDecrementSets(2, RuleSetsQuantityType.FIXED_QUANTITY))
         assertFalse(RuleFormLimits.canDecrementSets(1, RuleSetsQuantityType.FIXED_QUANTITY))
+    }
+
+    @Test
+    fun `stored sets value of 21 can be decreased but not increased`() {
+        assertTrue(RuleFormLimits.canDecrementSets(21, RuleSetsQuantityType.BEST_OF))
+        assertFalse(RuleFormLimits.canIncrementSets(21, RuleSetsQuantityType.BEST_OF))
+        assertTrue(RuleFormLimits.canDecrementSets(21, RuleSetsQuantityType.FIXED_QUANTITY))
+        assertFalse(RuleFormLimits.canIncrementSets(21, RuleSetsQuantityType.FIXED_QUANTITY))
+    }
+
+    @Test
+    fun `stored games and tiebreak values of 21 can be increased up to 50`() {
+        assertTrue(RuleFormLimits.canIncrementGamesPerSet(21))
+        assertTrue(RuleFormLimits.canIncrementPointsPerTiebreak(21))
+        assertFalse(RuleFormLimits.canIncrementGamesPerSet(50))
+        assertFalse(RuleFormLimits.canIncrementPointsPerTiebreak(50))
     }
 }

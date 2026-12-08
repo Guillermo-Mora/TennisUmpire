@@ -2,6 +2,7 @@ package com.guimor.tennisumpire.data.local.rule
 
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,12 +20,12 @@ class DefaultRulesTest {
     }
 
     @Test
-    fun `best of defaults use an even set quantity of at least two`() {
+    fun `best of defaults use an odd set quantity of at least one`() {
         DefaultRules.all
             .filter { it.setsQuantityType == RuleSetsQuantityType.BEST_OF }
             .forEach { rule ->
-                assertTrue("'${rule.name}' best-of count is below two", rule.setsQuantity >= 2)
-                assertEquals("'${rule.name}' best-of count is odd", 0, rule.setsQuantity % 2)
+                assertTrue("'${rule.name}' best-of count is below one", rule.setsQuantity >= 1)
+                assertNotEquals("'${rule.name}' best-of count is even", 0, rule.setsQuantity % 2)
             }
     }
 

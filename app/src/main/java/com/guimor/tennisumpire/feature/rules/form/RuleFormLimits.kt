@@ -4,18 +4,27 @@ import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
 
 object RuleFormLimits {
     const val MIN_NUMBER = 1
-    const val MAX_NUMBER = 21
+    const val MAX_SETS = 9
+    const val MAX_GAMES_PER_SET = 50
+    const val MAX_TIEBREAK_POINTS = 50
+    const val MAX_SERVER_CHANGES_QUANTITY = 50
 
     fun canDecrementNumber(value: Int): Boolean = value > MIN_NUMBER
-    fun canIncrementNumber(value: Int): Boolean = value < MAX_NUMBER
+
+    fun canIncrementGamesPerSet(value: Int): Boolean = value < MAX_GAMES_PER_SET
+
+    fun canIncrementPointsPerTiebreak(value: Int): Boolean = value < MAX_TIEBREAK_POINTS
+
+    fun canIncrementServerChangesQuantity(value: Int): Boolean =
+        value < MAX_SERVER_CHANGES_QUANTITY
 
     fun canDecrementSets(value: Int, type: RuleSetsQuantityType): Boolean =
         if (type == RuleSetsQuantityType.BEST_OF) value - 1 > MIN_NUMBER
         else value > MIN_NUMBER
 
     fun canIncrementSets(value: Int, type: RuleSetsQuantityType): Boolean =
-        if (type == RuleSetsQuantityType.BEST_OF) value + 1 < MAX_NUMBER
-        else value < MAX_NUMBER
+        if (type == RuleSetsQuantityType.BEST_OF) value + 1 < MAX_SETS
+        else value < MAX_SETS
 
     fun setsStep(type: RuleSetsQuantityType): Int =
         if (type == RuleSetsQuantityType.BEST_OF) 2 else 1

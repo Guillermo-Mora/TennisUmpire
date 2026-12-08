@@ -110,7 +110,7 @@ fun SetsSection(
                 onValueChange = { onEvent(SetRulesEvent.OnGamesPerSetChange(it)) },
                 label = stringResource(R.string.rule_games_per_set),
                 enabledRemove = RuleFormLimits.canDecrementNumber(setRules.gamesPerSet),
-                enabledAdd = RuleFormLimits.canIncrementNumber(setRules.gamesPerSet),
+                enabledAdd = RuleFormLimits.canIncrementGamesPerSet(setRules.gamesPerSet),
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
@@ -131,7 +131,7 @@ fun SetsSection(
                 value = setRules.setsServerChangesQuantity,
                 onValueChange = { onEvent(SetRulesEvent.OnSetsServerChangesQuantityChange(it)) },
                 enabledRemove = RuleFormLimits.canDecrementNumber(setRules.setsServerChangesQuantity),
-                enabledAdd = RuleFormLimits.canIncrementNumber(setRules.setsServerChangesQuantity),
+                enabledAdd = RuleFormLimits.canIncrementServerChangesQuantity(setRules.setsServerChangesQuantity),
             )
             DefaultSpacer()
         }
@@ -179,7 +179,7 @@ fun SetsSection(
                 onValueChange = { onEvent(SetRulesEvent.OnPointsPerTiebreakChange(it)) },
                 label = stringResource(R.string.rule_points_per_tiebreak),
                 enabledRemove = RuleFormLimits.canDecrementNumber(setRules.pointsPerTiebreak),
-                enabledAdd = RuleFormLimits.canIncrementNumber(setRules.pointsPerTiebreak),
+                enabledAdd = RuleFormLimits.canIncrementPointsPerTiebreak(setRules.pointsPerTiebreak),
             )
             DefaultSpacer()
             FormSingleChoiceSegmentedButtonRow(
@@ -200,7 +200,7 @@ fun SetsSection(
                 value = setRules.tiebreaksServerChangesQuantity,
                 onValueChange = { onEvent(SetRulesEvent.OnTiebreaksServerChangesQuantityChange(it)) },
                 enabledRemove = RuleFormLimits.canDecrementNumber(setRules.tiebreaksServerChangesQuantity),
-                enabledAdd = RuleFormLimits.canIncrementNumber(setRules.tiebreaksServerChangesQuantity),
+                enabledAdd = RuleFormLimits.canIncrementServerChangesQuantity(setRules.tiebreaksServerChangesQuantity),
             )
             DefaultSpacer()
         }
