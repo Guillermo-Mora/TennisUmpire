@@ -64,8 +64,23 @@
 
 - Las pantallas de edición/creación deberían de mostrar un alert dialog si hay datos en ellas, y el usuario le da a volver atrás. Indicando si quiere descartar los datos. [Hecho]
 
+- Implementar tablas de Room de partidos y resultados o una misma para ambos, hay que ver como hacerlo.
+
+- Implementar pantalla de lista de partidos y resultados (Se muestran primero partidos y más abajo los resultados) -> La lista debe de usar paging.
+
+- Implementar añadir resultado (los juadores podrán dejarse sin elegir -> Por defecto será algo como Player 1, Player 2, etc) (Debe de soportar partidos de dobles, y poder especificar la superficie -> Pudiendo añadir nuevas superficies desde ahí directamente de manera rápida y fácil con un AlertDialog de un campo String. Esto se usará más adelante en las estadísticas para mostrar el rendimiento por superficie).
+
+- Implementar pantalla detalle resultado.
+
+- Al pulsar sobre un partido, te lleva a este con la interfaz de arbitrarlo, no hay pantalla de detalle.
+
+- Implementar eliminar/editar resultado.
+
 - Para la pantalla de partidos se podrá poner buscador por nombre de jugador que participa.
 
+- Habrán filtros estáticos arriba de chip de partidos y resultados. De manera que el usuario pueda filtrar rápidamente por ver sólo partidos o resultados o ambos en la lista. (Mirar el ejemplo oficial de Material 3).
+
+- Implementar crear partido.
 
 - Se podrá poner la opción de retirado de un partido un jugador, de manera que se terminará instantáneamente y ganará el que no se ha retirado.
 
@@ -86,6 +101,14 @@
 
 - Añadir opción de importación/exportación de BD. Esta opción debería de soportar la importación/exportación de las imágenes de los jugadores también, que se guardan en el almacenamiento privado de la aplicación.
 
+
+Siguientes pasos:
+- Funcionalidad de arbitrar partidos con la interfaz lo mejor posible.
+- Estadísitcas de jugadores en sus perfiles.
+- Quizás, una pestaña dedicada a estadísticas.
+- Quizás, una pestaña o algún ajuste que permita configurar el nivel de detalle del marcador. De manera que se pueda contear con el nivel de detalle estadístico que se desee (winners, aces, errores no forzados, etc -> Estilo a como lo hace Tennis Math)
+- Quizás, opción para poder compartir resultados de partidos ya terminados o para compartir estadísticas de jugadores con los filtros que el usuario haya puesto para esas estadísticas.
+- El tema de estadísticas es algo que la app aún no tiene ni empezado, pero podría ser un punto muy fuerte y aplicarlo ayudaría a entrenadores locales/padres/etc que quieran llevar conteo de como rinden los jugadores a los que entrenan.
 
 
 
