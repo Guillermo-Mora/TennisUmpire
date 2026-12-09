@@ -14,4 +14,4 @@ so keep their no-argument constructors and default preview data intact.
 Only the `testDebugUnitTest` variant is supported. Instrumented tests must not depend on the
 debug fakes; use real implementations or dedicated androidTest fixtures instead.
 
-See [docs/testing.md](../../../../../../../docs/testing.md) for the full contract.
+See the root `AGENTS.md` for the full test contract and commands.
