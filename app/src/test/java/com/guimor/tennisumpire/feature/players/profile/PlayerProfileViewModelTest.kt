@@ -15,6 +15,7 @@ import com.guimor.tennisumpire.ui.message.UiMessageManager
 import com.guimor.tennisumpire.ui.message.UiMessageType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -30,19 +31,20 @@ class PlayerProfileViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private fun preferencesRepository(
+    private fun TestScope.preferencesRepository(
         heightFormat: Height = Height.METERS,
         weightFormat: Weight = Weight.KILOGRAMS,
     ) = UserPreferencesRepository(
-        FakePreferencesDataStore(
+        dataStore = FakePreferencesDataStore(
             preferencesOf(
                 PreferencesDataStoreKeys.HEIGHT_FORMAT to heightFormat.name,
                 PreferencesDataStoreKeys.WEIGHT_FORMAT to weightFormat.name,
             )
-        )
+        ),
+        appScope = backgroundScope,
     )
 
-    private fun createViewModel(
+    private fun TestScope.createViewModel(
         repository: FakePlayerRepository,
         preferencesRepository: UserPreferencesRepository,
         playerUid: Int,

@@ -25,7 +25,10 @@ class DefaultRulesInitializerTest {
     @Test
     fun `flag false inserts every default and sets the flag`() = runTest {
         val ruleRepository = FakeRuleRepository()
-        val preferences = UserPreferencesRepository(FakePreferencesDataStore())
+        val preferences = UserPreferencesRepository(
+            dataStore = FakePreferencesDataStore(),
+            appScope = backgroundScope,
+        )
 
         initializer(ruleRepository, preferences).ensureDefaults()
 
@@ -37,9 +40,10 @@ class DefaultRulesInitializerTest {
     fun `flag true inserts nothing`() = runTest {
         val ruleRepository = FakeRuleRepository()
         val preferences = UserPreferencesRepository(
-            FakePreferencesDataStore(
+            dataStore = FakePreferencesDataStore(
                 preferencesOf(PreferencesDataStoreKeys.DEFAULT_RULES_SEEDED to true)
-            )
+            ),
+            appScope = backgroundScope,
         )
 
         initializer(ruleRepository, preferences).ensureDefaults()
@@ -51,7 +55,10 @@ class DefaultRulesInitializerTest {
     fun `a failed insert leaves the flag false and does not throw`() = runTest {
         val ruleRepository = FakeRuleRepository()
         ruleRepository.failNextInsert()
-        val preferences = UserPreferencesRepository(FakePreferencesDataStore())
+        val preferences = UserPreferencesRepository(
+            dataStore = FakePreferencesDataStore(),
+            appScope = backgroundScope,
+        )
 
         initializer(ruleRepository, preferences).ensureDefaults()
 

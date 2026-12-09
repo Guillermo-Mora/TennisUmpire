@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.TennisUmpire" parent="Theme.AppCompat.DayNight.NoActionBar" />
+
+    <!-- System splash kept on screen until the app-scoped preferences have a value. -->
+    <style name="Theme.TennisUmpire.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.TennisUmpire</item>
+    </style>
 </resources>

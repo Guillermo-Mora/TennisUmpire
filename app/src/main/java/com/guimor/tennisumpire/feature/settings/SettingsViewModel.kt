@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.guimor.tennisumpire.data.preferences.UserPreferences
 import com.guimor.tennisumpire.data.preferences.UserPreferencesRepository
+import com.guimor.tennisumpire.data.preferences.loadedOrDefault
 import com.guimor.tennisumpire.domain.SYSTEM_DEFAULT_LANGUAGE
 import com.guimor.tennisumpire.domain.model.preferences.Height
 import com.guimor.tennisumpire.domain.model.preferences.Theme
@@ -24,12 +25,14 @@ class SettingsViewModel @Inject constructor(
     //private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     val uiState: StateFlow<SettingsUiState> =
-        userPreferencesRepository.userUserPreferencesFlow
-            .map { preferences -> SettingsUiState(preferences = preferences) }
+        userPreferencesRepository.preferences
+            .map { preferences -> SettingsUiState(preferences = preferences.loadedOrDefault()) }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
-                initialValue = SettingsUiState()
+                initialValue = SettingsUiState(
+                    preferences = userPreferencesRepository.preferences.value.loadedOrDefault()
+                )
             )
 
     fun onEvent(event: SettingsEvent) {
@@ -52,8 +55,8 @@ class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Documented startup exception: the navigation root reads the stored settings once to decide
-     * the first screen before the UI tree is built.
+     * One-shot read for callers that cannot observe the shared flow. The value comes from the
+     * app-scoped state, not a new storage read.
      */
     suspend fun getUserSettingsValue(): UserPreferences.LoadedUserPreferences {
         return userPreferencesRepository.getUserSettingsValue()

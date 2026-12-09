@@ -6,33 +6,40 @@ import androidx.datastore.preferences.core.edit
 import com.guimor.tennisumpire.domain.model.preferences.Height
 import com.guimor.tennisumpire.domain.model.preferences.Theme
 import com.guimor.tennisumpire.domain.model.preferences.Weight
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
+/**
+ * Single source of user preferences for the whole app.
+ *
+ * [preferences] is collected eagerly in the application scope, so every screen observes the same
+ * [StateFlow] and the stored value already exists before the first screen composes. A failed read
+ * falls back to the defaults instead of leaving the app waiting on the storage.
+ */
 class UserPreferencesRepository(
-    private val dataStore: DataStore<Preferences>
+    private val dataStore: DataStore<Preferences>,
+    appScope: CoroutineScope,
 ) {
-    val userUserPreferencesFlow: Flow<UserPreferences> =
-        dataStore.data.map {
-            UserPreferences.LoadedUserPreferences(
-                isOnboardingFinished = it[PreferencesDataStoreKeys.IS_ONBOARDING_FINISHED] ?: false,
-                heightFormat = it[PreferencesDataStoreKeys.HEIGHT_FORMAT].toHeightFormat(),
-                weightFormat = it[PreferencesDataStoreKeys.WEIGHT_FORMAT].toEnum(Weight.KILOGRAMS),
-                theme = it[PreferencesDataStoreKeys.THEME].toEnum(Theme.SYSTEM)
+    val preferences: StateFlow<UserPreferences> =
+        dataStore.data
+            .map { it.toUserPreferences() }
+            .catch { emit(UserPreferences.LoadedUserPreferences()) }
+            .stateIn(
+                scope = appScope,
+                started = SharingStarted.Eagerly,
+                initialValue = UserPreferences.LoadingUserPreferences,
             )
-        }
 
-    suspend fun getUserSettingsValue(): UserPreferences.LoadedUserPreferences {
-        val settings = dataStore.data.first()
-        return UserPreferences.LoadedUserPreferences(
-            isOnboardingFinished = settings[PreferencesDataStoreKeys.IS_ONBOARDING_FINISHED]
-                ?: false,
-            heightFormat = settings[PreferencesDataStoreKeys.HEIGHT_FORMAT].toHeightFormat(),
-            weightFormat = settings[PreferencesDataStoreKeys.WEIGHT_FORMAT].toEnum(Weight.KILOGRAMS),
-            theme = settings[PreferencesDataStoreKeys.THEME].toEnum(Theme.SYSTEM)
-        )
-    }
+    suspend fun getUserSettingsValue(): UserPreferences.LoadedUserPreferences =
+        preferences
+            .filterIsInstance<UserPreferences.LoadedUserPreferences>()
+            .first()
 
     suspend fun finishOnboarding() {
         dataStore.edit {
@@ -66,6 +73,14 @@ class UserPreferencesRepository(
             it[PreferencesDataStoreKeys.DEFAULT_RULES_SEEDED] = true
         }
     }
+
+    private fun Preferences.toUserPreferences(): UserPreferences.LoadedUserPreferences =
+        UserPreferences.LoadedUserPreferences(
+            isOnboardingFinished = this[PreferencesDataStoreKeys.IS_ONBOARDING_FINISHED] ?: false,
+            heightFormat = this[PreferencesDataStoreKeys.HEIGHT_FORMAT].toHeightFormat(),
+            weightFormat = this[PreferencesDataStoreKeys.WEIGHT_FORMAT].toEnum(Weight.KILOGRAMS),
+            theme = this[PreferencesDataStoreKeys.THEME].toEnum(Theme.SYSTEM),
+        )
 
     /**
      * Older versions stored `CENTIMETERS` and `INCHES`. They keep the user's choice by mapping

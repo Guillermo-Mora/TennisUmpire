@@ -23,6 +23,7 @@ import com.guimor.tennisumpire.testing.rules.MainDispatcherRule
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 import com.guimor.tennisumpire.ui.message.UiMessageType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -43,19 +44,20 @@ class EditOrNewPlayerViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private fun preferencesRepository(
+    private fun TestScope.preferencesRepository(
         heightFormat: Height = Height.METERS,
         weightFormat: Weight = Weight.KILOGRAMS,
     ) = UserPreferencesRepository(
-        FakePreferencesDataStore(
+        dataStore = FakePreferencesDataStore(
             preferencesOf(
                 PreferencesDataStoreKeys.HEIGHT_FORMAT to heightFormat.name,
                 PreferencesDataStoreKeys.WEIGHT_FORMAT to weightFormat.name,
             )
-        )
+        ),
+        appScope = backgroundScope,
     )
 
-    private fun createViewModel(
+    private fun TestScope.createViewModel(
         repository: FakePlayerRepository = FakePlayerRepository(),
         photoStore: FakePhotoStore = FakePhotoStore(),
         messageManager: UiMessageManager = UiMessageManager(),

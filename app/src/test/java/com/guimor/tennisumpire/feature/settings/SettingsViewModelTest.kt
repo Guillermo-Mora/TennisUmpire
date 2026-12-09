@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.preferencesOf
 import com.guimor.tennisumpire.data.preferences.PreferencesDataStoreKeys
 import com.guimor.tennisumpire.data.preferences.UserPreferences
 import com.guimor.tennisumpire.data.preferences.UserPreferencesRepository
-import com.guimor.tennisumpire.data.preferences.value
 import com.guimor.tennisumpire.domain.model.preferences.Height
 import com.guimor.tennisumpire.domain.model.preferences.Theme
 import com.guimor.tennisumpire.domain.model.preferences.Weight
@@ -14,7 +13,7 @@ import com.guimor.tennisumpire.testing.fakes.FakePreferencesDataStore
 import com.guimor.tennisumpire.testing.rules.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -27,20 +26,26 @@ class SettingsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private fun preferencesRepository(
+    private fun TestScope.preferencesRepository(
         preferences: Preferences = emptyPreferences(),
-    ) = UserPreferencesRepository(FakePreferencesDataStore(preferences))
+    ) = UserPreferencesRepository(
+        dataStore = FakePreferencesDataStore(preferences),
+        appScope = backgroundScope,
+    )
 
-    private fun createViewModel(
+    private fun TestScope.createViewModel(
         preferences: Preferences = emptyPreferences(),
     ) = SettingsViewModel(preferencesRepository(preferences))
 
     @Test
-    fun `initial state is loading with the system theme`() =
+    fun `initial state is loaded with the stored defaults`() =
         runTest(mainDispatcherRule.testDispatcher) {
             val viewModel = createViewModel()
 
-            assertEquals(UserPreferences.LoadingUserPreferences, viewModel.uiState.value.preferences)
+            assertEquals(
+                UserPreferences.LoadedUserPreferences(),
+                viewModel.uiState.value.preferences
+            )
             assertEquals(Theme.SYSTEM, viewModel.uiState.value.theme)
         }
 
@@ -58,8 +63,8 @@ class SettingsViewModelTest {
             runCurrent()
 
             val preferences = viewModel.uiState.value.preferences
-            assertEquals(Height.FEET, preferences.value { it.heightFormat })
-            assertEquals(Weight.POUNDS, preferences.value { it.weightFormat })
+            assertEquals(Height.FEET, preferences.heightFormat)
+            assertEquals(Weight.POUNDS, preferences.weightFormat)
             assertEquals(Theme.DARK, viewModel.uiState.value.theme)
         }
 
@@ -71,7 +76,7 @@ class SettingsViewModelTest {
             runCurrent()
 
             viewModel.onEvent(SettingsEvent.OnChangeTheme(Theme.LIGHT))
-            advanceUntilIdle()
+            runCurrent()
 
             assertEquals(Theme.LIGHT, viewModel.uiState.value.theme)
             assertEquals(Theme.LIGHT, viewModel.getUserSettingsValue().theme)
@@ -85,11 +90,11 @@ class SettingsViewModelTest {
             runCurrent()
 
             viewModel.onEvent(SettingsEvent.OnChangeHeightFormat(Height.FEET))
-            advanceUntilIdle()
+            runCurrent()
 
             assertEquals(
                 Height.FEET,
-                viewModel.uiState.value.preferences.value { it.heightFormat }
+                viewModel.uiState.value.preferences.heightFormat
             )
             assertEquals(Height.FEET, viewModel.getUserSettingsValue().heightFormat)
         }
@@ -102,11 +107,11 @@ class SettingsViewModelTest {
             runCurrent()
 
             viewModel.onEvent(SettingsEvent.OnChangeWeightFormat(Weight.POUNDS))
-            advanceUntilIdle()
+            runCurrent()
 
             assertEquals(
                 Weight.POUNDS,
-                viewModel.uiState.value.preferences.value { it.weightFormat }
+                viewModel.uiState.value.preferences.weightFormat
             )
             assertEquals(Weight.POUNDS, viewModel.getUserSettingsValue().weightFormat)
         }
@@ -119,11 +124,9 @@ class SettingsViewModelTest {
             runCurrent()
 
             viewModel.onEvent(SettingsEvent.OnFinishOnboarding)
-            advanceUntilIdle()
+            runCurrent()
 
-            assertTrue(
-                viewModel.uiState.value.preferences.value { it.isOnboardingFinished } ?: false
-            )
+            assertTrue(viewModel.uiState.value.preferences.isOnboardingFinished)
             assertTrue(viewModel.getUserSettingsValue().isOnboardingFinished)
         }
 }

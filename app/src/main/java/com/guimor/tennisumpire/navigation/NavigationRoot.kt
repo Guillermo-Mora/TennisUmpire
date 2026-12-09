@@ -12,14 +12,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.guimor.tennisumpire.di.AppDependenciesEntryPoint
-import com.guimor.tennisumpire.feature.settings.SettingsViewModel
+import com.guimor.tennisumpire.data.preferences.UserPreferences
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.designsystem.OperationSnackBarVisuals
 import com.guimor.tennisumpire.feature.players.form.PlayerFormRoot
@@ -33,23 +32,14 @@ import com.guimor.tennisumpire.feature.rules.details.RuleDetailsRoot
 import com.guimor.tennisumpire.feature.settings.SettingsRoot
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.runBlocking
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun NavigationRoot(
-    preferencesDataStoreViewModel: SettingsViewModel = hiltViewModel()
+    preferences: UserPreferences.LoadedUserPreferences,
 ) {
-    //Get settings as reactive flow
-    //val settings by settingsViewModel.userSettings.collectAsStateWithLifecycle()
-
-    //I run it blocking for preventing the app ui to build anything before the first screen
-    //is decided.
-    val settings = runBlocking { preferencesDataStoreViewModel.getUserSettingsValue() }
     val navigationState = rememberNavigationState(
-        startRoute =
-            if (settings.isOnboardingFinished) NavRoutesRoot.Main
-            else NavRoutesRoot.Onboarding,
+        startRoute = startRouteFor(preferences),
         topLevelRoutes =
             setOf(
                 NavRoutesRoot.Onboarding,

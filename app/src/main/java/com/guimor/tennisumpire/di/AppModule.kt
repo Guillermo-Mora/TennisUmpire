@@ -52,9 +52,13 @@ object AppModule {
     @Provides
     @Singleton
     fun provideUserPreferencesRepository(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
+        @ApplicationScope appScope: CoroutineScope,
     ): UserPreferencesRepository =
-        UserPreferencesRepository(dataStore = context.dataStore)
+        UserPreferencesRepository(
+            dataStore = context.dataStore,
+            appScope = appScope,
+        )
 
     @Provides
     @Singleton
@@ -82,10 +86,12 @@ object AppModule {
     fun provideUiMessageManager(): UiMessageManager = UiMessageManager()
 
     /**
-     * Application-lifetime scope for work nobody waits for, such as seeding the default rules.
+     * Application-lifetime scope for work nobody waits for, such as seeding the default rules or
+     * keeping the single preferences [kotlinx.coroutines.flow.StateFlow] warm.
      */
     @Provides
     @Singleton
+    @ApplicationScope
     fun provideApplicationScope(): CoroutineScope =
         CoroutineScope(SupervisorJob() + Dispatchers.Default)
 

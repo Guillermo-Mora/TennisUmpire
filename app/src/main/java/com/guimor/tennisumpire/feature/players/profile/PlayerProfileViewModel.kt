@@ -34,7 +34,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     val uiState = combine(
         playerRepository.getPlayerFlow(playerUid),
-        userPreferencesRepository.userUserPreferencesFlow
+        userPreferencesRepository.preferences
     ) { player, preferences ->
         PlayerProfileUiState(
             playerUid = playerUid,

@@ -18,7 +18,6 @@ import com.guimor.tennisumpire.domain.model.preferences.Height
 import com.guimor.tennisumpire.domain.model.preferences.Theme
 import com.guimor.tennisumpire.domain.model.preferences.Weight
 import com.guimor.tennisumpire.data.preferences.UserPreferences
-import com.guimor.tennisumpire.data.preferences.value
 import com.guimor.tennisumpire.feature.settings.SettingsEvent
 import com.guimor.tennisumpire.ui.designsystem.FormDropDownMenuWithSearch
 import com.guimor.tennisumpire.ui.designsystem.FormSingleChoiceSegmentedButtonRow
@@ -33,7 +32,7 @@ import com.guimor.tennisumpire.ui.form.SegmentedButtonOption
 
 @Composable
 fun PreferencesForm(
-    uiState: UserPreferences,
+    uiState: UserPreferences.LoadedUserPreferences,
     onEvent: (SettingsEvent) -> Unit,
 ) {
     val languageOptions = AppLanguage.entries.map {
@@ -120,7 +119,7 @@ fun PreferencesForm(
         FormSingleChoiceSegmentedButtonRow(
             label = stringResource(R.string.settings_theme),
             icon = paletteIcon,
-            selectedOption = uiState.value { it.theme },
+            selectedOption = uiState.theme,
             options = themeOptions,
             onClick = { onEvent(SettingsEvent.OnChangeTheme(it)) }
         )
@@ -128,7 +127,7 @@ fun PreferencesForm(
         FormSingleChoiceSegmentedButtonRow(
             label = stringResource(R.string.player_height),
             icon = straightenIcon,
-            selectedOption = uiState.value { it.heightFormat },
+            selectedOption = uiState.heightFormat,
             options = heightOptions,
             onClick = { onEvent(SettingsEvent.OnChangeHeightFormat(it)) }
         )
@@ -136,7 +135,7 @@ fun PreferencesForm(
         FormSingleChoiceSegmentedButtonRow(
             label = stringResource(R.string.player_weight),
             icon = weightIcon,
-            selectedOption = uiState.value { it.weightFormat },
+            selectedOption = uiState.weightFormat,
             options = weightOptions,
             onClick = { onEvent(SettingsEvent.OnChangeWeightFormat(it)) }
         )

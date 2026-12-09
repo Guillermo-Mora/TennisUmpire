@@ -27,7 +27,7 @@
             android:name="com.guimor.tennisumpire.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.TennisUmpire"
+            android:theme="@style/Theme.TennisUmpire.Starting"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

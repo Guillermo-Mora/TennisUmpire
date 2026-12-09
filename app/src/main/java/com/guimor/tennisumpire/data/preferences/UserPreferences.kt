@@ -21,3 +21,11 @@ fun <T>UserPreferences.value(
         is UserPreferences.LoadedUserPreferences -> function(this)
         UserPreferences.LoadingUserPreferences -> null
 }
+
+/**
+ * The loaded value, or the defaults while the app-scoped state is still starting. Only the
+ * startup gate observes the loading state; every other consumer works with loaded values.
+ */
+fun UserPreferences.loadedOrDefault(): UserPreferences.LoadedUserPreferences =
+        this as? UserPreferences.LoadedUserPreferences
+                ?: UserPreferences.LoadedUserPreferences()

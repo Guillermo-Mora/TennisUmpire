@@ -12,6 +12,7 @@ import javax.inject.Inject
 @HiltAndroidApp
 class MyApplication : Application() {
     @Inject
+    @ApplicationScope
     lateinit var applicationScope: CoroutineScope
 
     @Inject

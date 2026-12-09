@@ -66,7 +66,6 @@ import com.guimor.tennisumpire.ui.icons.cancelIcon
 import com.guimor.tennisumpire.ui.icons.searchIcon
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.time.delay
 import kotlin.math.exp
 import kotlin.time.Duration.Companion.milliseconds
