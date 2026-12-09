@@ -42,7 +42,6 @@ fun TitleCustomTopAppBar(
                     Icon(
                         imageVector = settingsIcon,
                         contentDescription = stringResource(R.string.content_description_settings),
-                        modifier = Modifier.padding(end = 16.dp)
                     )
                 }
             }

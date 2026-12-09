@@ -192,11 +192,7 @@ fun MainScreen(
                     scrollBehavior = rulesScrollBehavior,
                 )
 
-                else -> MainTopAppBar(
-                    title = stringResource(currentScreenData.title),
-                    onNavigateToSettings = onNavigateToSettings,
-                    scrollBehavior = playersScrollBehavior,
-                )
+                else -> {}
             }
         },
         snackBarHostState = LocalSnackbarHostState.current,
