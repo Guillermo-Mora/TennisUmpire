@@ -465,6 +465,11 @@
     //Delete dialog
     <string name="delete_confirmation_title">¿Eliminar %1$s permanentemente?</string>
     <string name="delete_confirmation_body">Si pulsas eliminar, se eliminará permanentemente</string>
+    //Unsaved changes dialog
+    <string name="unsaved_changes_title">Cambios sin guardar</string>
+    <string name="unsaved_changes_body">Tienes cambios sin guardar. Si sales ahora, se perderán.</string>
+    <string name="keep_editing">Seguir editando</string>
+    <string name="discard">Descartar</string>
     //Form
     <string name="form_required_indicator"> *</string>
     <string name="form_number_picker_preview_label">Selector de números</string>

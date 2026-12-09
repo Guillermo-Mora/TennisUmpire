@@ -467,6 +467,11 @@
     //Delete dialog
     <string name="delete_confirmation_title">Permanently delete %1$s?</string>
     <string name="delete_confirmation_body">If you press delete, it will be permanently deleted</string>
+    //Unsaved changes dialog
+    <string name="unsaved_changes_title">Unsaved changes</string>
+    <string name="unsaved_changes_body">You have unsaved changes. If you leave now, they will be lost.</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="discard">Discard</string>
     //Form
     <string name="form_required_indicator"> *</string>
     <string name="form_number_picker_preview_label">Number picker</string>

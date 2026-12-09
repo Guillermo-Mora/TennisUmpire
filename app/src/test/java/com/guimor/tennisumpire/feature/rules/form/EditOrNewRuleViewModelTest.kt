@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -437,4 +438,189 @@ class EditOrNewRuleViewModelTest {
             assertEquals(6, viewModel.uiState.value.globalSetRules.gamesPerSet)
             assertEquals(4, viewModel.uiState.value.decidingSetRules.gamesPerSet)
         }
+
+    @Test
+    fun `initial state has the unsaved changes dialog closed`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+        }
+
+    @Test
+    fun `a pristine create navigates back without the dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `a loaded rule with no edits navigates back without the dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(9).withName("My rule").build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, ruleUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `a dirty edit opens the dialog and suppresses navigation`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(9).withName("My rule").build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, ruleUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Other rule"))
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `editing a global set rule opens the dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(9).withName("My rule").build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, ruleUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnGamesPerSetChange(4)
+                )
+            )
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `editing a deciding set rule opens the dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder()
+                .withUid(9)
+                .withName("My rule")
+                .withDecidingSetRules(SetRulesBuilder().build())
+                .build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, ruleUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnGamesPerSetChange(4)
+                )
+            )
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `toggling the deciding set rules opens the dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(9).withName("My rule").build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, ruleUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(RuleFormEvent.DecidingSetChanged(true))
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `reverting to the loaded value navigates immediately`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(9).withName("My rule").build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, ruleUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Other rule"))
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("My rule"))
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `a dirty create opens the dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Fast four"))
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `dismissing the dialog keeps the values and emits no effect`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Fast four"))
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            viewModel.onEvent(RuleFormEvent.OnUnsavedChangesDialogDismissed)
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertEquals("Fast four", viewModel.uiState.value.ruleName.value)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `discarding changes navigates back without writing`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakeRuleRepository()
+            val viewModel = createViewModel(repository = repository)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Fast four"))
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            viewModel.onEvent(RuleFormEvent.OnDiscardChanges)
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertTrue(repository.rules.isEmpty())
+            assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
+        }
+
 }

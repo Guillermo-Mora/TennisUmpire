@@ -24,4 +24,6 @@ sealed interface PlayerFormEvent {
     data class PhotoChanged(val value: Uri?) : PlayerFormEvent
     data object OnSave : PlayerFormEvent
     data object OnBackPressed : PlayerFormEvent
+    data object OnUnsavedChangesDialogDismissed : PlayerFormEvent
+    data object OnDiscardChanges : PlayerFormEvent
 }

@@ -58,6 +58,7 @@ import com.guimor.tennisumpire.ui.designsystem.BigSpacer
 import com.guimor.tennisumpire.ui.designsystem.DefaultSpacer
 import com.guimor.tennisumpire.ui.designsystem.MainTopAppBar
 import com.guimor.tennisumpire.ui.designsystem.NavigateBackIconButton
+import com.guimor.tennisumpire.ui.designsystem.UnsavedChangesDialog
 import com.guimor.tennisumpire.ui.designsystem.HeightVisualTransformation
 import com.guimor.tennisumpire.ui.designsystem.WeightVisualTransformation
 import com.guimor.tennisumpire.ui.icons.add_photo_alternateIcon
@@ -345,5 +346,11 @@ fun EditOrNewPlayerScreen(
             }
             DefaultSpacer()
         }
+    }
+    if (uiState.showUnsavedChangesDialog) {
+        UnsavedChangesDialog(
+            onDismissRequest = { onEvent(PlayerFormEvent.OnUnsavedChangesDialogDismissed) },
+            onDiscard = { onEvent(PlayerFormEvent.OnDiscardChanges) },
+        )
     }
 }

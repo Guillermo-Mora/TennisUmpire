@@ -50,7 +50,7 @@ class RulesEmptyStateTest {
             rulesEmptyState(
                 itemCount = 0,
                 query = "",
-                filters = RuleFilters(decidingSetMode = DecidingSetMode.DIFFERENT),
+                filters = RuleFilters(decidingSetMode = setOf(DecidingSetMode.DIFFERENT)),
             )
         )
     }

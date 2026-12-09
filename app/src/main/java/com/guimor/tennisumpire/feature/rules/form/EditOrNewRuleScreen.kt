@@ -29,6 +29,7 @@ import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.designsystem.MainTopAppBar
 import com.guimor.tennisumpire.ui.designsystem.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.designsystem.OperationSnackBarHost
+import com.guimor.tennisumpire.ui.designsystem.UnsavedChangesDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -117,5 +118,11 @@ fun EditOrNewRuleScreen(
                 DefaultSpacer()
             }
         }
+    }
+    if (uiState.showUnsavedChangesDialog) {
+        UnsavedChangesDialog(
+            onDismissRequest = { onEvent(RuleFormEvent.OnUnsavedChangesDialogDismissed) },
+            onDiscard = { onEvent(RuleFormEvent.OnDiscardChanges) },
+        )
     }
 }

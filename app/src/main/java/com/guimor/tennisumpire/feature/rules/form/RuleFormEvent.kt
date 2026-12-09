@@ -18,4 +18,6 @@ sealed interface RuleFormEvent {
 
     data object OnSave : RuleFormEvent
     data object OnBackPressed : RuleFormEvent
+    data object OnUnsavedChangesDialogDismissed : RuleFormEvent
+    data object OnDiscardChanges : RuleFormEvent
 }

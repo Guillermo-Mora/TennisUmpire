@@ -33,6 +33,6 @@ fun RuleFormRoot(
         uiState = uiState,
         scrollBehavior = scrollBehavior,
         onEvent = viewModel::onEvent,
-        onNavigateBack = onNavigateBack,
+        onNavigateBack = { viewModel.onEvent(RuleFormEvent.OnBackPressed) },
     )
 }

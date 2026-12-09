@@ -9,12 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -49,7 +44,6 @@ import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.ui.icons.article_personIcon
 import com.guimor.tennisumpire.ui.icons.delete_foreverIcon
 import com.guimor.tennisumpire.ui.icons.editIcon
-import com.guimor.tennisumpire.ui.icons.warningIcon
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -135,7 +129,7 @@ fun CardBottomSheet(
             }
         }
         if (showConfirmationDialog) {
-            ConfirmationDialog(
+            DeleteConfirmationDialog(
                 onDismissRequest = { showConfirmationDialog = false },
                 registryName = registryName,
                 onClickDeletePlayer = {
@@ -189,95 +183,49 @@ private fun CardBottomSheetButton(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ConfirmationDialog(
+private fun DeleteConfirmationDialog(
     onDismissRequest: () -> Unit,
     registryName: String,
     onClickDeletePlayer: () -> Unit
 ) {
-    BasicAlertDialog(
-        onDismissRequest = { onDismissRequest() }
+    ConfirmationDialog(
+        onDismissRequest = onDismissRequest,
+        title = stringResource(R.string.delete_confirmation_title, registryName),
+        body = stringResource(R.string.delete_confirmation_body),
     ) {
-        Surface(
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(
+                space = 16.dp,
+                alignment = Alignment.End
+            ),
             modifier = Modifier
-                .wrapContentWidth()
-                .wrapContentHeight(),
-            shape = MaterialTheme.shapes.large,
-            tonalElevation = AlertDialogDefaults.TonalElevation,
+                .fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(
-                    space = 16.dp,
-                    alignment = Alignment.CenterVertically
+            OutlinedButton(
+                onClick = {
+                    onDismissRequest()
+                },
+            ) {
+                Text(stringResource(R.string.cancel))
+            }
+            OutlinedButton(
+                onClick = {
+                    onClickDeletePlayer()
+                    onDismissRequest()
+                },
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.error
+                ),
+                colors = ButtonColors(
+                    containerColor = ButtonDefaults.outlinedButtonColors().containerColor,
+                    contentColor = MaterialTheme.colorScheme.error,
+                    disabledContainerColor = ButtonDefaults.outlinedButtonColors().disabledContainerColor,
+                    disabledContentColor = ButtonDefaults.outlinedButtonColors().disabledContentColor
                 )
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(
-                        space = 8.dp,
-                        alignment = Alignment.CenterVertically
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = warningIcon,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(26.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.delete_confirmation_title, registryName),
-                        fontSize = 22.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        stringResource(R.string.delete_confirmation_body)
-                    )
-                }
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {}
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(
-                        space = 16.dp,
-                        alignment = Alignment.End
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    OutlinedButton(
-                        onClick = {
-                            onDismissRequest()
-                        },
-                    ) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            onClickDeletePlayer()
-                            onDismissRequest()
-                        },
-                        border = BorderStroke(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.error
-                        ),
-                        colors = ButtonColors(
-                            containerColor = ButtonDefaults.outlinedButtonColors().containerColor,
-                            contentColor = MaterialTheme.colorScheme.error,
-                            disabledContainerColor = ButtonDefaults.outlinedButtonColors().disabledContainerColor,
-                            disabledContentColor = ButtonDefaults.outlinedButtonColors().disabledContentColor
-                        )
-                    ) {
-                        Text(stringResource(R.string.delete))
-                    }
-                }
+                Text(stringResource(R.string.delete))
             }
         }
     }

@@ -18,5 +18,6 @@ data class EditOrNewRuleUiState(
     //Deciding set rules
     val decidingSetRules: SetRulesFormState = SetRulesFormState.decidingDefaults(),
     //favourite
-    val favourite: Boolean = false
+    val favourite: Boolean = false,
+    val showUnsavedChangesDialog: Boolean = false
 )

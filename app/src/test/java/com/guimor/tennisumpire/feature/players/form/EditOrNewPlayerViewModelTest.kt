@@ -29,6 +29,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -532,5 +533,140 @@ class EditOrNewPlayerViewModelTest {
             val player = repository.players.last()
             assertEquals(6.01 * 0.3048, player.height!!.toDouble(), 0.0001)
             assertEquals(125.23 * 0.45359237, player.weight!!.toDouble(), 0.0001)
+        }
+
+    @Test
+    fun `initial state has the unsaved changes dialog closed`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+        }
+
+    @Test
+    fun `a clean back navigates without the dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            runCurrent()
+
+            viewModel.onEvent(PlayerFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertEquals(listOf(PlayerFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `a dirty edit opens the dialog and suppresses navigation`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val player = PlayerBuilder()
+                .withUid(9)
+                .withFirstName("Ned")
+                .withLastName("Kelly")
+                .build()
+            val repository = FakePlayerRepository(players = listOf(player))
+            val viewModel = createViewModel(repository = repository, playerUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
+            viewModel.onEvent(PlayerFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `reverting to the loaded value navigates immediately`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val player = PlayerBuilder()
+                .withUid(9)
+                .withFirstName("Ned")
+                .withLastName("Kelly")
+                .build()
+            val repository = FakePlayerRepository(players = listOf(player))
+            val viewModel = createViewModel(repository = repository, playerUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ned"))
+            viewModel.onEvent(PlayerFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertEquals(listOf(PlayerFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `a dirty create opens the dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
+            viewModel.onEvent(PlayerFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `dismissing the dialog keeps the values and emits no effect`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
+            viewModel.onEvent(PlayerFormEvent.OnBackPressed)
+            viewModel.onEvent(PlayerFormEvent.OnUnsavedChangesDialogDismissed)
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertEquals("Ana", viewModel.uiState.value.playerFirstName.value)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `discarding changes navigates back without writing`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakePlayerRepository()
+            val viewModel = createViewModel(repository = repository)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
+            viewModel.onEvent(PlayerFormEvent.OnBackPressed)
+            viewModel.onEvent(PlayerFormEvent.OnDiscardChanges)
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertEquals(2, repository.players.size)
+            assertEquals(listOf(PlayerFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `discarding a new player does not persist the selected photo`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakePlayerRepository()
+            val photoStore = FakePhotoStore()
+            val viewModel = createViewModel(
+                repository = repository,
+                photoStore = photoStore,
+            )
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            val uri = Uri.parse("content://test/photo")
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
+            viewModel.onEvent(PlayerFormEvent.PhotoChanged(uri))
+            viewModel.onEvent(PlayerFormEvent.OnBackPressed)
+            viewModel.onEvent(PlayerFormEvent.OnDiscardChanges)
+            runCurrent()
+
+            assertTrue(photoStore.persistedPhotos.isEmpty())
+            assertEquals(2, repository.players.size)
+            assertEquals(listOf(PlayerFormEffect.NavigateBack), effects.effects)
         }
 }

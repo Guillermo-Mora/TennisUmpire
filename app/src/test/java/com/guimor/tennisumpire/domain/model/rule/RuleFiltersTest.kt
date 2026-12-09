@@ -30,7 +30,7 @@ class RuleFiltersTest {
             setDeciders = setOf(RuleSetDecider.TIEBREAK),
             onGameDeuces = setOf(RuleOnGameDeuce.ADVANTAGE),
             tiebreakDeciders = setOf(RuleTiebreakDecider.GOLDEN_POINT),
-            decidingSetMode = DecidingSetMode.DIFFERENT,
+            decidingSetMode = setOf(DecidingSetMode.DIFFERENT),
             onlyFavourites = true,
         )
 
@@ -55,7 +55,7 @@ class RuleFiltersTest {
 
     @Test
     fun `the deciding mode is counted as one filter`() {
-        val filters = RuleFilters(decidingSetMode = DecidingSetMode.SAME)
+        val filters = RuleFilters(decidingSetMode = setOf(DecidingSetMode.SAME))
 
         assertTrue(filters.isActive)
         assertEquals(1, filters.activeCount)

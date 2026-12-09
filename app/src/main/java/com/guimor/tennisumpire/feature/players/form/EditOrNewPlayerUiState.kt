@@ -28,5 +28,6 @@ data class EditOrNewPlayerUiState(
     val playerDominantHand: PlayerDominantHand? = null,
     val playerBackhand: PlayerBackhand? = null,
     val playerPhotoUri: Uri? = null,
-    val favourite: Boolean = false
+    val favourite: Boolean = false,
+    val showUnsavedChangesDialog: Boolean = false
 )

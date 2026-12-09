@@ -40,6 +40,6 @@ fun PlayerFormRoot(
         uiState = uiState,
         scrollBehavior = scrollBehavior,
         onEvent = viewModel::onEvent,
-        onNavigateBack = onNavigateBack,
+        onNavigateBack = { viewModel.onEvent(PlayerFormEvent.OnBackPressed) },
     )
 }

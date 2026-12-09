@@ -24,7 +24,7 @@ class RuleFiltersSaverTest {
             setDeciders = setOf(RuleSetDecider.TIEBREAK),
             onGameDeuces = setOf(RuleOnGameDeuce.ADVANTAGE),
             tiebreakDeciders = setOf(RuleTiebreakDecider.GOLDEN_POINT),
-            decidingSetMode = DecidingSetMode.SAME,
+            decidingSetMode = setOf(DecidingSetMode.SAME),
             onlyFavourites = true,
         )
 
@@ -45,7 +45,7 @@ class RuleFiltersSaverTest {
                 RuleTiebreakDecider.GOLDEN_POINT,
                 RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
             ),
-            decidingSetMode = DecidingSetMode.DIFFERENT,
+            decidingSetMode = setOf(DecidingSetMode.DIFFERENT),
         )
 
         assertEquals(filters, decodeRuleFilters(encodeRuleFilters(filters)))
@@ -101,7 +101,7 @@ class RuleFiltersSaverTest {
                 setTypes = setOf(RuleSetType.GAMES),
                 setDeciders = setOf(RuleSetDecider.TIEBREAK),
                 tiebreakDeciders = setOf(RuleTiebreakDecider.GOLDEN_POINT),
-                decidingSetMode = DecidingSetMode.DIFFERENT,
+                decidingSetMode = setOf(DecidingSetMode.DIFFERENT),
                 onlyFavourites = true,
             ),
             decodeRuleFilters(mixedValues),

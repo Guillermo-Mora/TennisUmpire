@@ -34,6 +34,7 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
     val uiState = _uiState.asStateFlow()
     private val uiEffects = UiEffectChannel<RuleFormEffect>()
     val effects = uiEffects.effects
+    private var savedSnapshot: RuleFormSnapshot? = null
 
     fun onEvent(event: RuleFormEvent) {
         when (event) {
@@ -43,9 +44,35 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
             is RuleFormEvent.DecidingSetChanged -> setDecidingSet(event.value)
             is RuleFormEvent.OnSetRulesChange -> onSetRulesChange(event)
             RuleFormEvent.OnSave -> save()
-            RuleFormEvent.OnBackPressed -> uiEffects.send(RuleFormEffect.NavigateBack)
+            RuleFormEvent.OnBackPressed -> requestBack()
+            RuleFormEvent.OnUnsavedChangesDialogDismissed -> dismissUnsavedChangesDialog()
+            RuleFormEvent.OnDiscardChanges -> discardChanges()
         }
     }
+
+    private fun requestBack() {
+        if (hasUnsavedChanges()) {
+            _uiState.update { state -> state.copy(showUnsavedChangesDialog = true) }
+        } else {
+            navigateBack()
+        }
+    }
+
+    private fun dismissUnsavedChangesDialog() {
+        _uiState.update { state -> state.copy(showUnsavedChangesDialog = false) }
+    }
+
+    private fun discardChanges() {
+        _uiState.update { state -> state.copy(showUnsavedChangesDialog = false) }
+        navigateBack()
+    }
+
+    private fun navigateBack() {
+        uiEffects.send(RuleFormEffect.NavigateBack)
+    }
+
+    private fun hasUnsavedChanges(): Boolean =
+        savedSnapshot?.let { it != RuleFormSnapshot.from(uiState.value) } ?: false
 
     private fun save() {
         val firstErrorFieldID =
@@ -215,6 +242,9 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
     }
 
     init {
+        if (ruleUid == null) {
+            savedSnapshot = RuleFormSnapshot.from(_uiState.value)
+        }
         ruleUid?.let { loadRule(it) }
     }
 
@@ -234,6 +264,29 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
                     favourite = rule.favourite
                 )
             }
+            savedSnapshot = RuleFormSnapshot.from(_uiState.value)
+        }
+    }
+
+    private data class RuleFormSnapshot(
+        val name: String,
+        val setsQuantityType: RuleSetsQuantityType,
+        val setsQuantity: Int,
+        val globalSetRules: SetRulesFormState,
+        val areDecidingSetRulesDifferent: Boolean,
+        val decidingSetRules: SetRulesFormState,
+        val favourite: Boolean,
+    ) {
+        companion object {
+            fun from(state: EditOrNewRuleUiState) = RuleFormSnapshot(
+                name = state.ruleName.value,
+                setsQuantityType = state.ruleSetsQuantityType,
+                setsQuantity = state.ruleSetsQuantity,
+                globalSetRules = state.globalSetRules,
+                areDecidingSetRulesDifferent = state.areDecidingSetRulesDifferent,
+                decidingSetRules = state.decidingSetRules,
+                favourite = state.favourite,
+            )
         }
     }
 

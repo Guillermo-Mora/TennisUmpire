@@ -51,6 +51,7 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
     private val debounceValidatePlayerLastName = validationDebounce { validatePlayerLastName() }
     private val debounceValidatePlayerHeight = validationDebounce { validatePlayerHeight() }
     private val debounceValidatePlayerWeight = validationDebounce { validatePlayerWeight() }
+    private var savedSnapshot: PlayerFormSnapshot? = null
 
     fun onEvent(event: PlayerFormEvent) {
         when (event) {
@@ -65,9 +66,35 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
             is PlayerFormEvent.BackhandChanged -> setPlayerBackhand(event.value)
             is PlayerFormEvent.PhotoChanged -> setPlayerPhoto(event.value)
             PlayerFormEvent.OnSave -> save()
-            PlayerFormEvent.OnBackPressed -> uiEffects.send(PlayerFormEffect.NavigateBack)
+            PlayerFormEvent.OnBackPressed -> requestBack()
+            PlayerFormEvent.OnUnsavedChangesDialogDismissed -> dismissUnsavedChangesDialog()
+            PlayerFormEvent.OnDiscardChanges -> discardChanges()
         }
     }
+
+    private fun requestBack() {
+        if (hasUnsavedChanges()) {
+            _uiState.update { state -> state.copy(showUnsavedChangesDialog = true) }
+        } else {
+            navigateBack()
+        }
+    }
+
+    private fun dismissUnsavedChangesDialog() {
+        _uiState.update { state -> state.copy(showUnsavedChangesDialog = false) }
+    }
+
+    private fun discardChanges() {
+        _uiState.update { state -> state.copy(showUnsavedChangesDialog = false) }
+        navigateBack()
+    }
+
+    private fun navigateBack() {
+        uiEffects.send(PlayerFormEffect.NavigateBack)
+    }
+
+    private fun hasUnsavedChanges(): Boolean =
+        savedSnapshot?.let { it != PlayerFormSnapshot.from(uiState.value) } ?: false
 
     private fun save() {
         var firstErrorFieldID: EditOrNewPlayerRequestableFieldIDs? = null
@@ -288,6 +315,9 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
     // Preferences are read first so the stored canonical values can be shown in the
     // configured unit.
     init {
+        if (playerUid == null) {
+            savedSnapshot = PlayerFormSnapshot.from(_uiState.value)
+        }
         viewModelScope.launch {
             val preferences = userPreferencesRepository.getUserSettingsValue()
             _uiState.update { state ->
@@ -328,7 +358,36 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
                         favourite = player.favourite
                     )
                 }
+                savedSnapshot = PlayerFormSnapshot.from(_uiState.value)
             }
+        }
+    }
+
+    private data class PlayerFormSnapshot(
+        val firstName: String,
+        val lastName: String,
+        val birthdate: LocalDate?,
+        val height: String,
+        val weight: String,
+        val country: Country?,
+        val gender: PlayerGender?,
+        val dominantHand: PlayerDominantHand?,
+        val backhand: PlayerBackhand?,
+        val photo: Uri?,
+    ) {
+        companion object {
+            fun from(state: EditOrNewPlayerUiState) = PlayerFormSnapshot(
+                firstName = state.playerFirstName.value,
+                lastName = state.playerLastName.value,
+                birthdate = state.playerBirthdate.value,
+                height = state.playerHeight.value,
+                weight = state.playerWeight.value,
+                country = state.playerCountry,
+                gender = state.playerGender,
+                dominantHand = state.playerDominantHand,
+                backhand = state.playerBackhand,
+                photo = state.playerPhotoUri,
+            )
         }
     }
 

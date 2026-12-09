@@ -116,7 +116,7 @@ class RulesSearchTest {
         val filters = RuleFilters(
             setTypes = setOf(RuleSetType.TIEBREAK),
             onGameDeuces = setOf(RuleOnGameDeuce.ADVANTAGE),
-            decidingSetMode = DecidingSetMode.DIFFERENT,
+            decidingSetMode = setOf(DecidingSetMode.DIFFERENT),
         )
 
         assertFalse(rule.matchesFilters(filters))
@@ -177,7 +177,7 @@ class RulesSearchTest {
     }
 
     @Test
-    fun `no deciding selection ignores the deciding block`() {
+    fun `no deciding selection evaluates both blocks`() {
         val rule = RuleBuilder()
             .withSetRules(
                 SetRulesBuilder().withOnGameDeuce(RuleOnGameDeuce.GOLDEN_POINT).build()
@@ -187,7 +187,7 @@ class RulesSearchTest {
             )
             .build()
 
-        assertFalse(
+        assertTrue(
             rule.matchesFilters(RuleFilters(onGameDeuces = setOf(RuleOnGameDeuce.ADVANTAGE)))
         )
     }
@@ -198,7 +198,7 @@ class RulesSearchTest {
         val differentRules = RuleBuilder()
             .withDecidingSetRules(SetRulesBuilder().build())
             .build()
-        val filters = RuleFilters(decidingSetMode = DecidingSetMode.SAME)
+        val filters = RuleFilters(decidingSetMode = setOf(DecidingSetMode.SAME))
 
         assertTrue(sameRules.matchesFilters(filters))
         assertFalse(differentRules.matchesFilters(filters))
@@ -216,7 +216,7 @@ class RulesSearchTest {
             rule.matchesFilters(
                 RuleFilters(
                     onGameDeuces = setOf(RuleOnGameDeuce.ADVANTAGE),
-                    decidingSetMode = DecidingSetMode.SAME,
+                    decidingSetMode = setOf(DecidingSetMode.SAME),
                 )
             )
         )
@@ -234,7 +234,7 @@ class RulesSearchTest {
             .build()
         val filters = RuleFilters(
             onGameDeuces = setOf(RuleOnGameDeuce.GOLDEN_POINT),
-            decidingSetMode = DecidingSetMode.DIFFERENT,
+            decidingSetMode = setOf(DecidingSetMode.DIFFERENT),
         )
 
         assertTrue(rule.matchesFilters(filters))
@@ -244,7 +244,7 @@ class RulesSearchTest {
     fun `different requires separate deciding rules`() {
         val rule = RuleBuilder().withDecidingSetRules(null).build()
 
-        assertFalse(rule.matchesFilters(RuleFilters(decidingSetMode = DecidingSetMode.DIFFERENT)))
+        assertFalse(rule.matchesFilters(RuleFilters(decidingSetMode = setOf(DecidingSetMode.DIFFERENT))))
     }
 
     @Test
