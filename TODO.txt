@@ -56,6 +56,7 @@
 - Las pantallas de jugadores y de normas, tendrán buscador por nombre. El tema de filtros, es algo que me podría plantear para añadir más adelante. Igualmente, todas tendrán un filtro de filtrar sólo por favoritos, de manera que se vean los favoritos sólo. O quizás sería mejor poder ordenar por favoritos primero, aún no se como hacer esto la verdad. [Hecho]
 
 - La pantalla de settings va lag y mal  [Hecho]
+
 - La tercer pantalla de onboarding (igual que la de settings) va lag y mal y además al navegar a ella no va bien [Hecho]
 
 - EL botón de ajustes de la main screen el icono está bien, pero la zona pulsable ha quedad desplazada y descentrada respecto al icono. [Hecho]
