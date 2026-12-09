@@ -5,6 +5,7 @@ import com.guimor.tennisumpire.data.local.rule.SetRules
 import com.guimor.tennisumpire.domain.model.rule.DecidingSetMode
 import com.guimor.tennisumpire.domain.model.rule.RuleFilters
 import com.guimor.tennisumpire.domain.search.SearchText
+import kotlin.collections.emptySet
 
 /**
  * Rules match against their name.
@@ -44,14 +45,21 @@ private fun SetRules.matchesFilters(filters: RuleFilters): Boolean =
 private fun <T> T?.matchesSelection(selected: Set<T>): Boolean =
     selected.isEmpty() || (this != null && this in selected)
 
-private fun Rule.decidingSetAllows(mode: DecidingSetMode?): Boolean = when (mode) {
-    null -> true
-    DecidingSetMode.SAME -> decidingSetRules == null
-    DecidingSetMode.DIFFERENT -> decidingSetRules != null
-}
+private fun Rule.decidingSetAllows(mode: Set<DecidingSetMode>): Boolean =
+    when(mode) {
+        setOf(DecidingSetMode.DIFFERENT) -> decidingSetRules != null
+        setOf(DecidingSetMode.SAME) -> decidingSetRules == null
+        emptySet<DecidingSetMode>() -> true
+        else -> true
+    }
 
-private fun Rule.blocksInScope(mode: DecidingSetMode?): List<SetRules> =
+private fun Rule.blocksInScope(mode: Set<DecidingSetMode>): List<SetRules> =
     when (mode) {
-        DecidingSetMode.DIFFERENT -> listOfNotNull(setRules, decidingSetRules)
-        DecidingSetMode.SAME, null -> listOf(setRules)
+        setOf(DecidingSetMode.DIFFERENT) -> listOfNotNull(decidingSetRules)
+        setOf(DecidingSetMode.SAME) -> listOfNotNull(setRules)
+        setOf(DecidingSetMode.DIFFERENT, DecidingSetMode.SAME) ->
+            listOfNotNull(setRules, decidingSetRules)
+
+        emptySet<DecidingSetMode>() -> listOfNotNull(setRules, decidingSetRules)
+        else -> listOfNotNull(setRules, decidingSetRules)
     }

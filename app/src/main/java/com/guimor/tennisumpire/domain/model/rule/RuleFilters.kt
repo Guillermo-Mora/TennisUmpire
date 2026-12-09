@@ -1,14 +1,17 @@
 package com.guimor.tennisumpire.domain.model.rule
 
+import androidx.annotation.StringRes
+import com.guimor.tennisumpire.R
+
 /**
  * How the deciding set relates to the normal sets.
  *
  * [SAME] means the rule has no separate deciding rules; [DIFFERENT] means it declares its own
  * deciding-set block.
  */
-enum class DecidingSetMode {
-    SAME,
-    DIFFERENT,
+enum class DecidingSetMode(@param:StringRes val displayName: Int) {
+    SAME(R.string.rule_deciding_set_same),
+    DIFFERENT(R.string.rule_deciding_set_different),
 }
 
 /**
@@ -25,7 +28,7 @@ data class RuleFilters(
     val setDeciders: Set<RuleSetDecider> = emptySet(),
     val onGameDeuces: Set<RuleOnGameDeuce> = emptySet(),
     val tiebreakDeciders: Set<RuleTiebreakDecider> = emptySet(),
-    val decidingSetMode: DecidingSetMode? = null,
+    val decidingSetMode: Set<DecidingSetMode> = emptySet(),
     val onlyFavourites: Boolean = false,
 ) {
     val isActive: Boolean
@@ -37,6 +40,6 @@ data class RuleFilters(
                 setDeciders.size +
                 onGameDeuces.size +
                 tiebreakDeciders.size +
-                (if (decidingSetMode != null) 1 else 0) +
+                decidingSetMode.size +
                 (if (onlyFavourites) 1 else 0)
 }

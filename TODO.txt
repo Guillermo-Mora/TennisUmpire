@@ -60,7 +60,7 @@
 
 - EL botón de ajustes de la main screen el icono está bien, pero la zona pulsable ha quedad desplazada y descentrada respecto al icono. [Hecho]
 
-- Los filtros de reglas solo se aplican siempre a filtrar las de los sets normales y no las de el deciding. Solo se filtra sobre los deciding si la opción de deciding está marcada. Por otra parte los filtros de deciding e same son excluyentes, y esto no debería de ser así.
+- Los filtros de reglas solo se aplican siempre a filtrar las de los sets normales y no las de el deciding. Solo se filtra sobre los deciding si la opción de deciding está marcada. Por otra parte los filtros de deciding e same son excluyentes, y esto no debería de ser así. [Hecho]
 
 - Las pantallas de edición/creación deberían de mostrar un alert dialog si hay datos en ellas, y el usuario le da a volver atrás. Indicando si quiere descartar los datos.
 

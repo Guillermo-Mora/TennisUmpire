@@ -12,7 +12,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -141,12 +143,17 @@ internal fun RuleFiltersSheetContent(
             },
         )
         HorizontalDivider()
-        FilterSheetSection {
-            DecidingSetModeChipGroup(
-                selectedMode = draft.decidingSetMode,
-                onSelectionChange = { mode -> onDraftChange(draft.copy(decidingSetMode = mode)) },
-            )
-        }
+        FilterChipGroup(
+            title = stringResource(R.string.rule_deciding_set),
+            options = DecidingSetMode.entries,
+            selectedOptions = draft.decidingSetMode,
+            optionLabel = { stringResource(it.displayName)},
+            onToggle = {
+                onDraftChange(
+                    draft.copy(decidingSetMode = draft.decidingSetMode.toggle(it))
+                )
+            }
+        )
         HorizontalDivider()
         FilterSheetSection {
             Row {
@@ -256,7 +263,7 @@ private fun RuleFiltersSheetContentPhonePreview() {
                     setDeciders = setOf(RuleSetDecider.TIEBREAK),
                     onGameDeuces = setOf(RuleOnGameDeuce.ADVANTAGE),
                     tiebreakDeciders = setOf(RuleTiebreakDecider.TWO_POINTS_DIFFERENCE),
-                    decidingSetMode = DecidingSetMode.DIFFERENT,
+                    decidingSetMode = setOf(DecidingSetMode.DIFFERENT),
                     onlyFavourites = true,
                 )
             )

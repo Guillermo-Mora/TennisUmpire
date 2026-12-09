@@ -19,12 +19,12 @@ private const val VALUE_SEPARATOR = "|"
  * dropped, so a renamed or removed enum value can never crash the restore.
  */
 fun encodeRuleFilters(filters: RuleFilters): List<String> = listOf(
-    filters.setsQuantityTypes.joinToString(VALUE_SEPARATOR) { value -> value.name },
-    filters.setTypes.joinToString(VALUE_SEPARATOR) { value -> value.name },
-    filters.setDeciders.joinToString(VALUE_SEPARATOR) { value -> value.name },
-    filters.onGameDeuces.joinToString(VALUE_SEPARATOR) { value -> value.name },
-    filters.tiebreakDeciders.joinToString(VALUE_SEPARATOR) { value -> value.name },
-    filters.decidingSetMode?.name ?: "",
+    filters.setsQuantityTypes.joinToString(VALUE_SEPARATOR) { it.name },
+    filters.setTypes.joinToString(VALUE_SEPARATOR) { it.name },
+    filters.setDeciders.joinToString(VALUE_SEPARATOR) { it.name },
+    filters.onGameDeuces.joinToString(VALUE_SEPARATOR) { it.name },
+    filters.tiebreakDeciders.joinToString(VALUE_SEPARATOR) { it.name },
+    filters.decidingSetMode.joinToString(VALUE_SEPARATOR) {it.name},
     filters.onlyFavourites.toString(),
 )
 
@@ -34,7 +34,7 @@ fun decodeRuleFilters(values: List<String>): RuleFilters = RuleFilters(
     setDeciders = values.getOrNull(2).toEnumSet<RuleSetDecider>(),
     onGameDeuces = values.getOrNull(3).toEnumSet<RuleOnGameDeuce>(),
     tiebreakDeciders = values.getOrNull(4).toEnumSet<RuleTiebreakDecider>(),
-    decidingSetMode = values.getOrNull(5).toEnumOrNull<DecidingSetMode>(),
+    decidingSetMode = values.getOrNull(5).toEnumSet<DecidingSetMode>(),
     onlyFavourites = values.getOrNull(6)?.toBooleanStrictOrNull() ?: false,
 )
 
