@@ -14,10 +14,7 @@ fun NavKey.getCurrentScreenData(
     onNavigateToNewMatch: () -> Unit,
     onNavigateToNewResult: () -> Unit,
     onNavigateToNewPlayer: () -> Unit,
-    onNavigateToNewRule: () -> Unit,
-    matchesScrollBehavior: () -> TopAppBarScrollBehavior,
-    playersScrollBehavior: () -> TopAppBarScrollBehavior,
-    rulesScrollBehavior: () -> TopAppBarScrollBehavior,
+    onNavigateToNewRule: () -> Unit
 ): MainScreenData {
     return when (this) {
         NavRoutesMain.Matches -> MainScreenData(
@@ -42,7 +39,6 @@ fun NavKey.getCurrentScreenData(
                     action = onNavigateToNewResult
                 ),
             ),
-            scrollBehavior = matchesScrollBehavior,
         )
 
         NavRoutesMain.Players -> MainScreenData(
@@ -52,7 +48,6 @@ fun NavKey.getCurrentScreenData(
                 icon = person_addIcon,
                 action = onNavigateToNewPlayer
             ),
-            scrollBehavior = playersScrollBehavior,
         )
 
         NavRoutesMain.Rules -> MainScreenData(
@@ -62,12 +57,10 @@ fun NavKey.getCurrentScreenData(
                 icon = assignment_addFilledIcon,
                 action = onNavigateToNewRule
             ),
-            scrollBehavior = rulesScrollBehavior,
         )
 
         else -> MainScreenData(
             title = R.string.matches,
-            scrollBehavior = matchesScrollBehavior,
         )
     }
 }

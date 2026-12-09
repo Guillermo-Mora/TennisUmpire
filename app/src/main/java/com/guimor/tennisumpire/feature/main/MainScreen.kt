@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -129,16 +128,12 @@ fun MainScreen(
     val rulesScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     val currentScreenData: MainScreenData = navigationState.topLevelRoute.getCurrentScreenData(
-        //Navigation
         onNavigateToNewMatch = onNavigateToNewMatch,
         onNavigateToNewResult = onNavigateToNewResult,
         onNavigateToNewPlayer = onNavigateToNewPlayer,
-        onNavigateToNewRule = onNavigateToNewRule,
-        //Scroll behavior
-        matchesScrollBehavior = { matchesScrollBehavior },
-        playersScrollBehavior = { playersScrollBehavior },
-        rulesScrollBehavior = { rulesScrollBehavior }
+        onNavigateToNewRule = onNavigateToNewRule
     )
+
     val entryProvider = entryProvider {
         entry<NavRoutesMain.Matches> {
             MatchesRoot(
@@ -167,17 +162,25 @@ fun MainScreen(
         }
     }
 
-    val currentScrollBehavior: TopAppBarScrollBehavior = currentScreenData.scrollBehavior.invoke()
     MainScaffold(
         topBar = {
             when (navigationState.topLevelRoute) {
+                is NavRoutesMain.Matches -> MainSearchTopAppBar(
+                    query = matchesQuery,
+                    onQueryChange = { matchesQuery = it },
+                    onFilterClick = { },
+                    activeFilterCount = 0,
+                    onNavigateToSettings = onNavigateToSettings,
+                    scrollBehavior = matchesScrollBehavior,
+                )
+
                 is NavRoutesMain.Players -> MainSearchTopAppBar(
                     query = playersQuery,
                     onQueryChange = { playersQuery = it },
                     onFilterClick = { showPlayersFilters = true },
                     activeFilterCount = playersFilters.activeCount,
                     onNavigateToSettings = onNavigateToSettings,
-                    scrollBehavior = currentScrollBehavior,
+                    scrollBehavior = playersScrollBehavior,
                 )
 
                 is NavRoutesMain.Rules -> MainSearchTopAppBar(
@@ -186,13 +189,13 @@ fun MainScreen(
                     onFilterClick = { showRulesFilters = true },
                     activeFilterCount = rulesFilters.activeCount,
                     onNavigateToSettings = onNavigateToSettings,
-                    scrollBehavior = currentScrollBehavior,
+                    scrollBehavior = rulesScrollBehavior,
                 )
 
                 else -> MainTopAppBar(
                     title = stringResource(currentScreenData.title),
                     onNavigateToSettings = onNavigateToSettings,
-                    scrollBehavior = currentScrollBehavior,
+                    scrollBehavior = playersScrollBehavior,
                 )
             }
         },
