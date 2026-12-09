@@ -58,9 +58,9 @@
 - La pantalla de settings va lag y mal  [Hecho]
 - La tercer pantalla de onboarding (igual que la de settings) va lag y mal y además al navegar a ella no va bien [Hecho]
 
-- EL botón de ajustes de la main screen el icono está bien, pero la zona pulsable ha quedad desplazada y descentrada respecto al icono.
+- EL botón de ajustes de la main screen el icono está bien, pero la zona pulsable ha quedad desplazada y descentrada respecto al icono. [Hecho]
+
 - Los filtros de reglas solo se aplican siempre a filtrar las de los sets normales y no las de el deciding. Solo se filtra sobre los deciding si la opción de deciding está marcada. Por otra parte los filtros de deciding e same son excluyentes, y esto no debería de ser así.
-- La aplicación tarda mucho en iniciarse, quizás sea por el runBlocking inicial del onBoarding. Una solución sería dejar de hacer esa parte blocking y dejar valor de onBoarding terminado a true como por defecto si aún no se han cargado las preferences.
 
 - Las pantallas de edición/creación deberían de mostrar un alert dialog si hay datos en ellas, y el usuario le da a volver atrás. Indicando si quiere descartar los datos.
 
