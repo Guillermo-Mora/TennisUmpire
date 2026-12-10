@@ -5,7 +5,7 @@ Native Android app (Kotlin + Jetpack Compose) for umpiring tennis matches. One G
 
 ## Stack and toolchain
 
-- Gradle 9.8.2 wrapper, AGP 9.2.1, Kotlin 2.5, Java 11 source/target, `minSdk 28`,
+- Gradle 9.8.2 wrapper, AGP 9.5.3, Kotlin 2.5, Java 11 source/target, `minSdk 28`,
   `targetSdk 37`.
 - `compileSdk` uses the AGP 9 DSL:
   `compileSdk { version = release(37) { minorApiLevel = 1 } }`. Keep that shape; plain
