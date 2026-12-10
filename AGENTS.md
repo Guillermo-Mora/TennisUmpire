@@ -35,8 +35,11 @@ Native Android app (Kotlin + Jetpack Compose) for umpiring tennis matches. One G
   the JVM.
 - Debug builds are unoptimized and feel laggy. Don't diagnose performance from a debug build;
   compare against a release build.
-- `buildTypes.release` sets `optimization { enable = false }`, and R8/keep rules live in
-  `app/src/main/keepRules/`. Don't flip optimization or minification as a drive-by change.
+- `buildTypes.release` enables R8 (`isMinifyEnabled` + `isShrinkResources`, full mode by default),
+  and keep rules live in `app/src/main/keepRules/`. Don't flip optimization or minification as a
+  drive-by change. `settings.gradle.kts` pins `com.android.tools:r8:9.6.1` because the R8 bundled
+  with AGP 9.2.1 can't parse Kotlin 2.5 metadata. On AGP 9.2.1 `optimization { enable = true }`
+  requires the experimental `android.r8.gradual.support` flag, so the legacy flags are used.
 
 ## No devices, ever
 

@@ -9,7 +9,6 @@ lifecycleRuntimeKtx = "2.11.1"
 activityCompose = "1.13.0"
 kotlin = "2.5.0"
 composeBom = "2026.12.00"
-multidex = "2.0.1"
 nav3Core = "1.2.2"
 lifecycleViewmodelNav3 = "2.11.1"
 kotlinSerialization = "2.5.0"
@@ -30,7 +29,6 @@ hilt = "2.61"
 androidxHilt = "1.4.0"
 
 [libraries]
-androidx-multidex = { module = "androidx.multidex:multidex", version.ref = "multidex" }
 androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "pagingCompose" }
 androidx-paging-testing = { module = "androidx.paging:paging-testing", version.ref = "pagingCompose" }
 io-coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
