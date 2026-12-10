@@ -132,6 +132,26 @@ private fun SetDetails(
             )
         }
     }
+    setRules?.tiebreakStartsOn?.let { tiebreakStartsOn ->
+        DetailsCardEntry(
+            definition = stringResource(R.string.rule_tiebreak_starts_on_details)
+        ) {
+            TextOneLine(
+                if (tiebreakStartsOn == gamesPerSet)
+                    stringResource(
+                        R.string.rule_tiebreak_starts_on_games_score,
+                        tiebreakStartsOn,
+                        tiebreakStartsOn
+                    )
+                else
+                    stringResource(
+                        R.string.rule_tiebreak_starts_on_custom_games,
+                        tiebreakStartsOn,
+                        tiebreakStartsOn
+                    )
+            )
+        }
+    }
     setRules?.setsServerChangesOn?.let { setsServerChangesOn ->
         DetailsCardEntry(
             definition = stringResource(R.string.rule_sets_serving_order)
@@ -204,6 +224,7 @@ private fun RuleDetailsCardPreview() {
                             gamesPerSet = 6,
                             onGameDeuce = RuleOnGameDeuce.GOLDEN_POINT,
                             setDecider = RuleSetDecider.TIEBREAK,
+                            tiebreakStartsOn = 4,
                             pointsPerTiebreak = 7,
                             tiebreakDecider = RuleTiebreakDecider.GOLDEN_POINT,
                         ),

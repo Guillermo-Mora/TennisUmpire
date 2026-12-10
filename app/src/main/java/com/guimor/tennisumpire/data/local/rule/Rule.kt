@@ -43,6 +43,9 @@ data class SetRules(
     @ColumnInfo val gamesPerSet: Int? = null,
     @ColumnInfo val onGameDeuce: RuleOnGameDeuce? = null,
     @ColumnInfo val setDecider: RuleSetDecider? = null,
+    //N means the set tiebreak starts when both players reach N games (N-N).
+    //Null means the setting does not apply to this set block.
+    @ColumnInfo val tiebreakStartsOn: Int? = null,
     @ColumnInfo val pointsPerTiebreak: Int? = null,
     @ColumnInfo val tiebreakDecider: RuleTiebreakDecider? = null,
     @ColumnInfo val tiebreaksServerChangesOn: RuleServerChangesOn? = RuleServerChangesOn.OneThenEveryQuantity(2)

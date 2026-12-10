@@ -27,6 +27,7 @@ object DefaultRules {
                 gamesPerSet = 6,
                 onGameDeuce = RuleOnGameDeuce.ADVANTAGE,
                 setDecider = RuleSetDecider.TIEBREAK,
+                tiebreakStartsOn = 6,
                 pointsPerTiebreak = 7,
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
@@ -44,6 +45,7 @@ object DefaultRules {
                 gamesPerSet = 6,
                 onGameDeuce = RuleOnGameDeuce.ADVANTAGE,
                 setDecider = RuleSetDecider.TIEBREAK,
+                tiebreakStartsOn = 6,
                 pointsPerTiebreak = 7,
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
@@ -61,6 +63,7 @@ object DefaultRules {
                 gamesPerSet = 6,
                 onGameDeuce = RuleOnGameDeuce.ADVANTAGE,
                 setDecider = RuleSetDecider.TIEBREAK,
+                tiebreakStartsOn = 6,
                 pointsPerTiebreak = 7,
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
@@ -71,6 +74,7 @@ object DefaultRules {
                 gamesPerSet = 6,
                 onGameDeuce = RuleOnGameDeuce.ADVANTAGE,
                 setDecider = RuleSetDecider.TIEBREAK,
+                tiebreakStartsOn = 6,
                 pointsPerTiebreak = 10,
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
@@ -87,6 +91,7 @@ object DefaultRules {
                 gamesPerSet = 6,
                 onGameDeuce = RuleOnGameDeuce.ADVANTAGE,
                 setDecider = RuleSetDecider.TIEBREAK,
+                tiebreakStartsOn = 6,
                 pointsPerTiebreak = 7,
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
@@ -97,6 +102,7 @@ object DefaultRules {
                 gamesPerSet = 6,
                 onGameDeuce = RuleOnGameDeuce.ADVANTAGE,
                 setDecider = RuleSetDecider.TIEBREAK,
+                tiebreakStartsOn = 6,
                 pointsPerTiebreak = 10,
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
@@ -113,6 +119,7 @@ object DefaultRules {
                 gamesPerSet = 6,
                 onGameDeuce = RuleOnGameDeuce.ADVANTAGE,
                 setDecider = RuleSetDecider.TIEBREAK,
+                tiebreakStartsOn = 6,
                 pointsPerTiebreak = 7,
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
@@ -139,6 +146,7 @@ object DefaultRules {
                 gamesPerSet = 6,
                 onGameDeuce = RuleOnGameDeuce.ADVANTAGE,
                 setDecider = RuleSetDecider.TIEBREAK,
+                tiebreakStartsOn = 6,
                 pointsPerTiebreak = 7,
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
@@ -165,6 +173,7 @@ object DefaultRules {
                 gamesPerSet = 6,
                 onGameDeuce = RuleOnGameDeuce.STAR_POINT,
                 setDecider = RuleSetDecider.TIEBREAK,
+                tiebreakStartsOn = 6,
                 pointsPerTiebreak = 7,
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
@@ -182,6 +191,7 @@ object DefaultRules {
                 gamesPerSet = 6,
                 onGameDeuce = RuleOnGameDeuce.GOLDEN_POINT,
                 setDecider = RuleSetDecider.TIEBREAK,
+                tiebreakStartsOn = 6,
                 pointsPerTiebreak = 7,
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)

@@ -37,6 +37,18 @@ class BuildersTest {
         assertEquals(RuleSetsQuantityType.FIXED_QUANTITY, rule.setsQuantityType)
         assertEquals(4, rule.setsQuantity)
         assertEquals(6, rule.setRules.gamesPerSet)
+        assertNull(rule.setRules.tiebreakStartsOn)
         assertNull(rule.decidingSetRules)
+    }
+
+    @Test
+    fun `set rules builder applies the tiebreak start`() {
+        val setRules = SetRulesBuilder()
+            .withGamesPerSet(6)
+            .withTiebreakStartsOn(8)
+            .build()
+
+        assertEquals(8, setRules.tiebreakStartsOn)
+        assertNull(SetRulesBuilder().withTiebreakStartsOn(null).build().tiebreakStartsOn)
     }
 }

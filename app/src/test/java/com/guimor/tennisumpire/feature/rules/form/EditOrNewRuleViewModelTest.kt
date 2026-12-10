@@ -25,6 +25,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -356,6 +357,7 @@ class EditOrNewRuleViewModelTest {
                 gamesPerSet = 4,
                 onGameDeuce = RuleOnGameDeuce.GOLDEN_POINT,
                 setDecider = RuleSetDecider.TIEBREAK,
+                tiebreakStartsOn = 4,
                 pointsPerTiebreak = 7,
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.EveryQuantity(3),
@@ -366,6 +368,7 @@ class EditOrNewRuleViewModelTest {
                 gamesPerSet = 4,
                 onGameDeuce = RuleOnGameDeuce.GOLDEN_POINT,
                 setDecider = RuleSetDecider.TIEBREAK,
+                tiebreakStartsOn = 4,
                 pointsPerTiebreak = 10,
                 tiebreakDecider = RuleTiebreakDecider.GOLDEN_POINT,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2),
@@ -621,6 +624,168 @@ class EditOrNewRuleViewModelTest {
             assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
             assertTrue(repository.rules.isEmpty())
             assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `tiebreak start events stay scoped to their section`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnTiebreakStartsOnOptionChange(TiebreakStartsOnOption.CUSTOM)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnTiebreakStartsOnGamesChange(9)
+                )
+            )
+
+            assertEquals(
+                TiebreakStartsOnOption.CUSTOM,
+                viewModel.uiState.value.globalSetRules.tiebreakStartsOnOption
+            )
+            assertEquals(9, viewModel.uiState.value.globalSetRules.tiebreakStartsOnGames)
+            assertEquals(
+                TiebreakStartsOnOption.MAXIMUM_GAMES_DRAW,
+                viewModel.uiState.value.decidingSetRules.tiebreakStartsOnOption
+            )
+            assertEquals(6, viewModel.uiState.value.decidingSetRules.tiebreakStartsOnGames)
+        }
+
+    @Test
+    fun `entering custom seeds the count from the games per set`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnGamesPerSetChange(4)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.DECIDING,
+                    SetRulesEvent.OnTiebreakStartsOnOptionChange(TiebreakStartsOnOption.CUSTOM)
+                )
+            )
+
+            assertEquals(
+                TiebreakStartsOnOption.CUSTOM,
+                viewModel.uiState.value.decidingSetRules.tiebreakStartsOnOption
+            )
+            assertEquals(4, viewModel.uiState.value.decidingSetRules.tiebreakStartsOnGames)
+            assertEquals(6, viewModel.uiState.value.globalSetRules.tiebreakStartsOnGames)
+        }
+
+    @Test
+    fun `changing games per set while in custom keeps the chosen count`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnTiebreakStartsOnOptionChange(TiebreakStartsOnOption.CUSTOM)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnTiebreakStartsOnGamesChange(8)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnGamesPerSetChange(4)
+                )
+            )
+
+            assertEquals(4, viewModel.uiState.value.globalSetRules.gamesPerSet)
+            assertEquals(8, viewModel.uiState.value.globalSetRules.tiebreakStartsOnGames)
+        }
+
+    @Test
+    fun `saving with the maximum option persists the games per set`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakeRuleRepository()
+            val viewModel = createViewModel(repository = repository)
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Fast four"))
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnGamesPerSetChange(4)
+                )
+            )
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+
+            assertEquals(4, repository.rules.single().setRules.tiebreakStartsOn)
+        }
+
+    @Test
+    fun `saving with a custom count persists the chosen number`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakeRuleRepository()
+            val viewModel = createViewModel(repository = repository)
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Fast four"))
+            viewModel.onEvent(RuleFormEvent.DecidingSetChanged(true))
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnTiebreakStartsOnOptionChange(TiebreakStartsOnOption.CUSTOM)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnTiebreakStartsOnGamesChange(8)
+                )
+            )
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+
+            val savedRule = repository.rules.single()
+            assertEquals(8, savedRule.setRules.tiebreakStartsOn)
+            assertEquals(6, savedRule.decidingSetRules?.tiebreakStartsOn)
+        }
+
+    @Test
+    fun `saving with a two games difference decider persists no tiebreak start`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakeRuleRepository()
+            val viewModel = createViewModel(repository = repository)
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Fast four"))
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnTiebreakStartsOnOptionChange(TiebreakStartsOnOption.CUSTOM)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnTiebreakStartsOnGamesChange(8)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnSetRulesChange(
+                    SetRulesSection.GLOBAL,
+                    SetRulesEvent.OnSetDeciderChange(RuleSetDecider.TWO_GAMES_DIFFERENCE)
+                )
+            )
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+
+            assertNull(repository.rules.single().setRules.tiebreakStartsOn)
         }
 
 }

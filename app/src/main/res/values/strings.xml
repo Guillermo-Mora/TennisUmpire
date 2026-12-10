@@ -372,6 +372,12 @@
     <string name="rule_sets_type">Sets type</string>
     <string name="rule_set_decider">Set decider</string>
     <string name="rule_set_decider_on_max_games_draw">Set decider on maximum games draw</string>
+    <string name="rule_tiebreak_starts_on">Set tiebreak starts on</string>
+    <string name="rule_tiebreak_starts_on_details">Tiebreak starts on</string>
+    <string name="rule_tiebreak_starts_on_games_score">%1$d-%1$d</string>
+    <string name="rule_tiebreak_starts_on_custom">Custom</string>
+    <string name="rule_tiebreak_starts_on_custom_games">Custom (%1$d-%1$d)</string>
+    <string name="rule_tiebreak_starts_on_games">Games before the tiebreak</string>
     <string name="rule_set_decider_two_games_difference">Two games difference</string>
     <string name="rule_on_game_deuce">On game deuce</string>
     <string name="rule_on_40_40">On 40-40</string>

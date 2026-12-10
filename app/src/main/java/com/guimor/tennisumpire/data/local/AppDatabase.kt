@@ -12,7 +12,7 @@ import com.guimor.tennisumpire.data.local.rule.Rule
 import com.guimor.tennisumpire.data.local.rule.RuleDao
 
 @Database(
-    version = 2,
+    version = 3,
     entities = [
         Player::class,
         Rule::class

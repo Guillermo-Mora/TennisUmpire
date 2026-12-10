@@ -370,6 +370,12 @@
     <string name="rule_sets_type">Tipo de sets</string>
     <string name="rule_set_decider">Decisor de set</string>
     <string name="rule_set_decider_on_max_games_draw">Decisor de set cuando se empata al máximo de juegos</string>
+    <string name="rule_tiebreak_starts_on">El tie-break del set empieza en</string>
+    <string name="rule_tiebreak_starts_on_details">El tie-break empieza en</string>
+    <string name="rule_tiebreak_starts_on_games_score">%1$d-%1$d</string>
+    <string name="rule_tiebreak_starts_on_custom">Personalizado</string>
+    <string name="rule_tiebreak_starts_on_custom_games">Personalizado (%1$d-%1$d)</string>
+    <string name="rule_tiebreak_starts_on_games">Juegos antes del tie-break</string>
     <string name="rule_set_decider_two_games_difference">Diferencia de dos juegos</string>
     <string name="rule_on_game_deuce">En iguales del juego</string>
     <string name="rule_on_40_40">En 40-40</string>

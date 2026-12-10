@@ -95,6 +95,19 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
             is SetRulesEvent.OnGamesPerSetChange -> update { it.copy(gamesPerSet = change.value) }
             is SetRulesEvent.OnGameDeuceChange -> update { it.copy(onGameDeuce = change.value) }
             is SetRulesEvent.OnSetDeciderChange -> update { it.copy(setDecider = change.value) }
+            is SetRulesEvent.OnTiebreakStartsOnOptionChange -> update {
+                it.copy(
+                    tiebreakStartsOnOption = change.value,
+                    tiebreakStartsOnGames =
+                        if (change.value == TiebreakStartsOnOption.CUSTOM) it.gamesPerSet
+                        else it.tiebreakStartsOnGames,
+                )
+            }
+
+            is SetRulesEvent.OnTiebreakStartsOnGamesChange -> update {
+                it.copy(tiebreakStartsOnGames = change.value)
+            }
+
             is SetRulesEvent.OnPointsPerTiebreakChange -> update {
                 it.copy(pointsPerTiebreak = change.value)
             }

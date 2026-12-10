@@ -13,6 +13,7 @@ import com.guimor.tennisumpire.data.local.rule.SetRules
  * - games related fields are only kept when the set type is [RuleSetType.GAMES];
  * - tiebreak points and decider are only kept when the set decider is
  *   [RuleSetDecider.TIEBREAK], even when the set type is [RuleSetType.TIEBREAK];
+ * - the tiebreak start is only kept when [SetRulesFormState.showsTiebreakStart] is true;
  * - the tiebreaks serving order is kept when either the set type or the set decider
  *   is a tiebreak.
  *
@@ -24,6 +25,12 @@ fun SetRulesFormState.toSetRules(): SetRules = SetRules(
     gamesPerSet = if (setType == RuleSetType.GAMES) gamesPerSet else null,
     onGameDeuce = if (setType == RuleSetType.GAMES) onGameDeuce else null,
     setDecider = if (setType == RuleSetType.GAMES) setDecider else null,
+    tiebreakStartsOn =
+        when {
+            !showsTiebreakStart -> null
+            tiebreakStartsOnOption == TiebreakStartsOnOption.MAXIMUM_GAMES_DRAW -> gamesPerSet
+            else -> tiebreakStartsOnGames
+        },
     pointsPerTiebreak = if (setDecider == RuleSetDecider.TIEBREAK) pointsPerTiebreak else null,
     tiebreakDecider = if (setDecider == RuleSetDecider.TIEBREAK) tiebreakDecider else null,
     setsServerChangesOn =
@@ -46,6 +53,11 @@ fun SetRules.toFormState(defaultPointsPerTiebreak: Int = 7): SetRulesFormState =
         gamesPerSet = gamesPerSet ?: 6,
         onGameDeuce = onGameDeuce ?: RuleOnGameDeuce.ADVANTAGE,
         setDecider = setDecider ?: RuleSetDecider.TIEBREAK,
+        tiebreakStartsOnOption =
+            if (tiebreakStartsOn == null || tiebreakStartsOn == gamesPerSet)
+                TiebreakStartsOnOption.MAXIMUM_GAMES_DRAW
+            else TiebreakStartsOnOption.CUSTOM,
+        tiebreakStartsOnGames = tiebreakStartsOn ?: gamesPerSet ?: 6,
         pointsPerTiebreak = pointsPerTiebreak ?: defaultPointsPerTiebreak,
         tiebreakDecider = tiebreakDecider ?: RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
         setsServerChangesOrder = setsServerChangesOn?.let(ServerChangesOrder::from)

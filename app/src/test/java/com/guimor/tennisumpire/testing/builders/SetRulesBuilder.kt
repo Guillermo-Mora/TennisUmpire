@@ -17,6 +17,7 @@ class SetRulesBuilder {
     private var gamesPerSet: Int? = 6
     private var onGameDeuce: RuleOnGameDeuce? = RuleOnGameDeuce.ADVANTAGE
     private var setDecider: RuleSetDecider? = RuleSetDecider.TIEBREAK
+    private var tiebreakStartsOn: Int? = null
     private var pointsPerTiebreak: Int? = 7
     private var tiebreakDecider: RuleTiebreakDecider? = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE
     private var tiebreaksServerChangesOn: RuleServerChangesOn? =
@@ -30,6 +31,7 @@ class SetRulesBuilder {
     fun withGamesPerSet(value: Int?) = apply { gamesPerSet = value }
     fun withOnGameDeuce(value: RuleOnGameDeuce?) = apply { onGameDeuce = value }
     fun withSetDecider(value: RuleSetDecider?) = apply { setDecider = value }
+    fun withTiebreakStartsOn(value: Int?) = apply { tiebreakStartsOn = value }
     fun withPointsPerTiebreak(value: Int?) = apply { pointsPerTiebreak = value }
     fun withTiebreakDecider(value: RuleTiebreakDecider?) = apply { tiebreakDecider = value }
     fun withTiebreaksServerChangesOn(value: RuleServerChangesOn?) = apply {
@@ -42,6 +44,7 @@ class SetRulesBuilder {
         gamesPerSet = gamesPerSet,
         onGameDeuce = onGameDeuce,
         setDecider = setDecider,
+        tiebreakStartsOn = tiebreakStartsOn,
         pointsPerTiebreak = pointsPerTiebreak,
         tiebreakDecider = tiebreakDecider,
         tiebreaksServerChangesOn = tiebreaksServerChangesOn,

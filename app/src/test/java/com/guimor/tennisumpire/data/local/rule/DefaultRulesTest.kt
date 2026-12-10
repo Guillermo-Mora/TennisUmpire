@@ -1,5 +1,7 @@
 package com.guimor.tennisumpire.data.local.rule
 
+import com.guimor.tennisumpire.domain.model.rule.RuleSetDecider
+import com.guimor.tennisumpire.domain.model.rule.RuleSetType
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -42,6 +44,22 @@ class DefaultRulesTest {
     fun `defaults leave the uid to Room`() {
         DefaultRules.all.forEach { rule ->
             assertEquals("'${rule.name}' must not pin a uid", 0, rule.uid)
+        }
+    }
+
+    @Test
+    fun `tiebreak starts on is declared only where it applies`() {
+        DefaultRules.all.forEach { rule ->
+            listOfNotNull(rule.setRules, rule.decidingSetRules).forEach { setRules ->
+                val label = "'${rule.name}' ${setRules.setType}/${setRules.setDecider}"
+                if (setRules.setType == RuleSetType.GAMES &&
+                    setRules.setDecider == RuleSetDecider.TIEBREAK
+                ) {
+                    assertEquals(label, setRules.gamesPerSet, setRules.tiebreakStartsOn)
+                } else {
+                    assertNull(label, setRules.tiebreakStartsOn)
+                }
+            }
         }
     }
 }

@@ -7,6 +7,7 @@ object RuleFormLimits {
     const val MAX_SETS = 9
     const val MAX_GAMES_PER_SET = 50
     const val MAX_TIEBREAK_POINTS = 50
+    const val MAX_TIEBREAK_STARTS_ON = 50
     const val MAX_SERVER_CHANGES_QUANTITY = 50
 
     fun canDecrementNumber(value: Int): Boolean = value > MIN_NUMBER
@@ -14,6 +15,8 @@ object RuleFormLimits {
     fun canIncrementGamesPerSet(value: Int): Boolean = value < MAX_GAMES_PER_SET
 
     fun canIncrementPointsPerTiebreak(value: Int): Boolean = value < MAX_TIEBREAK_POINTS
+
+    fun canIncrementTiebreakStartsOn(value: Int): Boolean = value < MAX_TIEBREAK_STARTS_ON
 
     fun canIncrementServerChangesQuantity(value: Int): Boolean =
         value < MAX_SERVER_CHANGES_QUANTITY

@@ -120,6 +120,46 @@ fun SetsSection(
                 onClick = { onEvent(SetRulesEvent.OnSetDeciderChange(it)) },
             )
             DefaultSpacer()
+            if (setRules.showsTiebreakStart) {
+                FormSingleChoiceSegmentedButtonRow(
+                    label = stringResource(R.string.rule_tiebreak_starts_on),
+                    selectedOption = setRules.tiebreakStartsOnOption,
+                    options = listOf(
+                        SegmentedButtonOption(
+                            label = stringResource(
+                                R.string.rule_tiebreak_starts_on_games_score,
+                                setRules.gamesPerSet,
+                                setRules.gamesPerSet
+                            ),
+                            value = TiebreakStartsOnOption.MAXIMUM_GAMES_DRAW
+                        ),
+                        SegmentedButtonOption(
+                            label =
+                                if (setRules.tiebreakStartsOnOption ==
+                                    TiebreakStartsOnOption.CUSTOM
+                                ) stringResource(
+                                    R.string.rule_tiebreak_starts_on_custom_games,
+                                    setRules.tiebreakStartsOnGames,
+                                    setRules.tiebreakStartsOnGames
+                                )
+                                else stringResource(R.string.rule_tiebreak_starts_on_custom),
+                            value = TiebreakStartsOnOption.CUSTOM
+                        ),
+                    ),
+                    onClick = { onEvent(SetRulesEvent.OnTiebreakStartsOnOptionChange(it)) },
+                )
+                if (setRules.tiebreakStartsOnOption == TiebreakStartsOnOption.CUSTOM) {
+                    DefaultSpacer()
+                    FormNumberPicker(
+                        value = setRules.tiebreakStartsOnGames,
+                        onValueChange = { onEvent(SetRulesEvent.OnTiebreakStartsOnGamesChange(it)) },
+                        label = stringResource(R.string.rule_tiebreak_starts_on_games),
+                        enabledRemove = RuleFormLimits.canDecrementNumber(setRules.tiebreakStartsOnGames),
+                        enabledAdd = RuleFormLimits.canIncrementTiebreakStartsOn(setRules.tiebreakStartsOnGames),
+                    )
+                }
+                DefaultSpacer()
+            }
             FormSingleChoiceSegmentedButtonRow(
                 label = stringResource(R.string.rule_serve_rotation),
                 selectedOption = setRules.setsServerChangesOrder,

@@ -158,6 +158,11 @@ class EditOrNewRuleMappersTest {
         assertEquals(6, globalFormState.gamesPerSet)
         assertEquals(RuleOnGameDeuce.ADVANTAGE, globalFormState.onGameDeuce)
         assertEquals(RuleSetDecider.TIEBREAK, globalFormState.setDecider)
+        assertEquals(
+            TiebreakStartsOnOption.MAXIMUM_GAMES_DRAW,
+            globalFormState.tiebreakStartsOnOption
+        )
+        assertEquals(6, globalFormState.tiebreakStartsOnGames)
         assertEquals(7, globalFormState.pointsPerTiebreak)
         assertEquals(RuleTiebreakDecider.TWO_POINTS_DIFFERENCE, globalFormState.tiebreakDecider)
         assertEquals(ServerChangesOrder.EVERY_QUANTITY, globalFormState.setsServerChangesOrder)
@@ -189,5 +194,87 @@ class EditOrNewRuleMappersTest {
         assertEquals(4, restored.setsServerChangesQuantity)
         assertEquals(ServerChangesOrder.EVERY_QUANTITY, restored.tiebreaksServerChangesOrder)
         assertEquals(6, restored.tiebreaksServerChangesQuantity)
+    }
+
+    @Test
+    fun `maximum games draw stores the games per set`() {
+        val formState = SetRulesFormState(
+            setType = RuleSetType.GAMES,
+            gamesPerSet = 4,
+            setDecider = RuleSetDecider.TIEBREAK,
+            tiebreakStartsOnOption = TiebreakStartsOnOption.MAXIMUM_GAMES_DRAW,
+            tiebreakStartsOnGames = 8,
+        )
+
+        assertEquals(4, formState.toSetRules().tiebreakStartsOn)
+    }
+
+    @Test
+    fun `custom tiebreak start stores the chosen count`() {
+        val formState = SetRulesFormState(
+            setType = RuleSetType.GAMES,
+            gamesPerSet = 6,
+            setDecider = RuleSetDecider.TIEBREAK,
+            tiebreakStartsOnOption = TiebreakStartsOnOption.CUSTOM,
+            tiebreakStartsOnGames = 8,
+        )
+
+        assertEquals(8, formState.toSetRules().tiebreakStartsOn)
+    }
+
+    @Test
+    fun `two games difference decider stores no tiebreak start`() {
+        val formState = SetRulesFormState(
+            setType = RuleSetType.GAMES,
+            setDecider = RuleSetDecider.TWO_GAMES_DIFFERENCE,
+            tiebreakStartsOnOption = TiebreakStartsOnOption.CUSTOM,
+            tiebreakStartsOnGames = 8,
+        )
+
+        assertNull(formState.toSetRules().tiebreakStartsOn)
+    }
+
+    @Test
+    fun `tiebreak set type stores no tiebreak start even with a tiebreak decider`() {
+        val formState = SetRulesFormState(
+            setType = RuleSetType.TIEBREAK,
+            setDecider = RuleSetDecider.TIEBREAK,
+            tiebreakStartsOnOption = TiebreakStartsOnOption.CUSTOM,
+            tiebreakStartsOnGames = 8,
+        )
+
+        assertNull(formState.toSetRules().tiebreakStartsOn)
+    }
+
+    @Test
+    fun `maximum tiebreak start survives a round trip`() {
+        val formState = SetRulesFormState(
+            setType = RuleSetType.GAMES,
+            gamesPerSet = 6,
+            setDecider = RuleSetDecider.TIEBREAK,
+            tiebreakStartsOnOption = TiebreakStartsOnOption.MAXIMUM_GAMES_DRAW,
+            tiebreakStartsOnGames = 6,
+        )
+
+        val restored = formState.toSetRules().toFormState()
+
+        assertEquals(TiebreakStartsOnOption.MAXIMUM_GAMES_DRAW, restored.tiebreakStartsOnOption)
+        assertEquals(6, restored.tiebreakStartsOnGames)
+    }
+
+    @Test
+    fun `custom tiebreak start survives a round trip`() {
+        val formState = SetRulesFormState(
+            setType = RuleSetType.GAMES,
+            gamesPerSet = 6,
+            setDecider = RuleSetDecider.TIEBREAK,
+            tiebreakStartsOnOption = TiebreakStartsOnOption.CUSTOM,
+            tiebreakStartsOnGames = 4,
+        )
+
+        val restored = formState.toSetRules().toFormState()
+
+        assertEquals(TiebreakStartsOnOption.CUSTOM, restored.tiebreakStartsOnOption)
+        assertEquals(4, restored.tiebreakStartsOnGames)
     }
 }

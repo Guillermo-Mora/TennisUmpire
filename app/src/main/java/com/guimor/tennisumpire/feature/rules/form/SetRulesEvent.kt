@@ -22,6 +22,8 @@ sealed interface SetRulesEvent {
     data class OnGamesPerSetChange(val value: Int) : SetRulesEvent
     data class OnGameDeuceChange(val value: RuleOnGameDeuce) : SetRulesEvent
     data class OnSetDeciderChange(val value: RuleSetDecider) : SetRulesEvent
+    data class OnTiebreakStartsOnOptionChange(val value: TiebreakStartsOnOption) : SetRulesEvent
+    data class OnTiebreakStartsOnGamesChange(val value: Int) : SetRulesEvent
     data class OnPointsPerTiebreakChange(val value: Int) : SetRulesEvent
     data class OnTiebreakDeciderChange(val value: RuleTiebreakDecider) : SetRulesEvent
     data class OnSetsServerChangesOrderChange(val value: ServerChangesOrder) : SetRulesEvent

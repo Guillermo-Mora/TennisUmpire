@@ -34,6 +34,19 @@ class RuleFormLimitsTest {
     }
 
     @Test
+    fun `tiebreak starts on cover the whole 1 to 50 range`() {
+        for (value in 1..50) {
+            assertEquals(value > 1, RuleFormLimits.canDecrementNumber(value))
+            assertEquals(value < 50, RuleFormLimits.canIncrementTiebreakStartsOn(value))
+        }
+        assertFalse(RuleFormLimits.canDecrementNumber(1))
+        assertTrue(RuleFormLimits.canDecrementNumber(50))
+        assertTrue(RuleFormLimits.canIncrementTiebreakStartsOn(49))
+        assertFalse(RuleFormLimits.canIncrementTiebreakStartsOn(50))
+        assertFalse(RuleFormLimits.canIncrementTiebreakStartsOn(51))
+    }
+
+    @Test
     fun `serve rotation quantities cover the whole 1 to 50 range`() {
         for (value in 1..50) {
             assertEquals(value > 1, RuleFormLimits.canDecrementNumber(value))
