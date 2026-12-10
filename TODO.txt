@@ -71,6 +71,8 @@
 
 - Las normas que vienen por defecto está bien que se puedan editar/eliminar, pero debería de haber alguna forma de volver a obtenerlas por defecto tal cual venían, ya desea desde configuración, desde la propia screen o de otra forma.
 
+- Las acciones de eliminar/editar/crear/etc o solo las que verdaderamente considere que son necesarias, debería de aparecer en el snackbar con un botón de deshacer. Pero debería de aplicarlo según que tipo de acción creo yo.
+
 - Implementar tablas de Room de partidos y resultados o una misma para ambos, hay que ver como hacerlo.
 
 - Implementar pantalla de lista de partidos y resultados (Se muestran primero partidos y más abajo los resultados) -> La lista debe de usar paging.
