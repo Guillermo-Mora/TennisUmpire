@@ -22,8 +22,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.data.local.rule.Rule
-import com.guimor.tennisumpire.ui.designsystem.CardBottomSheet
-import com.guimor.tennisumpire.ui.designsystem.DetailsSection
+import com.guimor.tennisumpire.ui.designsystem.CardMenuDetails
+import com.guimor.tennisumpire.ui.designsystem.CardOptionsMenu
 import com.guimor.tennisumpire.ui.icons.articleIcon
 import com.guimor.tennisumpire.ui.icons.more_vertIcon
 import com.guimor.tennisumpire.ui.icons.starFilledIcon
@@ -31,9 +31,7 @@ import com.guimor.tennisumpire.ui.icons.starIcon
 
 @Composable
 fun RuleListCard(
-    modifier: Modifier = Modifier,
     rule: Rule,
-    interactiveMode: Boolean = true,
     onClickToggleAddRuleToFavourites: () -> Unit,
     onClickDeleteRule: (() -> Unit)? = null,
     onClickEditRule: (() -> Unit)? = null,
@@ -42,7 +40,7 @@ fun RuleListCard(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = if (interactiveMode) Modifier
+        modifier = Modifier
             .fillMaxWidth()
             .padding(4.dp)
             .clip(RoundedCornerShape(16.dp))
@@ -50,7 +48,6 @@ fun RuleListCard(
             .clickable(
                 onClick = { onClickRuleDetails?.invoke() }
             )
-        else modifier
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(
@@ -75,7 +72,7 @@ fun RuleListCard(
         Row(
             horizontalArrangement = Arrangement.End,
             modifier = Modifier
-                .weight(if (interactiveMode) 2f else 1f)
+                .weight(2f)
         ) {
             IconButton(
                 onClick = { onClickToggleAddRuleToFavourites() },
@@ -92,39 +89,25 @@ fun RuleListCard(
                         else LocalContentColor.current,
                 )
             }
-            if (interactiveMode) {
-                CardBottomSheet(
-                    registryName = rule.name,
-                    onClickDelete = { onClickDeleteRule?.invoke() },
-                    onClickEdit = { onClickEditRule?.invoke() },
-                    detailsSection = DetailsSection(
-                        text = R.string.details,
-                        icon = articleIcon,
-                        onClickDetails = { onClickRuleDetails?.invoke() }
-                    ),
-                    content = {
-                        RuleListCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                            rule = rule,
-                            interactiveMode = false,
-                            onClickToggleAddRuleToFavourites = { onClickToggleAddRuleToFavourites() }
-                        )
-                    },
-                ) { onOpenBottomSheet ->
-                    IconButton(
-                        onClick = { onOpenBottomSheet() },
-                        modifier = Modifier
-                            .weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = more_vertIcon,
-                            contentDescription = stringResource(R.string.content_description_rule_options)
-                        )
-                    }
+            CardOptionsMenu(
+                registryName = rule.name,
+                onClickDelete = { onClickDeleteRule?.invoke() },
+                onClickEdit = { onClickEditRule?.invoke() },
+                modifier = Modifier
+                    .weight(1f),
+                details = CardMenuDetails(
+                    text = R.string.details,
+                    icon = articleIcon,
+                    onClickDetails = { onClickRuleDetails?.invoke() }
+                ),
+            ) { onOpenMenu ->
+                IconButton(
+                    onClick = onOpenMenu
+                ) {
+                    Icon(
+                        imageVector = more_vertIcon,
+                        contentDescription = stringResource(R.string.content_description_rule_options)
+                    )
                 }
             }
         }

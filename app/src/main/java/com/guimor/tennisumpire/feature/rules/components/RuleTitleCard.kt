@@ -21,7 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.ui.designsystem.CardBottomSheet
+import com.guimor.tennisumpire.ui.designsystem.CardOptionsMenu
 import com.guimor.tennisumpire.ui.designsystem.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.designsystem.TitleCustomTopAppBar
 import com.guimor.tennisumpire.ui.icons.more_vertIcon
@@ -93,24 +93,22 @@ fun RuleTitleCard(
                 )
             }
             if (hasEditOrDelete) {
-                CardBottomSheet(
+                CardOptionsMenu(
                     registryName = ruleName ?: "",
                     onClickDelete = onClickDeleteRule!!,
                     onClickEdit = onClickEditRule!!,
-                    detailsSection = null,
-                    button = { onOpenBottomSheet ->
-                        IconButton(
-                            onClick = onOpenBottomSheet,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = more_vertIcon,
-                                contentDescription = stringResource(R.string.content_description_more_options),
-                                tint = LocalContentColor.current
-                            )
-                        }
+                    modifier = Modifier.weight(1f),
+                ) { onOpenMenu ->
+                    IconButton(
+                        onClick = onOpenMenu
+                    ) {
+                        Icon(
+                            imageVector = more_vertIcon,
+                            contentDescription = stringResource(R.string.content_description_more_options),
+                            tint = LocalContentColor.current
+                        )
                     }
-                )
+                }
             }
         }
     }

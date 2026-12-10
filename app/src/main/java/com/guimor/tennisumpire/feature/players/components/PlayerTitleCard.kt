@@ -35,7 +35,7 @@ import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.ui.icons.personFilledIcon
 import com.guimor.tennisumpire.ui.icons.starFilledIcon
 import com.guimor.tennisumpire.ui.icons.starIcon
-import com.guimor.tennisumpire.ui.designsystem.CardBottomSheet
+import com.guimor.tennisumpire.ui.designsystem.CardOptionsMenu
 import com.guimor.tennisumpire.ui.icons.more_vertIcon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -157,24 +157,22 @@ fun PlayerTitleCard(
                     .weight(1f)
             )
             if (hasEditOrDelete) {
-                CardBottomSheet(
+                CardOptionsMenu(
                     registryName = registryName,
                     onClickDelete = onClickDeletePlayer!!,
                     onClickEdit = onClickEditPlayer!!,
-                    detailsSection = null,
-                    button = { onOpenBottomSheet ->
-                        IconButton(
-                            onClick = onOpenBottomSheet,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = more_vertIcon,
-                                contentDescription = stringResource(R.string.content_description_more_options),
-                                tint = LocalContentColor.current
-                            )
-                        }
+                    modifier = Modifier.weight(1f),
+                ) { onOpenMenu ->
+                    IconButton(
+                        onClick = onOpenMenu
+                    ) {
+                        Icon(
+                            imageVector = more_vertIcon,
+                            contentDescription = stringResource(R.string.content_description_more_options),
+                            tint = LocalContentColor.current
+                        )
                     }
-                )
+                }
             }
         }
     }

@@ -42,8 +42,8 @@ import com.guimor.tennisumpire.ui.icons.femaleIcon
 import com.guimor.tennisumpire.ui.icons.fiber_manual_recordFilledIcon
 import com.guimor.tennisumpire.ui.icons.maleIcon
 import com.guimor.tennisumpire.ui.icons.more_vertIcon
-import com.guimor.tennisumpire.ui.designsystem.CardBottomSheet
-import com.guimor.tennisumpire.ui.designsystem.DetailsSection
+import com.guimor.tennisumpire.ui.designsystem.CardMenuDetails
+import com.guimor.tennisumpire.ui.designsystem.CardOptionsMenu
 import com.guimor.tennisumpire.ui.icons.personFilledIcon
 import com.guimor.tennisumpire.ui.icons.starFilledIcon
 import com.guimor.tennisumpire.ui.icons.starIcon
@@ -52,9 +52,7 @@ import java.time.Period
 
 @Composable
 fun PlayerListCard(
-    modifier: Modifier = Modifier,
     player: Player,
-    interactiveMode: Boolean = true,
     onClickToggleAddPlayerToFavourites: () -> Unit,
     onClickDeletePlayer: (() -> Unit)? = null,
     onClickEditPlayer: (() -> Unit)? = null,
@@ -63,7 +61,7 @@ fun PlayerListCard(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = if (interactiveMode) Modifier
+        modifier = Modifier
             .fillMaxWidth()
             .padding(4.dp)
             .clip(RoundedCornerShape(16.dp))
@@ -71,7 +69,6 @@ fun PlayerListCard(
             .clickable(
                 onClick = { onClickPlayerProfile?.invoke() }
             )
-        else modifier
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(
@@ -196,7 +193,7 @@ fun PlayerListCard(
         Row(
             horizontalArrangement = Arrangement.End,
             modifier = Modifier
-                .weight(if (interactiveMode) 2f else 1f)
+                .weight(2f)
         ) {
             FavouriteButton(
                 favourite = player.favourite,
@@ -204,39 +201,25 @@ fun PlayerListCard(
                 modifier = Modifier
                     .weight(1f)
             )
-            if (interactiveMode) {
-                CardBottomSheet(
-                    registryName = "${player.firstName} ${player.lastName}",
-                    onClickDelete = { onClickDeletePlayer?.invoke() },
-                    onClickEdit = { onClickEditPlayer?.invoke() },
-                    detailsSection = DetailsSection(
-                        text = R.string.player_profile,
-                        icon = article_personIcon,
-                        onClickDetails = {onClickPlayerProfile?.invoke()}
-                    ),
-                    content = {
-                        PlayerListCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                            player = player,
-                            interactiveMode = false,
-                            onClickToggleAddPlayerToFavourites = { onClickToggleAddPlayerToFavourites() }
-                        )
-                    },
-                ) { onOpenBottomSheet ->
-                    IconButton(
-                        onClick = { onOpenBottomSheet() },
-                        modifier = Modifier
-                            .weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = more_vertIcon,
-                            contentDescription = stringResource(R.string.content_description_player_options)
-                        )
-                    }
+            CardOptionsMenu(
+                registryName = "${player.firstName} ${player.lastName}",
+                onClickDelete = { onClickDeletePlayer?.invoke() },
+                onClickEdit = { onClickEditPlayer?.invoke() },
+                modifier = Modifier
+                    .weight(1f),
+                details = CardMenuDetails(
+                    text = R.string.player_profile,
+                    icon = article_personIcon,
+                    onClickDetails = { onClickPlayerProfile?.invoke() }
+                ),
+            ) { onOpenMenu ->
+                IconButton(
+                    onClick = onOpenMenu
+                ) {
+                    Icon(
+                        imageVector = more_vertIcon,
+                        contentDescription = stringResource(R.string.content_description_player_options)
+                    )
                 }
             }
         }

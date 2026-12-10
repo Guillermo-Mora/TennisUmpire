@@ -65,7 +65,7 @@
 
 - Las pantallas de edición/creación deberían de mostrar un alert dialog si hay datos en ellas, y el usuario le da a volver atrás. Indicando si quiere descartar los datos. [Hecho]
 
-- El menú de 3 puntos de opciones debería de abrir un submenú flotante común horizontal con las opciones e iconos (Ver guía oficial de Material 3), el lugar del BottomSheet actual complejo que no aporta absolutamente nada.
+- El menú de 3 puntos de opciones debería de abrir un submenú flotante común horizontal con las opciones e iconos (Ver guía oficial de Material 3), el lugar del BottomSheet actual complejo que no aporta absolutamente nada. [Hecho]
 
 - Implementar tablas de Room de partidos y resultados o una misma para ambos, hay que ver como hacerlo.
 
