@@ -28,16 +28,22 @@ Native Android app (Kotlin + Jetpack Compose) for umpiring tennis matches. One G
 ./gradlew :app:testDebugUnitTest     # the gate; run before every commit
 ./gradlew :app:testDebugUnitTest --tests "com.guimor.tennisumpire.feature.players.list.PlayersViewModelTest"
 ./gradlew :app:assembleDebug         # after changing production code
-./gradlew :app:compileDebugAndroidTestKotlin  # instrumented tests, compile only
 ```
 
 - There is no CI, formatter, or lint gate. `:app:testDebugUnitTest` is the only automated gate.
 - Only the debug unit-test variant is supported. Unit tests (including Robolectric ones) run on
-  the JVM; `androidTest` needs a device/emulator.
+  the JVM.
 - Debug builds are unoptimized and feel laggy. Don't diagnose performance from a debug build;
   compare against a release build.
 - `buildTypes.release` sets `optimization { enable = false }`, and R8/keep rules live in
   `app/src/main/keepRules/`. Don't flip optimization or minification as a drive-by change.
+
+## No devices, ever
+
+- **Never** test on a device or emulator: no `connectedAndroidTest`, no `adb`, no
+  `installDebug`, no launching a build on a device or emulator, no manual UI checks, ever.
+- Verify changes only with the JVM tests above. That is the whole loop; don't write new
+  `androidTest` suites or run the existing ones.
 
 ## Golden rules
 

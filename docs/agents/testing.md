@@ -53,4 +53,4 @@ framework behaviour the framework guarantees, translation matrices, or exhaustiv
 
 Per-feature checklist: L1 for validators/mappers/limits/search; L2 for initial state and each
 event, search (blank query restores the list and, for paged lists, the debounced latest query),
-save outcomes, messages/effects; UI contract respected; builders/fakes used; both commands green.
+save outcomes, messages/effects; UI contract respected; builders/fakes used; tests green.
