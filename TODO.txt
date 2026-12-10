@@ -73,6 +73,8 @@
 
 - Las acciones de eliminar/editar/crear/etc o solo las que verdaderamente considere que son necesarias, debería de aparecer en el snackbar con un botón de deshacer. Pero debería de aplicarlo según que tipo de acción creo yo.
 
+//IMPORTANTE: Estoy constantemente añadiendo pequeños detalles y refactors a la aplicación, lo cual está muy bien porque está quedando muy pulida, pero está restrasando cada vez más el tiempo que tardaré en sacarla. Creo que puede ser buena idea dejar algunas ideas/detalles que pueden hacerse más adelante para implementar después del primer lanzamiento de la aplicación. Ya que siento que estoy buscando la aplicación perfecta y esto está haciendo que el desarrollo se vuelva muy lento y la primera versión nunca salga.
+
 - Implementar tablas de Room de partidos y resultados o una misma para ambos, hay que ver como hacerlo.
 
 - Implementar pantalla de lista de partidos y resultados (Se muestran primero partidos y más abajo los resultados) -> La lista debe de usar paging.
