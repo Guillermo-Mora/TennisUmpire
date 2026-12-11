@@ -69,8 +69,6 @@
 
 - Añadir opción en el menú de 3 puntos para poder duplicar normas y jugadores. Al pulsarlo, se navegará al create rellenando los datos del que hemos duplicado y con el nombre del registro vacío o con el original + (copy). [Hecho]
 
-- Las normas que vienen por defecto está bien que se puedan editar/eliminar, pero debería de haber alguna forma de volver a obtenerlas por defecto tal cual venían, ya sea desde configuración, desde la propia screen o de otra forma.
-
 - Las acciones de eliminar/editar/crear/etc o solo las que verdaderamente considere que son necesarias, debería de aparecer en el snackbar con un botón de deshacer. Pero debería de aplicarlo según que tipo de acción creo yo.
 
 //IMPORTANTE: Estoy constantemente añadiendo pequeños detalles y refactors a la aplicación, lo cual está muy bien porque está quedando muy pulida, pero está restrasando cada vez más el tiempo que tardaré en sacarla. Creo que puede ser buena idea dejar algunas ideas/detalles que pueden hacerse más adelante para implementar después del primer lanzamiento de la aplicación. Ya que siento que estoy buscando la aplicación perfecta y esto está haciendo que el desarrollo se vuelva muy lento y la primera versión nunca salga.
