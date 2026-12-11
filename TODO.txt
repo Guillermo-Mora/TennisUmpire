@@ -69,7 +69,7 @@
 
 - Añadir opción en el menú de 3 puntos para poder duplicar normas y jugadores. Al pulsarlo, se navegará al create rellenando los datos del que hemos duplicado y con el nombre del registro vacío o con el original + (copy). [Hecho]
 
-- Las acciones de eliminar/editar/crear/etc o solo las que verdaderamente considere que son necesarias, debería de aparecer en el snackbar con un botón de deshacer. Pero debería de aplicarlo según que tipo de acción creo yo.
+- Las acciones de eliminar/editar/crear/etc o solo las que verdaderamente considere que son necesarias, debería de aparecer en el snackbar con un botón de deshacer. Pero debería de aplicarlo según que tipo de acción creo yo. -> Importante de esto: eliminar la restricción de nombre único de Player, y eliminarla tambien de Rule. En el caso de Rule, cuándo se cree una con un nombre ya en uso, se mostrará un AlertDialog de que ya existe una norma con ese nombre, permitiendo así al usuario crearla igualmente o darle a cancelar y cambiar el nombre si lo desea.
 
 //IMPORTANTE: Estoy constantemente añadiendo pequeños detalles y refactors a la aplicación, lo cual está muy bien porque está quedando muy pulida, pero está restrasando cada vez más el tiempo que tardaré en sacarla. Creo que puede ser buena idea dejar algunas ideas/detalles que pueden hacerse más adelante para implementar después del primer lanzamiento de la aplicación. Ya que siento que estoy buscando la aplicación perfecta y esto está haciendo que el desarrollo se vuelva muy lento y la primera versión nunca salga.
 
