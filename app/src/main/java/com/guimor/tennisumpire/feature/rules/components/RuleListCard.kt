@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,9 +23,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.data.local.rule.Rule
-import com.guimor.tennisumpire.ui.designsystem.CardMenuDetails
+import com.guimor.tennisumpire.ui.designsystem.CardMenuConfirmation
+import com.guimor.tennisumpire.ui.designsystem.CardMenuItem
 import com.guimor.tennisumpire.ui.designsystem.CardOptionsMenu
 import com.guimor.tennisumpire.ui.icons.articleIcon
+import com.guimor.tennisumpire.ui.icons.content_copyIcon
+import com.guimor.tennisumpire.ui.icons.delete_foreverIcon
+import com.guimor.tennisumpire.ui.icons.editIcon
+import com.guimor.tennisumpire.ui.icons.lockIcon
 import com.guimor.tennisumpire.ui.icons.more_vertIcon
 import com.guimor.tennisumpire.ui.icons.starFilledIcon
 import com.guimor.tennisumpire.ui.icons.starIcon
@@ -38,6 +44,15 @@ fun RuleListCard(
     onClickDuplicateRule: (() -> Unit)? = null,
     onClickRuleDetails: (() -> Unit)? = null
 ) {
+    val menuItems = ruleMenuItems(
+        isSystem = rule.isSystem,
+        registryName = rule.name,
+        includeDetails = true,
+        onClickDeleteRule = onClickDeleteRule,
+        onClickEditRule = onClickEditRule,
+        onClickDuplicateRule = onClickDuplicateRule,
+        onClickRuleDetails = onClickRuleDetails,
+    )
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -64,6 +79,15 @@ fun RuleListCard(
                 .weight(6f)
                 .height(47.dp)
         ) {
+            if (rule.isSystem) {
+                Icon(
+                    imageVector = lockIcon,
+                    contentDescription = stringResource(R.string.content_description_system_rule),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .size(16.dp)
+                )
+            }
             Text(
                 text = rule.name,
                 overflow = TextOverflow.Ellipsis,
@@ -90,27 +114,87 @@ fun RuleListCard(
                         else LocalContentColor.current,
                 )
             }
-            CardOptionsMenu(
-                registryName = rule.name,
-                onClickDelete = { onClickDeleteRule?.invoke() },
-                onClickEdit = { onClickEditRule?.invoke() },
-                onClickDuplicate = { onClickDuplicateRule?.invoke() },
-                modifier = Modifier
-                    .weight(1f),
-                details = CardMenuDetails(
-                    text = R.string.details,
-                    icon = articleIcon,
-                    onClickDetails = { onClickRuleDetails?.invoke() }
-                ),
-            ) { onOpenMenu ->
-                IconButton(
-                    onClick = onOpenMenu
-                ) {
-                    Icon(
-                        imageVector = more_vertIcon,
-                        contentDescription = stringResource(R.string.content_description_rule_options)
-                    )
+            if (menuItems.isNotEmpty()) {
+                CardOptionsMenu(
+                    items = menuItems,
+                    modifier = Modifier
+                        .weight(1f),
+                ) { onOpenMenu ->
+                    IconButton(
+                        onClick = onOpenMenu
+                    ) {
+                        Icon(
+                            imageVector = more_vertIcon,
+                            contentDescription = stringResource(R.string.content_description_rule_options)
+                        )
+                    }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Maps the rule menu policy to the items the shared options menu renders. Actions whose callback
+ * was not provided are left out, so a card renders the options control only when it has actions.
+ */
+internal fun ruleMenuItems(
+    isSystem: Boolean,
+    registryName: String,
+    includeDetails: Boolean,
+    onClickDeleteRule: (() -> Unit)?,
+    onClickEditRule: (() -> Unit)?,
+    onClickDuplicateRule: (() -> Unit)?,
+    onClickRuleDetails: (() -> Unit)?,
+): List<CardMenuItem> = buildList {
+    ruleCardMenuActions(isSystem = isSystem, includeDetails = includeDetails).forEach { action ->
+        when (action) {
+            RuleCardMenuAction.DETAILS -> onClickRuleDetails?.let { callback ->
+                add(
+                    CardMenuItem.Action(
+                        text = R.string.details,
+                        icon = articleIcon,
+                        onClick = callback
+                    )
+                )
+            }
+
+            RuleCardMenuAction.EDIT -> onClickEditRule?.let { callback ->
+                add(
+                    CardMenuItem.Action(
+                        text = R.string.edit,
+                        icon = editIcon,
+                        onClick = callback
+                    )
+                )
+            }
+
+            RuleCardMenuAction.DUPLICATE -> onClickDuplicateRule?.let { callback ->
+                add(
+                    CardMenuItem.Action(
+                        text = R.string.duplicate,
+                        icon = content_copyIcon,
+                        onClick = callback
+                    )
+                )
+            }
+
+            RuleCardMenuAction.DELETE -> onClickDeleteRule?.let { callback ->
+                if (lastOrNull() is CardMenuItem.Action) add(CardMenuItem.Divider)
+                add(
+                    CardMenuItem.Action(
+                        text = R.string.delete,
+                        icon = delete_foreverIcon,
+                        onClick = callback,
+                        isDestructive = true,
+                        confirmation = CardMenuConfirmation(
+                            title = R.string.delete_confirmation_title,
+                            body = R.string.delete_confirmation_body,
+                            confirmText = R.string.delete,
+                            titleArgs = listOf(registryName)
+                        )
+                    )
+                )
             }
         }
     }

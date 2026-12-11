@@ -150,6 +150,60 @@ class EditOrNewRuleViewModelTest {
         }
 
     @Test
+    fun `creating a rule stores a non-system rule`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakeRuleRepository()
+            val viewModel = createViewModel(repository = repository)
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Fast four"))
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+
+            assertFalse(repository.rules.single().isSystem)
+        }
+
+    @Test
+    fun `editing a system rule stores a non-system rule`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder()
+                .withUid(9)
+                .withName("ATP Rule")
+                .withIsSystem(true)
+                .build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, ruleUid = 9)
+            advanceUntilIdle()
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("My ATP Rule"))
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+
+            val savedRule = repository.rules.single { it.uid == 9 }
+            assertEquals("My ATP Rule", savedRule.name)
+            assertFalse(savedRule.isSystem)
+        }
+
+    @Test
+    fun `saving a duplicate of a system rule stores a non-system copy`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder()
+                .withUid(9)
+                .withName("ATP Rule")
+                .withIsSystem(true)
+                .build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, duplicateFromUid = 9)
+            advanceUntilIdle()
+
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+
+            val copy = repository.rules.single { it.uid != 9 }
+            assertFalse(copy.isSystem)
+            assertTrue(repository.rules.single { it.uid == 9 }.isSystem)
+        }
+
+    @Test
     fun `repository failure shows an error message and does not navigate`() =
         runTest(mainDispatcherRule.testDispatcher) {
             val repository = FakeRuleRepository()

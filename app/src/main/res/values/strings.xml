@@ -503,6 +503,7 @@
     <string name="content_description_more_options">More options</string>
     <string name="content_description_player_options">Player options</string>
     <string name="content_description_rule_options">Rule options</string>
+    <string name="content_description_system_rule">System rule, it cannot be edited or deleted</string>
     <string name="content_description_player_image">Player image</string>
     <string name="content_description_player_gender">Player gender</string>
     <string name="content_description_player_age">Player age</string>

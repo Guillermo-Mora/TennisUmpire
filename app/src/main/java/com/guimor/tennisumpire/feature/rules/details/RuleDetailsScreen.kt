@@ -43,6 +43,7 @@ fun RuleDetailsScreen(
                         onClickEditRule = { onEvent(RuleDetailsEvent.OnEditRule) },
                         onClickDuplicateRule = { onEvent(RuleDetailsEvent.OnDuplicateRule) },
                         onClickDeleteRule = { onEvent(RuleDetailsEvent.OnDeleteRule) },
+                        isSystem = uiState.rule?.isSystem == true,
                     )
                 },
                 navigationIcon = { NavigateBackIconButton { onNavigateBack() } },

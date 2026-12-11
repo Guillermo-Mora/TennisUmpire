@@ -15,6 +15,7 @@ class RuleBuilder {
     private var setRules: SetRules = SetRulesBuilder().build()
     private var decidingSetRules: SetRules? = null
     private var favourite: Boolean = false
+    private var isSystem: Boolean = false
 
     fun withUid(value: Int) = apply { uid = value }
     fun withName(value: String) = apply { name = value }
@@ -26,6 +27,7 @@ class RuleBuilder {
     fun withSetRules(value: SetRules) = apply { setRules = value }
     fun withDecidingSetRules(value: SetRules?) = apply { decidingSetRules = value }
     fun withFavourite(value: Boolean) = apply { favourite = value }
+    fun withIsSystem(value: Boolean) = apply { isSystem = value }
 
     fun build(): Rule = Rule(
         uid = uid,
@@ -35,5 +37,6 @@ class RuleBuilder {
         setRules = setRules,
         decidingSetRules = decidingSetRules,
         favourite = favourite,
+        isSystem = isSystem,
     )
 }

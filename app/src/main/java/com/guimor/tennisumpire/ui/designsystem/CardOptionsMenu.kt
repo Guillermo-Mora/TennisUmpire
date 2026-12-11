@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,23 +30,45 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.ui.icons.content_copyIcon
-import com.guimor.tennisumpire.ui.icons.delete_foreverIcon
-import com.guimor.tennisumpire.ui.icons.editIcon
+
+/**
+ * One entry in a card's options menu. A [Divider] splits the flat list into groups, so callers
+ * can declare actions conditionally and still keep Material 3 group shapes.
+ */
+sealed interface CardMenuItem {
+    data class Action(
+        @param:StringRes val text: Int,
+        val icon: ImageVector,
+        val onClick: () -> Unit,
+        val isDestructive: Boolean = false,
+        val confirmation: CardMenuConfirmation? = null,
+    ) : CardMenuItem
+
+    data object Divider : CardMenuItem
+}
+
+/**
+ * Optional dialog shown before a menu action runs.
+ */
+data class CardMenuConfirmation(
+    @param:StringRes val title: Int,
+    @param:StringRes val body: Int,
+    @param:StringRes val confirmText: Int,
+    val titleArgs: List<Any> = emptyList(),
+)
 
 @Composable
 fun CardOptionsMenu(
-    registryName: String,
-    onClickDelete: () -> Unit,
-    onClickEdit: () -> Unit,
-    onClickDuplicate: () -> Unit,
+    items: List<CardMenuItem>,
     modifier: Modifier = Modifier,
-    details: CardMenuDetails? = null,
     button: @Composable (onOpenMenu: () -> Unit) -> Unit,
 ) {
+    if (items.isEmpty()) return
+
     var expanded by rememberSaveable { mutableStateOf(false) }
-    var showConfirmationDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = if (details != null) 4 else 3
+    // The confirmation is a pending action, so it cannot be remembered across process death.
+    var pendingConfirmation by remember { mutableStateOf<CardMenuItem.Action?>(null) }
+    val sections = items.splitSections()
 
     Box(
         contentAlignment = Alignment.Center,
@@ -59,115 +82,90 @@ fun CardOptionsMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false }
             ) {
-                DropdownMenuGroup(
-                    shapes = MenuDefaults.groupShape(
-                        index = 0,
-                        count = 1
-                    )
-                ) {
-                    details?.let {
-                        DropdownMenuItem(
-                            onClick = {
-                                expanded = false
-                                it.onClickDetails()
-                            },
-                            text = { Text(stringResource(it.text)) },
-                            shape = MenuDefaults.itemShape(
-                                index = 0,
-                                count = itemCount
-                            ).shape,
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = it.icon,
-                                    contentDescription = null
-                                )
-                            }
+                sections.forEachIndexed { sectionIndex, section ->
+                    if (sectionIndex > 0) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(MenuDefaults.HorizontalDividerPadding)
                         )
                     }
-                    DropdownMenuItem(
-                        onClick = {
-                            expanded = false
-                            onClickEdit()
-                        },
-                        text = { Text(stringResource(R.string.edit)) },
-                        shape = MenuDefaults.itemShape(
-                            index = if (details != null) 1 else 0,
-                            count = itemCount
-                        ).shape,
-                        leadingIcon = {
-                            Icon(
-                                imageVector = editIcon,
-                                contentDescription = null
-                            )
-                        }
-                    )
-                    DropdownMenuItem(
-                        onClick = {
-                            expanded = false
-                            onClickDuplicate()
-                        },
-                        text = { Text(stringResource(R.string.duplicate)) },
-                        shape = MenuDefaults.itemShape(
-                            index = if (details != null) 2 else 1,
-                            count = itemCount
-                        ).shape,
-                        leadingIcon = {
-                            Icon(
-                                imageVector = content_copyIcon,
-                                contentDescription = null
-                            )
-                        }
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(MenuDefaults.HorizontalDividerPadding)
-                    )
-                    DropdownMenuItem(
-                        onClick = {
-                            expanded = false
-                            showConfirmationDialog = true
-                        },
-                        text = { Text(stringResource(R.string.delete)) },
-                        shape = MenuDefaults.itemShape(
-                            index = itemCount - 1,
-                            count = itemCount
-                        ).shape,
-                        leadingIcon = {
-                            Icon(
-                                imageVector = delete_foreverIcon,
-                                contentDescription = null
-                            )
-                        },
-                        colors = MenuDefaults.itemColors(
-                            textColor = MaterialTheme.colorScheme.error,
-                            leadingIconColor = MaterialTheme.colorScheme.error
+                    DropdownMenuGroup(
+                        shapes = MenuDefaults.groupShape(
+                            index = 0,
+                            count = 1
                         )
-                    )
+                    ) {
+                        section.forEachIndexed { index, action ->
+                            DropdownMenuItem(
+                                onClick = {
+                                    expanded = false
+                                    if (action.confirmation != null) {
+                                        pendingConfirmation = action
+                                    } else {
+                                        action.onClick()
+                                    }
+                                },
+                                text = { Text(stringResource(action.text)) },
+                                shape = MenuDefaults.itemShape(
+                                    index = index,
+                                    count = section.size
+                                ).shape,
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = action.icon,
+                                        contentDescription = null
+                                    )
+                                },
+                                colors = if (action.isDestructive) {
+                                    MenuDefaults.itemColors(
+                                        textColor = MaterialTheme.colorScheme.error,
+                                        leadingIconColor = MaterialTheme.colorScheme.error
+                                    )
+                                } else {
+                                    MenuDefaults.itemColors()
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
     }
-    if (showConfirmationDialog) {
-        DeleteConfirmationDialog(
-            onDismissRequest = { showConfirmationDialog = false },
-            registryName = registryName,
-            onClickDelete = {
-                onClickDelete()
-                showConfirmationDialog = false
-            }
+    pendingConfirmation?.let { action ->
+        CardMenuConfirmationDialog(
+            action = action,
+            onDismissRequest = { pendingConfirmation = null }
         )
     }
 }
 
+private fun List<CardMenuItem>.splitSections(): List<List<CardMenuItem.Action>> {
+    val sections = mutableListOf<MutableList<CardMenuItem.Action>>()
+    val current = mutableListOf<CardMenuItem.Action>()
+    forEach { item ->
+        when (item) {
+            is CardMenuItem.Action -> current.add(item)
+            CardMenuItem.Divider -> {
+                if (current.isNotEmpty()) {
+                    sections.add(current.toMutableList())
+                    current.clear()
+                }
+            }
+        }
+    }
+    if (current.isNotEmpty()) sections.add(current)
+    return sections
+}
+
 @Composable
-private fun DeleteConfirmationDialog(
+private fun CardMenuConfirmationDialog(
+    action: CardMenuItem.Action,
     onDismissRequest: () -> Unit,
-    registryName: String,
-    onClickDelete: () -> Unit
 ) {
+    val confirmation = action.confirmation ?: return
     ConfirmationDialog(
         onDismissRequest = onDismissRequest,
-        title = stringResource(R.string.delete_confirmation_title, registryName),
-        body = stringResource(R.string.delete_confirmation_body),
+        title = stringResource(confirmation.title, *confirmation.titleArgs.toTypedArray()),
+        body = stringResource(confirmation.body),
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(
@@ -186,27 +184,30 @@ private fun DeleteConfirmationDialog(
             }
             OutlinedButton(
                 onClick = {
-                    onClickDelete()
+                    action.onClick()
+                    onDismissRequest()
                 },
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.error
-                ),
-                colors = ButtonColors(
-                    containerColor = ButtonDefaults.outlinedButtonColors().containerColor,
-                    contentColor = MaterialTheme.colorScheme.error,
-                    disabledContainerColor = ButtonDefaults.outlinedButtonColors().disabledContainerColor,
-                    disabledContentColor = ButtonDefaults.outlinedButtonColors().disabledContentColor
-                )
+                border = if (action.isDestructive) {
+                    BorderStroke(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                } else {
+                    ButtonDefaults.outlinedButtonBorder()
+                },
+                colors = if (action.isDestructive) {
+                    ButtonColors(
+                        containerColor = ButtonDefaults.outlinedButtonColors().containerColor,
+                        contentColor = MaterialTheme.colorScheme.error,
+                        disabledContainerColor = ButtonDefaults.outlinedButtonColors().disabledContainerColor,
+                        disabledContentColor = ButtonDefaults.outlinedButtonColors().disabledContentColor
+                    )
+                } else {
+                    ButtonDefaults.outlinedButtonColors()
+                }
             ) {
-                Text(stringResource(R.string.delete))
+                Text(stringResource(confirmation.confirmText))
             }
         }
     }
 }
-
-data class CardMenuDetails(
-    @param:StringRes val text: Int,
-    val icon: ImageVector,
-    val onClickDetails: () -> Unit
-)

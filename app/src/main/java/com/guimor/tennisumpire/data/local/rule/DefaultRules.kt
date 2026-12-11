@@ -33,7 +33,8 @@ object DefaultRules {
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
             ),
             decidingSetRules = null,
-            favourite = false
+            favourite = false,
+            isSystem = true
         ),
         Rule(
             name = "WTA Tour",
@@ -51,7 +52,8 @@ object DefaultRules {
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
             ),
             decidingSetRules = null,
-            favourite = false
+            favourite = false,
+            isSystem = true
         ),
         Rule(
             name = "Men's Grand Slam",
@@ -79,7 +81,8 @@ object DefaultRules {
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
             ),
-            favourite = false
+            favourite = false,
+            isSystem = true
         ),
         Rule(
             name = "Women's Grand Slam",
@@ -107,7 +110,8 @@ object DefaultRules {
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
             ),
-            favourite = false
+            favourite = false,
+            isSystem = true
         ),
         Rule(
             name = "Men's Grand Slam (Classic)",
@@ -134,7 +138,8 @@ object DefaultRules {
                 tiebreakDecider = null,
                 tiebreaksServerChangesOn = null
             ),
-            favourite = false
+            favourite = false,
+            isSystem = true
         ),
         Rule(
             name = "Women's Grand Slam (Classic)",
@@ -161,7 +166,8 @@ object DefaultRules {
                 tiebreakDecider = null,
                 tiebreaksServerChangesOn = null
             ),
-            favourite = false
+            favourite = false,
+            isSystem = true
         ),
         Rule(
             name = "Padel FIP",
@@ -179,7 +185,8 @@ object DefaultRules {
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
             ),
             decidingSetRules = null,
-            favourite = false
+            favourite = false,
+            isSystem = true
         ),
         Rule(
             name = "ATP/WTA Doubles",
@@ -206,7 +213,8 @@ object DefaultRules {
                 tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE,
                 tiebreaksServerChangesOn = RuleServerChangesOn.OneThenEveryQuantity(2)
             ),
-            favourite = false
+            favourite = false,
+            isSystem = true
         ),
     )
 }

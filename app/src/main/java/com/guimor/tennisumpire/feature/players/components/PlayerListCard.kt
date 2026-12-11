@@ -38,11 +38,15 @@ import com.guimor.tennisumpire.domain.model.player.PlayerGender
 import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.ui.icons.article_personIcon
 import com.guimor.tennisumpire.ui.icons.cakeFilledIcon
+import com.guimor.tennisumpire.ui.icons.content_copyIcon
+import com.guimor.tennisumpire.ui.icons.delete_foreverIcon
+import com.guimor.tennisumpire.ui.icons.editIcon
 import com.guimor.tennisumpire.ui.icons.femaleIcon
 import com.guimor.tennisumpire.ui.icons.fiber_manual_recordFilledIcon
 import com.guimor.tennisumpire.ui.icons.maleIcon
 import com.guimor.tennisumpire.ui.icons.more_vertIcon
-import com.guimor.tennisumpire.ui.designsystem.CardMenuDetails
+import com.guimor.tennisumpire.ui.designsystem.CardMenuConfirmation
+import com.guimor.tennisumpire.ui.designsystem.CardMenuItem
 import com.guimor.tennisumpire.ui.designsystem.CardOptionsMenu
 import com.guimor.tennisumpire.ui.icons.personFilledIcon
 import com.guimor.tennisumpire.ui.icons.starFilledIcon
@@ -202,26 +206,67 @@ fun PlayerListCard(
                 modifier = Modifier
                     .weight(1f)
             )
-            CardOptionsMenu(
-                registryName = "${player.firstName} ${player.lastName}",
-                onClickDelete = { onClickDeletePlayer?.invoke() },
-                onClickEdit = { onClickEditPlayer?.invoke() },
-                onClickDuplicate = { onClickDuplicatePlayer?.invoke() },
-                modifier = Modifier
-                    .weight(1f),
-                details = CardMenuDetails(
-                    text = R.string.player_profile,
-                    icon = article_personIcon,
-                    onClickDetails = { onClickPlayerProfile?.invoke() }
-                ),
-            ) { onOpenMenu ->
-                IconButton(
-                    onClick = onOpenMenu
-                ) {
-                    Icon(
-                        imageVector = more_vertIcon,
-                        contentDescription = stringResource(R.string.content_description_player_options)
+            val registryName = "${player.firstName} ${player.lastName}"
+            val menuItems = buildList<CardMenuItem> {
+                if (onClickPlayerProfile != null) {
+                    add(
+                        CardMenuItem.Action(
+                            text = R.string.player_profile,
+                            icon = article_personIcon,
+                            onClick = onClickPlayerProfile
+                        )
                     )
+                }
+                if (onClickEditPlayer != null) {
+                    add(
+                        CardMenuItem.Action(
+                            text = R.string.edit,
+                            icon = editIcon,
+                            onClick = onClickEditPlayer
+                        )
+                    )
+                }
+                if (onClickDuplicatePlayer != null) {
+                    add(
+                        CardMenuItem.Action(
+                            text = R.string.duplicate,
+                            icon = content_copyIcon,
+                            onClick = onClickDuplicatePlayer
+                        )
+                    )
+                }
+                if (onClickDeletePlayer != null) {
+                    add(CardMenuItem.Divider)
+                    add(
+                        CardMenuItem.Action(
+                            text = R.string.delete,
+                            icon = delete_foreverIcon,
+                            onClick = onClickDeletePlayer,
+                            isDestructive = true,
+                            confirmation = CardMenuConfirmation(
+                                title = R.string.delete_confirmation_title,
+                                body = R.string.delete_confirmation_body,
+                                confirmText = R.string.delete,
+                                titleArgs = listOf(registryName)
+                            )
+                        )
+                    )
+                }
+            }
+            if (menuItems.isNotEmpty()) {
+                CardOptionsMenu(
+                    items = menuItems,
+                    modifier = Modifier
+                        .weight(1f),
+                ) { onOpenMenu ->
+                    IconButton(
+                        onClick = onOpenMenu
+                    ) {
+                        Icon(
+                            imageVector = more_vertIcon,
+                            contentDescription = stringResource(R.string.content_description_player_options)
+                        )
+                    }
                 }
             }
         }

@@ -252,7 +252,10 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
             decidingSetRules = if (state.areDecidingSetRulesDifferent)
                 state.decidingSetRules.toSetRules()
             else null,
-            favourite = state.favourite
+            favourite = state.favourite,
+            // The form never produces system rules, so editing or duplicating a seeded rule
+            // always stores a regular rule.
+            isSystem = false
         )
     }
 

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +26,7 @@ import com.guimor.tennisumpire.ui.designsystem.CardOptionsMenu
 import com.guimor.tennisumpire.ui.designsystem.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.designsystem.TitleCustomTopAppBar
 import com.guimor.tennisumpire.ui.icons.more_vertIcon
+import com.guimor.tennisumpire.ui.icons.lockIcon
 import com.guimor.tennisumpire.ui.icons.starFilledIcon
 import com.guimor.tennisumpire.ui.icons.starIcon
 
@@ -37,9 +39,18 @@ fun RuleTitleCard(
     onClickEditRule: (() -> Unit)? = null,
     onClickDuplicateRule: (() -> Unit)? = null,
     onClickDeleteRule: (() -> Unit)? = null,
+    isSystem: Boolean = false,
 ) {
-    val hasMenu =
-        onClickEditRule != null && onClickDuplicateRule != null && onClickDeleteRule != null
+    val menuItems = ruleMenuItems(
+        isSystem = isSystem,
+        registryName = ruleName ?: "",
+        includeDetails = false,
+        onClickDeleteRule = onClickDeleteRule,
+        onClickEditRule = onClickEditRule,
+        onClickDuplicateRule = onClickDuplicateRule,
+        onClickRuleDetails = null,
+    )
+    val hasMenu = menuItems.isNotEmpty()
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -62,6 +73,15 @@ fun RuleTitleCard(
                 .weight(6f)
         ) {
 
+            if (isSystem) {
+                Icon(
+                    imageVector = lockIcon,
+                    contentDescription = stringResource(R.string.content_description_system_rule),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .size(16.dp)
+                )
+            }
             Text(
                 text = ruleName ?: "",
                 overflow = TextOverflow.Ellipsis,
@@ -96,10 +116,7 @@ fun RuleTitleCard(
             }
             if (hasMenu) {
                 CardOptionsMenu(
-                    registryName = ruleName ?: "",
-                    onClickDelete = onClickDeleteRule,
-                    onClickEdit = onClickEditRule,
-                    onClickDuplicate = onClickDuplicateRule,
+                    items = menuItems,
                     modifier = Modifier.weight(1f),
                 ) { onOpenMenu ->
                     IconButton(
@@ -152,6 +169,28 @@ private fun RuleTitleCardWithCallbacksPreview() {
                         onClickEditRule = {},
                         onClickDuplicateRule = {},
                         onClickDeleteRule = {}
+                    )
+                },
+                navigationIcon = { NavigateBackIconButton(onNavigateBack = {}) },
+            )
+        }
+    ) { paddingValues -> Column(modifier = Modifier.padding(paddingValues)) {} }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+@Preview(name = "RuleTitleCard system rule")
+private fun RuleTitleCardSystemRulePreview() {
+    Scaffold(
+        topBar = {
+            TitleCustomTopAppBar(
+                titleContent = {
+                    RuleTitleCard(
+                        ruleName = "ATP Tour",
+                        onClickToggleAddRuleToFavourites = {},
+                        isFavourite = false,
+                        onClickDuplicateRule = {},
+                        isSystem = true,
                     )
                 },
                 navigationIcon = { NavigateBackIconButton(onNavigateBack = {}) },

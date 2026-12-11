@@ -4,11 +4,13 @@ Read this before touching Room, repositories, photos, preferences persistence, o
 
 ## Room and repositories
 
-- Room database `tennis-umpire-db`, entities `Player` and `Rule`, schema version 2,
+- Room database `tennis-umpire-db`, entities `Player` and `Rule`, schema version 4,
   `exportSchema = true`, JSON under `app/roomSchemas/`.
-- Any entity change needs: a new version + `Migration` in `data/local/Migrations.kt`,
-  registration in `AppModule.provideAppDatabase(...).addMigrations(...)`, the new schema JSON,
-  and a case in `androidTest/.../MigrationTest.kt` using `runMigrationsAndValidate`.
+- At this development stage entity changes do not get a migration. Bump the version, let KSP
+  export the new schema JSON (`4.json` for version 4), and reinstall the app so Room recreates the
+  database. `MIGRATION_1_2` is the only migration kept; the 2→3 and 3→4 steps were intentionally
+  skipped because there are no production installs to protect. Revisit this policy before
+  shipping. `MigrationTest` only covers the migrations that exist.
 - Repositories convert exceptions into `OperationResult`/`MutationResult`. Unique indices
   (player `first_name + last_name`, rule `name`) reject duplicates; repositories map
   `SQLiteConstraintException` to `OperationError.AlreadyExists`. Keep errors as values instead

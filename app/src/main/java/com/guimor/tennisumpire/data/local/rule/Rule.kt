@@ -34,7 +34,9 @@ data class Rule (
     //In case different is selected, the options for the deciding set will appear, in case not, it
     //will be sent as null.
     @Embedded(prefix = "deciding_set_") val decidingSetRules: SetRules? = null,
-    @ColumnInfo val favourite: Boolean = false
+    @ColumnInfo val favourite: Boolean = false,
+    //Persisted marker for the rules the app ships. It is never derived from the name.
+    @ColumnInfo(defaultValue = "0") val isSystem: Boolean = false
 )
 
 data class SetRules(

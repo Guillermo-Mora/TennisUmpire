@@ -25,7 +25,6 @@ import com.guimor.tennisumpire.ui.designsystem.textEmptyListAction
 import com.guimor.tennisumpire.ui.designsystem.textNoResultsMessage
 import com.guimor.tennisumpire.ui.icons.add_notesIcon
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RulesScreen(
     uiState: RulesUiState,

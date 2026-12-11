@@ -501,6 +501,7 @@
     <string name="content_description_more_options">Más opciones</string>
     <string name="content_description_player_options">Opciones de jugador</string>
     <string name="content_description_rule_options">Opciones de regla</string>
+    <string name="content_description_system_rule">Regla del sistema, no se puede editar ni eliminar</string>
     <string name="content_description_player_image">Imagen del jugador</string>
     <string name="content_description_player_gender">Género del jugador</string>
     <string name="content_description_player_age">Edad del jugador</string>

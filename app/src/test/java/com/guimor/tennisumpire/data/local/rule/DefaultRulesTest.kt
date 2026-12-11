@@ -41,6 +41,13 @@ class DefaultRulesTest {
     }
 
     @Test
+    fun `every default is a system rule`() {
+        DefaultRules.all.forEach { rule ->
+            assertTrue("'${rule.name}' must be a system rule", rule.isSystem)
+        }
+    }
+
+    @Test
     fun `defaults leave the uid to Room`() {
         DefaultRules.all.forEach { rule ->
             assertEquals("'${rule.name}' must not pin a uid", 0, rule.uid)
