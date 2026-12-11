@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.guimor.tennisumpire.data.file.PhotoStore
 import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.data.local.player.PlayerRepository
+import com.guimor.tennisumpire.data.preferences.UserPreferences
 import com.guimor.tennisumpire.data.preferences.UserPreferencesRepository
 import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.measurement.MeasurementFormatter
@@ -40,7 +41,9 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
     private val uiMessageManager: UiMessageManager,
     private val userPreferencesRepository: UserPreferencesRepository,
     @Assisted private val locale: Locale = Locale.getDefault(),
-    @Assisted private val playerUid: Int? = null
+    @Assisted("playerUid") private val playerUid: Int? = null,
+    @Assisted("duplicateFromUid") private val duplicateFromUid: Int? = null,
+    @Assisted private val duplicateNameFormat: String,
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<EditOrNewPlayerUiState> =
         MutableStateFlow(EditOrNewPlayerUiState(isEditing = playerUid != null))
@@ -311,11 +314,11 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
         playerPhotoPersistedUri = playerPhotoPersistedUri
     )
 
-    // In case we are editing, I access the player values and set them in the ui state.
-    // Preferences are read first so the stored canonical values can be shown in the
+    // In case we are editing or duplicating, I access the player values and set them in the ui
+    // state. Preferences are read first so the stored canonical values can be shown in the
     // configured unit.
     init {
-        if (playerUid == null) {
+        if (playerUid == null && duplicateFromUid == null) {
             savedSnapshot = PlayerFormSnapshot.from(_uiState.value)
         }
         viewModelScope.launch {
@@ -326,41 +329,61 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
                     weightFormat = preferences.weightFormat
                 )
             }
-            playerUid?.let { playerUid ->
-                val player = playerRepository.getPlayer(playerUid)
-                _uiState.update { state ->
-                    state.copy(
-                        playerFirstName = FormFieldData(value = player.firstName),
-                        playerLastName = FormFieldData(value = player.lastName),
-                        playerBirthdate = FormFieldDataType(value = player.birthdate),
-                        playerHeight = FormFieldData(
-                            value = player.height?.let { height ->
-                                MeasurementFormatter.format(
-                                    preferences.heightFormat.fromCanonical(height.toDouble()),
-                                    locale
-                                )
-                            } ?: ""
-                        ),
-                        playerWeight = FormFieldData(
-                            value = player.weight?.let { weight ->
-                                MeasurementFormatter.format(
-                                    preferences.weightFormat.fromCanonical(weight.toDouble()),
-                                    locale
-                                )
-                            } ?: ""
-                        ),
-                        playerCountry = player.country,
-                        playerGender = player.gender,
-                        playerDominantHand = player.dominantHand,
-                        playerBackhand = player.backhand,
-                        playerPhotoUri = player.photo,
-                        oldPlayerEditPhotoUri = player.photo,
-                        favourite = player.favourite
-                    )
-                }
-                savedSnapshot = PlayerFormSnapshot.from(_uiState.value)
+            val sourceUid = playerUid ?: duplicateFromUid
+            if (sourceUid != null) {
+                loadPlayer(
+                    playerUid = sourceUid,
+                    isDuplicate = duplicateFromUid != null,
+                    preferences = preferences
+                )
             }
         }
+    }
+
+    private suspend fun loadPlayer(
+        playerUid: Int,
+        isDuplicate: Boolean,
+        preferences: UserPreferences.LoadedUserPreferences,
+    ) {
+        val player = playerRepository.getPlayer(playerUid)
+        _uiState.update { state ->
+            state.copy(
+                isDuplicate = isDuplicate,
+                playerFirstName = FormFieldData(
+                    value = if (isDuplicate) {
+                        String.format(duplicateNameFormat, player.firstName)
+                    } else {
+                        player.firstName
+                    }
+                ),
+                playerLastName = FormFieldData(value = player.lastName),
+                playerBirthdate = FormFieldDataType(value = player.birthdate),
+                playerHeight = FormFieldData(
+                    value = player.height?.let { height ->
+                        MeasurementFormatter.format(
+                            preferences.heightFormat.fromCanonical(height.toDouble()),
+                            locale
+                        )
+                    } ?: ""
+                ),
+                playerWeight = FormFieldData(
+                    value = player.weight?.let { weight ->
+                        MeasurementFormatter.format(
+                            preferences.weightFormat.fromCanonical(weight.toDouble()),
+                            locale
+                        )
+                    } ?: ""
+                ),
+                playerCountry = player.country,
+                playerGender = player.gender,
+                playerDominantHand = player.dominantHand,
+                playerBackhand = player.backhand,
+                playerPhotoUri = player.photo,
+                oldPlayerEditPhotoUri = if (isDuplicate) null else player.photo,
+                favourite = if (isDuplicate) false else player.favourite
+            )
+        }
+        savedSnapshot = PlayerFormSnapshot.from(_uiState.value)
     }
 
     private data class PlayerFormSnapshot(
@@ -393,6 +416,11 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(locale: Locale, playerUid: Int?): EditOrNewPlayerViewModel
+        fun create(
+            locale: Locale,
+            @Assisted("playerUid") playerUid: Int?,
+            @Assisted("duplicateFromUid") duplicateFromUid: Int?,
+            duplicateNameFormat: String,
+        ): EditOrNewPlayerViewModel
     }
 }

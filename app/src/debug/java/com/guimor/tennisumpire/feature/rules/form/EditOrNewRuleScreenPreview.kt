@@ -21,7 +21,8 @@ private fun EditOrNewRuleScreenPreview() {
         val previewViewModel = viewModel {
             EditOrNewRuleViewModel(
                 ruleRepository = FakeRuleRepository(),
-                uiMessageManager = UiMessageManager()
+                uiMessageManager = UiMessageManager(),
+                duplicateNameFormat = "%1\$s (copy)",
             )
         }
         val uiState by previewViewModel.uiState.collectAsStateWithLifecycle()

@@ -191,4 +191,24 @@ class PlayerProfileViewModelTest {
                 effects.effects
             )
         }
+
+    @Test
+    fun `duplicate event emits the navigate to duplicate effect with the player id`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val player = PlayerBuilder().withUid(3).build()
+            val viewModel = createViewModel(
+                repository = FakePlayerRepository(players = listOf(player)),
+                preferencesRepository = preferencesRepository(),
+                playerUid = player.uid,
+            )
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(PlayerProfileEvent.OnDuplicatePlayer)
+            runCurrent()
+
+            assertEquals(
+                listOf(PlayerProfileEffect.NavigateToDuplicatePlayer(playerUid = player.uid)),
+                effects.effects
+            )
+        }
 }

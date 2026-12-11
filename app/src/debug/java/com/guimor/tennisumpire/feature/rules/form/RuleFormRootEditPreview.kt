@@ -23,6 +23,7 @@ fun RuleFormRootEditPreview() {
                     ruleRepository = FakeRuleRepository(),
                     uiMessageManager = UiMessageManager(),
                     ruleUid = 0,
+                    duplicateNameFormat = "%1\$s (copy)",
                 )
             },
         )

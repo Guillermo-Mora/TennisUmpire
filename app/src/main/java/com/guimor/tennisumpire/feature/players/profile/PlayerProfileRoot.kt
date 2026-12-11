@@ -12,6 +12,7 @@ fun PlayerProfileRoot(
     playerUid: Int,
     onNavigateBack: () -> Unit,
     onNavigateToEditPlayer: (playerUid: Int) -> Unit,
+    onNavigateToDuplicatePlayer: (playerUid: Int) -> Unit,
     viewModel: PlayerProfileViewModel = hiltViewModel<
         PlayerProfileViewModel,
         PlayerProfileViewModel.Factory
@@ -25,6 +26,8 @@ fun PlayerProfileRoot(
                 PlayerProfileEffect.NavigateBack -> onNavigateBack()
                 is PlayerProfileEffect.NavigateToEditPlayer ->
                     onNavigateToEditPlayer(effect.playerUid)
+                is PlayerProfileEffect.NavigateToDuplicatePlayer ->
+                    onNavigateToDuplicatePlayer(effect.playerUid)
             }
         }
     }

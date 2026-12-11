@@ -4,5 +4,6 @@ sealed interface RuleDetailsEvent {
     data object OnToggleFavourite : RuleDetailsEvent
     data object OnDeleteRule : RuleDetailsEvent
     data object OnEditRule : RuleDetailsEvent
+    data object OnDuplicateRule : RuleDetailsEvent
     data object OnBackPressed : RuleDetailsEvent
 }

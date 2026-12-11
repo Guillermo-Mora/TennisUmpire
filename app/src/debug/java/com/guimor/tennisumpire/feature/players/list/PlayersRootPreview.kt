@@ -33,6 +33,7 @@ fun PlayersRootPreview() {
                     )
                 },
                 onNavigateToEditPlayer = { _ -> },
+                onNavigateToDuplicatePlayer = { _ -> },
                 onNavigateToPlayerProfile = {},
             )
         }

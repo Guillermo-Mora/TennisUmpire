@@ -125,6 +125,25 @@ class RuleDetailsViewModelTest {
         }
 
     @Test
+    fun `duplicate event emits the navigate to duplicate effect with the rule id`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(5).build()
+            val viewModel = createViewModel(
+                repository = FakeRuleRepository(rules = listOf(rule)),
+                ruleUid = rule.uid,
+            )
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(RuleDetailsEvent.OnDuplicateRule)
+            runCurrent()
+
+            assertEquals(
+                listOf(RuleDetailsEffect.NavigateToDuplicateRule(ruleUid = rule.uid)),
+                effects.effects
+            )
+        }
+
+    @Test
     fun `back press emits the navigate back effect`() =
         runTest(mainDispatcherRule.testDispatcher) {
             val viewModel = createViewModel(FakeRuleRepository())

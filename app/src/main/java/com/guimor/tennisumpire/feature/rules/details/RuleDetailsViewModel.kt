@@ -43,6 +43,10 @@ class RuleDetailsViewModel @AssistedInject constructor(
                 RuleDetailsEffect.NavigateToEditRule(ruleUid = ruleUid)
             )
 
+            RuleDetailsEvent.OnDuplicateRule -> uiEffects.send(
+                RuleDetailsEffect.NavigateToDuplicateRule(ruleUid = ruleUid)
+            )
+
             RuleDetailsEvent.OnBackPressed -> uiEffects.send(RuleDetailsEffect.NavigateBack)
         }
     }

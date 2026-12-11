@@ -6,18 +6,28 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.guimor.tennisumpire.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RuleFormRoot(
     ruleUid: Int?,
     onNavigateBack: () -> Unit,
+    duplicateFromUid: Int? = null,
+    duplicateNameFormat: String = stringResource(R.string.duplicate_name_format),
     viewModel: EditOrNewRuleViewModel = hiltViewModel<
         EditOrNewRuleViewModel,
         EditOrNewRuleViewModel.Factory
-    > { it.create(ruleUid) },
+    > { factory ->
+        factory.create(
+            ruleUid = ruleUid,
+            duplicateFromUid = duplicateFromUid,
+            duplicateNameFormat = duplicateNameFormat,
+        )
+    },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()

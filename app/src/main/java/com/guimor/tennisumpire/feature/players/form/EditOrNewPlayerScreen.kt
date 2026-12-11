@@ -29,11 +29,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -80,9 +87,22 @@ fun EditOrNewPlayerScreen(
 ) {
     val snackBarHostState = LocalSnackbarHostState.current
     val firstNameRequester = remember { BringIntoViewRequester() }
+    val firstNameFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    var duplicateNameFocused by rememberSaveable { mutableStateOf(false) }
     val lastNameRequester = remember { BringIntoViewRequester() }
     val heightRequester = remember { BringIntoViewRequester() }
     val weightRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(uiState.isDuplicate, uiState.playerFirstName.value) {
+        if (uiState.isDuplicate && !duplicateNameFocused &&
+            uiState.playerFirstName.value.isNotEmpty()
+        ) {
+            firstNameRequester.bringIntoView()
+            firstNameFocusRequester.requestFocus()
+            keyboardController?.show()
+            duplicateNameFocused = true
+        }
+    }
     LaunchedEffect(uiState.saveAttempt) {
         when (uiState.firstInvalidField) {
             EditOrNewPlayerRequestableFieldIDs.FIRST_NAME -> firstNameRequester.bringIntoView()
@@ -219,7 +239,9 @@ fun EditOrNewPlayerScreen(
                 label = stringResource(R.string.player_first_name),
                 placeholder = stringResource(R.string.player_first_name_placeholder),
                 required = true,
+                selectAllOnLoad = uiState.isDuplicate,
                 modifier = Modifier
+                    .focusRequester(firstNameFocusRequester)
                     .bringIntoViewRequester(firstNameRequester)
             )
             DefaultSpacer()

@@ -17,10 +17,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.ui.designsystem.BigSpacer
@@ -41,6 +48,17 @@ fun EditOrNewRuleScreen(
 ) {
     val snackBarHostState = LocalSnackbarHostState.current
     val ruleNameRequester = remember { BringIntoViewRequester() }
+    val ruleNameFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    var duplicateNameFocused by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(uiState.isDuplicate, uiState.ruleName.value) {
+        if (uiState.isDuplicate && !duplicateNameFocused && uiState.ruleName.value.isNotEmpty()) {
+            ruleNameRequester.bringIntoView()
+            ruleNameFocusRequester.requestFocus()
+            keyboardController?.show()
+            duplicateNameFocused = true
+        }
+    }
     LaunchedEffect(uiState.saveAttempt) {
         when (uiState.firstInvalidField) {
             EditOrNewRuleRequestableFieldIDs.RULE_NAME -> ruleNameRequester.bringIntoView()
@@ -89,6 +107,7 @@ fun EditOrNewRuleScreen(
                     uiState = uiState,
                     onEvent = onEvent,
                     ruleNameRequester = ruleNameRequester,
+                    ruleNameFocusRequester = ruleNameFocusRequester,
                 )
                 //Normal set rules
                 HorizontalDivider()

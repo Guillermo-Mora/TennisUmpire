@@ -18,6 +18,7 @@ fun RulesRoot(
     onNavigateBack: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     onNavigateToEditRule: (Int) -> Unit,
+    onNavigateToDuplicateRule: (Int) -> Unit,
     onNavigateToRuleDetails: (Int) -> Unit,
     viewModel: RulesViewModel = hiltViewModel(),
 ) {
@@ -41,6 +42,7 @@ fun RulesRoot(
         onEvent = viewModel::onEvent,
         scrollBehavior = scrollBehavior,
         onNavigateToEditRule = onNavigateToEditRule,
+        onNavigateToDuplicateRule = onNavigateToDuplicateRule,
         onNavigateToRuleDetails = onNavigateToRuleDetails,
     )
 }

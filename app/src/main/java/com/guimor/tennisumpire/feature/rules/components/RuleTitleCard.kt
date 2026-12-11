@@ -35,9 +35,11 @@ fun RuleTitleCard(
     isFavourite: Boolean?,
     onClickToggleAddRuleToFavourites: () -> Unit,
     onClickEditRule: (() -> Unit)? = null,
+    onClickDuplicateRule: (() -> Unit)? = null,
     onClickDeleteRule: (() -> Unit)? = null,
 ) {
-    val hasEditOrDelete = onClickEditRule != null || onClickDeleteRule != null
+    val hasMenu =
+        onClickEditRule != null && onClickDuplicateRule != null && onClickDeleteRule != null
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -75,7 +77,7 @@ fun RuleTitleCard(
         Row(
             horizontalArrangement = Arrangement.End,
             modifier = Modifier
-                .weight(if (hasEditOrDelete) 2f else 1f)
+                .weight(if (hasMenu) 2f else 1f)
         ) {
             IconButton(
                 onClick = { onClickToggleAddRuleToFavourites() },
@@ -92,11 +94,12 @@ fun RuleTitleCard(
                         else LocalContentColor.current,
                 )
             }
-            if (hasEditOrDelete) {
+            if (hasMenu) {
                 CardOptionsMenu(
                     registryName = ruleName ?: "",
-                    onClickDelete = onClickDeleteRule!!,
-                    onClickEdit = onClickEditRule!!,
+                    onClickDelete = onClickDeleteRule,
+                    onClickEdit = onClickEditRule,
+                    onClickDuplicate = onClickDuplicateRule,
                     modifier = Modifier.weight(1f),
                 ) { onOpenMenu ->
                     IconButton(
@@ -147,6 +150,7 @@ private fun RuleTitleCardWithCallbacksPreview() {
                         onClickToggleAddRuleToFavourites = {},
                         isFavourite = false,
                         onClickEditRule = {},
+                        onClickDuplicateRule = {},
                         onClickDeleteRule = {}
                     )
                 },

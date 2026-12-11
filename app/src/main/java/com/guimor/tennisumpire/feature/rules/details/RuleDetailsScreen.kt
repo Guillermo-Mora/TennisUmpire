@@ -41,6 +41,7 @@ fun RuleDetailsScreen(
                         },
                         isFavourite = uiState.rule?.favourite,
                         onClickEditRule = { onEvent(RuleDetailsEvent.OnEditRule) },
+                        onClickDuplicateRule = { onEvent(RuleDetailsEvent.OnDuplicateRule) },
                         onClickDeleteRule = { onEvent(RuleDetailsEvent.OnDeleteRule) },
                     )
                 },

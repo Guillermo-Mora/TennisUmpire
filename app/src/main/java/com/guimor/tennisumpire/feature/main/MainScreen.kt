@@ -75,9 +75,11 @@ fun MainScreen(
     onNavigateToNewResult: () -> Unit,
     onNavigateToNewPlayer: () -> Unit,
     onNavigateToEditPlayer: (Int) -> Unit,
+    onNavigateToDuplicatePlayer: (Int) -> Unit,
     onNavigateToPlayerProfile: (Int) -> Unit,
     onNavigateToNewRule: () -> Unit,
     onNavigateToEditRule: (Int) -> Unit,
+    onNavigateToDuplicateRule: (Int) -> Unit,
     onNavigateToRuleDetails: (Int) -> Unit
 ) {
     val topLevelRoutes = setOf(
@@ -147,6 +149,7 @@ fun MainScreen(
                 scrollBehavior = playersScrollBehavior,
                 onNavigateBack = navigator::goBackAndGetNewRoute,
                 onNavigateToEditPlayer = onNavigateToEditPlayer,
+                onNavigateToDuplicatePlayer = onNavigateToDuplicatePlayer,
                 onNavigateToPlayerProfile = onNavigateToPlayerProfile
             )
         }
@@ -157,6 +160,7 @@ fun MainScreen(
                 scrollBehavior = rulesScrollBehavior,
                 onNavigateBack = navigator::goBackAndGetNewRoute,
                 onNavigateToEditRule = onNavigateToEditRule,
+                onNavigateToDuplicateRule = onNavigateToDuplicateRule,
                 onNavigateToRuleDetails = onNavigateToRuleDetails
             )
         }

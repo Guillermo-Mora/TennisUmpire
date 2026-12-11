@@ -39,10 +39,14 @@ class EditOrNewRuleViewModelTest {
         repository: FakeRuleRepository = FakeRuleRepository(),
         messageManager: UiMessageManager = UiMessageManager(),
         ruleUid: Int? = null,
+        duplicateFromUid: Int? = null,
+        duplicateNameFormat: String = "%1\$s (copy)",
     ) = EditOrNewRuleViewModel(
         ruleRepository = repository,
         uiMessageManager = messageManager,
         ruleUid = ruleUid,
+        duplicateFromUid = duplicateFromUid,
+        duplicateNameFormat = duplicateNameFormat,
     )
 
     @Test
@@ -786,6 +790,120 @@ class EditOrNewRuleViewModelTest {
             advanceUntilIdle()
 
             assertNull(repository.rules.single().setRules.tiebreakStartsOn)
+        }
+
+    @Test
+    fun `duplicate loads the source rule with a suffixed name and no favourite`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val globalSetRules = SetRulesBuilder()
+                .withGamesPerSet(4)
+                .withOnGameDeuce(RuleOnGameDeuce.GOLDEN_POINT)
+                .build()
+            val decidingSetRules = SetRulesBuilder()
+                .withGamesPerSet(4)
+                .withPointsPerTiebreak(10)
+                .withTiebreakDecider(RuleTiebreakDecider.GOLDEN_POINT)
+                .build()
+            val rule = RuleBuilder()
+                .withUid(9)
+                .withName("ATP Rule")
+                .withSetsQuantityType(RuleSetsQuantityType.FIXED_QUANTITY)
+                .withSetsQuantity(4)
+                .withSetRules(globalSetRules)
+                .withDecidingSetRules(decidingSetRules)
+                .withFavourite(true)
+                .build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+
+            val viewModel = createViewModel(repository = repository, duplicateFromUid = 9)
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertTrue(state.isDuplicate)
+            assertFalse(state.isEditing)
+            assertEquals("ATP Rule (copy)", state.ruleName.value)
+            assertEquals(RuleSetsQuantityType.FIXED_QUANTITY, state.ruleSetsQuantityType)
+            assertEquals(4, state.ruleSetsQuantity)
+            assertEquals(4, state.globalSetRules.gamesPerSet)
+            assertEquals(RuleOnGameDeuce.GOLDEN_POINT, state.globalSetRules.onGameDeuce)
+            assertTrue(state.areDecidingSetRulesDifferent)
+            assertEquals(10, state.decidingSetRules.pointsPerTiebreak)
+            assertEquals(RuleTiebreakDecider.GOLDEN_POINT, state.decidingSetRules.tiebreakDecider)
+            assertFalse(state.favourite)
+        }
+
+    @Test
+    fun `duplicating an already suffixed name appends another suffix`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(9).withName("ATP Rule (copy)").build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+
+            val viewModel = createViewModel(repository = repository, duplicateFromUid = 9)
+            advanceUntilIdle()
+
+            assertEquals("ATP Rule (copy) (copy)", viewModel.uiState.value.ruleName.value)
+        }
+
+    @Test
+    fun `saving a duplicate inserts a new rule and keeps the source unchanged`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(9).withName("ATP Rule").build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val messageManager = UiMessageManager()
+            val viewModel = createViewModel(
+                repository = repository,
+                messageManager = messageManager,
+                duplicateFromUid = 9,
+            )
+            val messages = UiMessageRecorder(messageManager, backgroundScope)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(2, repository.rules.size)
+            val copy = repository.rules.first { it.uid != 9 }
+            assertEquals("ATP Rule (copy)", copy.name)
+            assertFalse(copy.favourite)
+            assertEquals("ATP Rule", repository.rules.first { it.uid == 9 }.name)
+            assertEquals(R.string.rule_created, messages.messages.single().text.resourceId)
+            assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `an untouched duplicate navigates back without the dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(9).withName("ATP Rule").build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, duplicateFromUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `an edited duplicate opens the unsaved changes dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(9).withName("ATP Rule").build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, duplicateFromUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("ATP Rule copy"))
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertTrue(effects.effects.isEmpty())
         }
 
 }

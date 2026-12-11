@@ -4,6 +4,8 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType.BEST_OF
@@ -20,6 +22,7 @@ fun RuleBasicsSection(
     uiState: EditOrNewRuleUiState,
     onEvent: (RuleFormEvent) -> Unit,
     ruleNameRequester: BringIntoViewRequester,
+    ruleNameFocusRequester: FocusRequester,
 ) {
     val ruleSetsQuantityTypeOptions = listOf(
         SegmentedButtonOption(
@@ -39,7 +42,9 @@ fun RuleBasicsSection(
             label = stringResource(R.string.rule_name),
             placeholder = stringResource(R.string.rule_name_placeholder),
             required = true,
+            selectAllOnLoad = uiState.isDuplicate,
             modifier = Modifier
+                .focusRequester(ruleNameFocusRequester)
                 .bringIntoViewRequester(ruleNameRequester)
         )
         DefaultSpacer()

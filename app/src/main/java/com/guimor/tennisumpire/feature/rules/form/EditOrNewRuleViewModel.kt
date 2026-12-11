@@ -28,7 +28,9 @@ import kotlinx.coroutines.launch
 class EditOrNewRuleViewModel @AssistedInject constructor(
     private val ruleRepository: RuleRepository,
     private val uiMessageManager: UiMessageManager,
-    @Assisted private val ruleUid: Int? = null
+    @Assisted("ruleUid") private val ruleUid: Int? = null,
+    @Assisted("duplicateFromUid") private val duplicateFromUid: Int? = null,
+    @Assisted private val duplicateNameFormat: String,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(EditOrNewRuleUiState(isEditing = ruleUid != null))
     val uiState = _uiState.asStateFlow()
@@ -255,18 +257,26 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
     }
 
     init {
-        if (ruleUid == null) {
-            savedSnapshot = RuleFormSnapshot.from(_uiState.value)
+        when {
+            ruleUid != null -> loadRule(ruleUid, isDuplicate = false)
+            duplicateFromUid != null -> loadRule(duplicateFromUid, isDuplicate = true)
+            else -> savedSnapshot = RuleFormSnapshot.from(_uiState.value)
         }
-        ruleUid?.let { loadRule(it) }
     }
 
-    private fun loadRule(ruleUid: Int) {
+    private fun loadRule(ruleUid: Int, isDuplicate: Boolean) {
         viewModelScope.launch {
             val rule = ruleRepository.getRule(ruleUid)
             _uiState.update { state ->
                 state.copy(
-                    ruleName = FormFieldData(value = rule.name),
+                    isDuplicate = isDuplicate,
+                    ruleName = FormFieldData(
+                        value = if (isDuplicate) {
+                            String.format(duplicateNameFormat, rule.name)
+                        } else {
+                            rule.name
+                        }
+                    ),
                     ruleSetsQuantityType = rule.setsQuantityType,
                     ruleSetsQuantity = rule.setsQuantity,
                     globalSetRules = rule.setRules.toFormState(defaultPointsPerTiebreak = 7),
@@ -274,7 +284,7 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
                     decidingSetRules = rule.decidingSetRules
                         ?.toFormState(defaultPointsPerTiebreak = 10)
                         ?: SetRulesFormState.decidingDefaults(),
-                    favourite = rule.favourite
+                    favourite = if (isDuplicate) false else rule.favourite
                 )
             }
             savedSnapshot = RuleFormSnapshot.from(_uiState.value)
@@ -305,6 +315,10 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(ruleUid: Int?): EditOrNewRuleViewModel
+        fun create(
+            @Assisted("ruleUid") ruleUid: Int?,
+            @Assisted("duplicateFromUid") duplicateFromUid: Int?,
+            duplicateNameFormat: String,
+        ): EditOrNewRuleViewModel
     }
 }

@@ -15,6 +15,7 @@ fun RuleDetailsRoot(
     ruleUid: Int,
     onNavigateBack: () -> Unit,
     onNavigateToEditRule: (ruleUid: Int) -> Unit,
+    onNavigateToDuplicateRule: (ruleUid: Int) -> Unit,
     viewModel: RuleDetailsViewModel = hiltViewModel<
         RuleDetailsViewModel,
         RuleDetailsViewModel.Factory
@@ -29,6 +30,8 @@ fun RuleDetailsRoot(
                 RuleDetailsEffect.NavigateBack -> onNavigateBack()
                 is RuleDetailsEffect.NavigateToEditRule ->
                     onNavigateToEditRule(effect.ruleUid)
+                is RuleDetailsEffect.NavigateToDuplicateRule ->
+                    onNavigateToDuplicateRule(effect.ruleUid)
             }
         }
     }

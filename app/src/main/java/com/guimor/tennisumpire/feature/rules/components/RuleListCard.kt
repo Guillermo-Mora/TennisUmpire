@@ -35,6 +35,7 @@ fun RuleListCard(
     onClickToggleAddRuleToFavourites: () -> Unit,
     onClickDeleteRule: (() -> Unit)? = null,
     onClickEditRule: (() -> Unit)? = null,
+    onClickDuplicateRule: (() -> Unit)? = null,
     onClickRuleDetails: (() -> Unit)? = null
 ) {
     Row(
@@ -93,6 +94,7 @@ fun RuleListCard(
                 registryName = rule.name,
                 onClickDelete = { onClickDeleteRule?.invoke() },
                 onClickEdit = { onClickEditRule?.invoke() },
+                onClickDuplicate = { onClickDuplicateRule?.invoke() },
                 modifier = Modifier
                     .weight(1f),
                 details = CardMenuDetails(

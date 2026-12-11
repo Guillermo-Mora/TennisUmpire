@@ -56,6 +56,10 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 PlayerProfileEffect.NavigateToEditPlayer(playerUid = playerUid)
             )
 
+            PlayerProfileEvent.OnDuplicatePlayer -> uiEffects.send(
+                PlayerProfileEffect.NavigateToDuplicatePlayer(playerUid = playerUid)
+            )
+
             PlayerProfileEvent.OnBackPressed -> uiEffects.send(PlayerProfileEffect.NavigateBack)
         }
     }

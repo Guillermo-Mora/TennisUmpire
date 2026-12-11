@@ -32,6 +32,7 @@ fun RulesScreen(
     onEvent: (RulesEvent) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     onNavigateToEditRule: (ruleUid: Int) -> Unit,
+    onNavigateToDuplicateRule: (ruleUid: Int) -> Unit,
     onNavigateToRuleDetails: (ruleUid: Int) -> Unit,
 ) {
     val noRulesTitle = stringResource(R.string.no_rules_yet)
@@ -83,7 +84,8 @@ fun RulesScreen(
                     },
                     onClickRuleDetails = { onNavigateToRuleDetails(rule.uid) },
                     onClickDeleteRule = { onEvent(RulesEvent.OnDeleteRule(rule.uid)) },
-                    onClickEditRule = { onNavigateToEditRule(rule.uid) }
+                    onClickEditRule = { onNavigateToEditRule(rule.uid) },
+                    onClickDuplicateRule = { onNavigateToDuplicateRule(rule.uid) }
                 )
                 //Spacer so on the last registry you can access the actions button. Because
                 // the floating action button can cover it otherwise.
@@ -103,6 +105,7 @@ private fun RulesScreenPreview() {
         onEvent = {},
         scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
         onNavigateToEditRule = {},
+        onNavigateToDuplicateRule = {},
         onNavigateToRuleDetails = {},
     )
 }
@@ -117,6 +120,7 @@ private fun RulesScreenFilteredNoResultsPreview() {
         onEvent = {},
         scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
         onNavigateToEditRule = {},
+        onNavigateToDuplicateRule = {},
         onNavigateToRuleDetails = {},
     )
 }

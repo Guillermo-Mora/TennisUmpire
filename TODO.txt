@@ -67,9 +67,9 @@
 
 - El menú de 3 puntos de opciones debería de abrir un submenú flotante común horizontal con las opciones e iconos (Ver guía oficial de Material 3), el lugar del BottomSheet actual complejo que no aporta absolutamente nada. [Hecho]
 
-- Añadir opción en el menú de 3 puntos para poder duplicar normas y jugadores. Al pulsarlo, se navegará al create rellenando los datos del que hemos duplicado y con el nombre del registro vacío o con el original + (copy).
+- Añadir opción en el menú de 3 puntos para poder duplicar normas y jugadores. Al pulsarlo, se navegará al create rellenando los datos del que hemos duplicado y con el nombre del registro vacío o con el original + (copy). [Hecho]
 
-- Las normas que vienen por defecto está bien que se puedan editar/eliminar, pero debería de haber alguna forma de volver a obtenerlas por defecto tal cual venían, ya desea desde configuración, desde la propia screen o de otra forma.
+- Las normas que vienen por defecto está bien que se puedan editar/eliminar, pero debería de haber alguna forma de volver a obtenerlas por defecto tal cual venían, ya sea desde configuración, desde la propia screen o de otra forma.
 
 - Las acciones de eliminar/editar/crear/etc o solo las que verdaderamente considere que son necesarias, debería de aparecer en el snackbar con un botón de deshacer. Pero debería de aplicarlo según que tipo de acción creo yo.
 

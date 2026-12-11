@@ -21,7 +21,8 @@ fun RuleFormRootCreatePreview() {
             viewModel = viewModel {
                 EditOrNewRuleViewModel(
                     ruleRepository = FakeRuleRepository(),
-                    uiMessageManager = UiMessageManager()
+                    uiMessageManager = UiMessageManager(),
+                    duplicateNameFormat = "%1\$s (copy)",
                 )
             },
         )

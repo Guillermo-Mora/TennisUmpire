@@ -18,6 +18,7 @@ fun PlayersRoot(
     filters: PlayerFilters,
     onNavigateBack: () -> Unit,
     onNavigateToEditPlayer: (Int) -> Unit,
+    onNavigateToDuplicatePlayer: (Int) -> Unit,
     onNavigateToPlayerProfile: (Int) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     viewModel: PlayersViewModel = hiltViewModel(),
@@ -44,6 +45,7 @@ fun PlayersRoot(
         onEvent = viewModel::onEvent,
         scrollBehavior = scrollBehavior,
         onNavigateToEditPlayer = onNavigateToEditPlayer,
+        onNavigateToDuplicatePlayer = onNavigateToDuplicatePlayer,
         onNavigateToPlayerProfile = onNavigateToPlayerProfile,
     )
 }

@@ -13,9 +13,11 @@ fun MainRoot(
     onNavigateToNewResult: () -> Unit,
     onNavigateToNewPlayer: () -> Unit,
     onNavigateToEditPlayer: (Int) -> Unit,
+    onNavigateToDuplicatePlayer: (Int) -> Unit,
     onNavigateToPlayerProfile: (Int) -> Unit,
     onNavigateToNewRule: () -> Unit,
     onNavigateToEditRule: (Int) -> Unit,
+    onNavigateToDuplicateRule: (Int) -> Unit,
     onNavigateToRuleDetails: (Int) -> Unit,
 ) {
     MainScreen(
@@ -25,9 +27,11 @@ fun MainRoot(
         onNavigateToNewResult = onNavigateToNewResult,
         onNavigateToNewPlayer = onNavigateToNewPlayer,
         onNavigateToEditPlayer = onNavigateToEditPlayer,
+        onNavigateToDuplicatePlayer = onNavigateToDuplicatePlayer,
         onNavigateToPlayerProfile = onNavigateToPlayerProfile,
         onNavigateToNewRule = onNavigateToNewRule,
         onNavigateToEditRule = onNavigateToEditRule,
+        onNavigateToDuplicateRule = onNavigateToDuplicateRule,
         onNavigateToRuleDetails = onNavigateToRuleDetails,
     )
 }

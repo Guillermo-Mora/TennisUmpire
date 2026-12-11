@@ -90,12 +90,20 @@ fun NavigationRoot(
                         NavRoutesRoot.EditPlayer(playerUid)
                     )
                 },
+                onNavigateToDuplicatePlayer = { playerUid ->
+                    navigator.navigate(
+                        NavRoutesRoot.DuplicatePlayer(playerUid)
+                    )
+                },
                 onNavigateToPlayerProfile = { playerUid ->
                     navigator.navigate(NavRoutesRoot.PlayerProfile(playerUid))
                 },
                 onNavigateToNewRule = { navigator.navigate(NavRoutesRoot.NewRule) },
                 onNavigateToEditRule = { ruleUid ->
                     navigator.navigate(NavRoutesRoot.EditRule(ruleUid))
+                },
+                onNavigateToDuplicateRule = { ruleUid ->
+                    navigator.navigate(NavRoutesRoot.DuplicateRule(ruleUid))
                 },
                 onNavigateToRuleDetails = { ruleUid ->
                     navigator.navigate(NavRoutesRoot.RuleDetails(ruleUid))
@@ -129,6 +137,13 @@ fun NavigationRoot(
                 onNavigateBack = navigator::goBack,
             )
         }
+        entry<NavRoutesRoot.DuplicatePlayer> { navEntry ->
+            PlayerFormRoot(
+                playerUid = null,
+                duplicateFromUid = navEntry.playerUid,
+                onNavigateBack = navigator::goBack,
+            )
+        }
         entry<NavRoutesRoot.PlayerProfile> { navEntry ->
             PlayerProfileRoot(
                 playerUid = navEntry.playerUid,
@@ -136,6 +151,11 @@ fun NavigationRoot(
                 onNavigateToEditPlayer = { playerUid ->
                     navigator.navigate(
                         route = NavRoutesRoot.EditPlayer(playerUid = playerUid)
+                    )
+                },
+                onNavigateToDuplicatePlayer = { playerUid ->
+                    navigator.navigate(
+                        route = NavRoutesRoot.DuplicatePlayer(playerUid = playerUid)
                     )
                 }
             )
@@ -152,12 +172,22 @@ fun NavigationRoot(
                 onNavigateBack = navigator::goBack,
             )
         }
+        entry<NavRoutesRoot.DuplicateRule> { navEntry ->
+            RuleFormRoot(
+                ruleUid = null,
+                duplicateFromUid = navEntry.ruleUid,
+                onNavigateBack = navigator::goBack,
+            )
+        }
         entry<NavRoutesRoot.RuleDetails> { navEntry ->
             RuleDetailsRoot(
                 ruleUid = navEntry.ruleUid,
                 onNavigateBack = navigator::goBack,
                 onNavigateToEditRule = { ruleUid ->
                     navigator.navigate(NavRoutesRoot.EditRule(ruleUid))
+                },
+                onNavigateToDuplicateRule = { ruleUid ->
+                    navigator.navigate(NavRoutesRoot.DuplicateRule(ruleUid))
                 }
             )
         }

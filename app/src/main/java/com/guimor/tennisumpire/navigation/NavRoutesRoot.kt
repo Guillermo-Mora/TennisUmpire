@@ -35,6 +35,12 @@ sealed interface NavRoutesRoot {
         NavKey
 
     @Serializable
+    data class DuplicatePlayer(
+        val playerUid: Int
+    ) :
+        NavKey
+
+    @Serializable
     data class PlayerProfile(
         val playerUid: Int
     ) :
@@ -46,6 +52,12 @@ sealed interface NavRoutesRoot {
 
     @Serializable
     data class EditRule(
+        val ruleUid: Int,
+    ) :
+        NavKey
+
+    @Serializable
+    data class DuplicateRule(
         val ruleUid: Int,
     ) :
         NavKey

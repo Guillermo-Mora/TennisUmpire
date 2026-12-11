@@ -65,6 +65,8 @@ class EditOrNewPlayerViewModelTest {
         preferencesRepository: UserPreferencesRepository = preferencesRepository(),
         locale: Locale = Locale.US,
         playerUid: Int? = null,
+        duplicateFromUid: Int? = null,
+        duplicateNameFormat: String = "%1\$s (copy)",
     ) = EditOrNewPlayerViewModel(
         playerRepository = repository,
         photoStore = photoStore,
@@ -72,6 +74,8 @@ class EditOrNewPlayerViewModelTest {
         userPreferencesRepository = preferencesRepository,
         locale = locale,
         playerUid = playerUid,
+        duplicateFromUid = duplicateFromUid,
+        duplicateNameFormat = duplicateNameFormat,
     )
 
     @Test
@@ -668,5 +672,120 @@ class EditOrNewPlayerViewModelTest {
             assertTrue(photoStore.persistedPhotos.isEmpty())
             assertEquals(2, repository.players.size)
             assertEquals(listOf(PlayerFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `duplicate loads the player with a suffixed first name and no favourite`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val sourcePhoto = Uri.parse("content://test/source-photo")
+            val birthdate = LocalDate.of(1990, 1, 2)
+            val player = PlayerBuilder()
+                .withUid(9)
+                .withFirstName("Guillermo")
+                .withLastName("Mora")
+                .withBirthdate(birthdate)
+                .withHeight(1.8f)
+                .withWeight(75f)
+                .withCountry(Country.SPAIN)
+                .withGender(PlayerGender.MALE)
+                .withDominantHand(PlayerDominantHand.LEFT)
+                .withBackhand(PlayerBackhand.ONE_HANDED)
+                .withPhoto(sourcePhoto)
+                .withFavourite(true)
+                .build()
+            val repository = FakePlayerRepository(players = listOf(player))
+
+            val viewModel = createViewModel(repository = repository, duplicateFromUid = 9)
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertTrue(state.isDuplicate)
+            assertFalse(state.isEditing)
+            assertEquals("Guillermo (copy)", state.playerFirstName.value)
+            assertEquals("Mora", state.playerLastName.value)
+            assertEquals(birthdate, state.playerBirthdate.value)
+            assertEquals("1.8", state.playerHeight.value)
+            assertEquals("75", state.playerWeight.value)
+            assertEquals(Country.SPAIN, state.playerCountry)
+            assertEquals(PlayerGender.MALE, state.playerGender)
+            assertEquals(PlayerDominantHand.LEFT, state.playerDominantHand)
+            assertEquals(PlayerBackhand.ONE_HANDED, state.playerBackhand)
+            assertEquals(sourcePhoto, state.playerPhotoUri)
+            assertNull(state.oldPlayerEditPhotoUri)
+            assertFalse(state.favourite)
+        }
+
+    @Test
+    fun `saving a duplicate inserts a new player and keeps the source photo`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val sourcePhoto = Uri.parse("content://test/source-photo")
+            val player = PlayerBuilder()
+                .withUid(9)
+                .withFirstName("Guillermo")
+                .withLastName("Mora")
+                .withPhoto(sourcePhoto)
+                .build()
+            val repository = FakePlayerRepository(players = listOf(player))
+            val photoStore = FakePhotoStore()
+            val messageManager = UiMessageManager()
+            val viewModel = createViewModel(
+                repository = repository,
+                photoStore = photoStore,
+                messageManager = messageManager,
+                duplicateFromUid = 9,
+            )
+            val messages = UiMessageRecorder(messageManager, backgroundScope)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(2, repository.players.size)
+            val copy = repository.players.first { it.uid != 9 }
+            assertEquals("Guillermo (copy)", copy.firstName)
+            assertEquals("Mora", copy.lastName)
+            assertFalse(copy.favourite)
+            assertEquals(listOf(sourcePhoto), photoStore.persistedPhotos)
+            assertTrue(photoStore.deletedPhotos.isEmpty())
+            assertEquals(sourcePhoto, repository.players.first { it.uid == 9 }.photo)
+            assertEquals(sourcePhoto, copy.photo)
+            assertEquals(R.string.player_created, messages.messages.single().text.resourceId)
+            assertEquals(listOf(PlayerFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `an untouched duplicate navigates back without the dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val player = PlayerBuilder().withUid(9).build()
+            val repository = FakePlayerRepository(players = listOf(player))
+            val viewModel = createViewModel(repository = repository, duplicateFromUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(PlayerFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertEquals(listOf(PlayerFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `an edited duplicate opens the unsaved changes dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val player = PlayerBuilder().withUid(9).build()
+            val repository = FakePlayerRepository(players = listOf(player))
+            val viewModel = createViewModel(repository = repository, duplicateFromUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(PlayerFormEvent.LastNameChanged("Other"))
+            viewModel.onEvent(PlayerFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertTrue(effects.effects.isEmpty())
         }
 }

@@ -33,6 +33,7 @@ fun RulesRootPreview() {
                     )
                 },
                 onNavigateToEditRule = { _ -> },
+                onNavigateToDuplicateRule = { _ -> },
                 onNavigateToRuleDetails = { _ -> },
             )
         }

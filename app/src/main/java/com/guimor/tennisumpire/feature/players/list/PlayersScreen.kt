@@ -39,6 +39,7 @@ fun PlayersScreen(
     uiState: PlayersUiState,
     onEvent: (PlayersEvent) -> Unit,
     onNavigateToEditPlayer: (Int) -> Unit,
+    onNavigateToDuplicatePlayer: (Int) -> Unit,
     onNavigateToPlayerProfile: (Int) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
@@ -95,7 +96,8 @@ fun PlayersScreen(
                         onClickDeletePlayer = {
                             onEvent(PlayersEvent.OnDeletePlayer(playerUid = player.uid))
                         },
-                        onClickEditPlayer = { onNavigateToEditPlayer(player.uid) }
+                        onClickEditPlayer = { onNavigateToEditPlayer(player.uid) },
+                        onClickDuplicatePlayer = { onNavigateToDuplicatePlayer(player.uid) }
                     )
                     //Spacer so on the last registry you can access the actions button. Because
                     // the floating action button can cover it otherwise.
@@ -136,6 +138,7 @@ private fun PlayersScreenPreview() {
         uiState = PlayersUiState(),
         onEvent = {},
         onNavigateToEditPlayer = {},
+        onNavigateToDuplicatePlayer = {},
         onNavigateToPlayerProfile = {},
         scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
     )

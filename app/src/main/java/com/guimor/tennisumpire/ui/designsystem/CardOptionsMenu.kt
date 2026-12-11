@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
+import com.guimor.tennisumpire.ui.icons.content_copyIcon
 import com.guimor.tennisumpire.ui.icons.delete_foreverIcon
 import com.guimor.tennisumpire.ui.icons.editIcon
 
@@ -37,13 +38,14 @@ fun CardOptionsMenu(
     registryName: String,
     onClickDelete: () -> Unit,
     onClickEdit: () -> Unit,
+    onClickDuplicate: () -> Unit,
     modifier: Modifier = Modifier,
     details: CardMenuDetails? = null,
     button: @Composable (onOpenMenu: () -> Unit) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var showConfirmationDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = if (details != null) 3 else 2
+    val itemCount = if (details != null) 4 else 3
 
     Box(
         contentAlignment = Alignment.Center,
@@ -95,6 +97,23 @@ fun CardOptionsMenu(
                         leadingIcon = {
                             Icon(
                                 imageVector = editIcon,
+                                contentDescription = null
+                            )
+                        }
+                    )
+                    DropdownMenuItem(
+                        onClick = {
+                            expanded = false
+                            onClickDuplicate()
+                        },
+                        text = { Text(stringResource(R.string.duplicate)) },
+                        shape = MenuDefaults.itemShape(
+                            index = if (details != null) 2 else 1,
+                            count = itemCount
+                        ).shape,
+                        leadingIcon = {
+                            Icon(
+                                imageVector = content_copyIcon,
                                 contentDescription = null
                             )
                         }

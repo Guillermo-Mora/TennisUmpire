@@ -5,6 +5,7 @@ import com.guimor.tennisumpire.ui.form.FormFieldData
 
 data class EditOrNewRuleUiState(
     val isEditing: Boolean = false,
+    val isDuplicate: Boolean = false,
     val saveAttempt: Int = 0,
     val firstInvalidField: EditOrNewRuleRequestableFieldIDs? = null,
     //Rules

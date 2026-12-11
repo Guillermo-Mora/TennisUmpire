@@ -88,6 +88,7 @@ fun PlayerProfileScreen(
                             onEvent(PlayerProfileEvent.OnToggleFavourite)
                         },
                         onClickEditPlayer = { onEvent(PlayerProfileEvent.OnEditPlayer) },
+                        onClickDuplicatePlayer = { onEvent(PlayerProfileEvent.OnDuplicatePlayer) },
                         onClickDeletePlayer = { onEvent(PlayerProfileEvent.OnDeletePlayer) },
                     )
                 },

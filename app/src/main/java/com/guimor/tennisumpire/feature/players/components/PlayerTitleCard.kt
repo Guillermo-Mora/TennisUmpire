@@ -41,9 +41,11 @@ fun PlayerTitleCard(
     player: Player?,
     onClickToggleAddPlayerToFavourites: () -> Unit,
     onClickEditPlayer: (() -> Unit)? = null,
+    onClickDuplicatePlayer: (() -> Unit)? = null,
     onClickDeletePlayer: (() -> Unit)? = null,
 ) {
-    val hasEditOrDelete = onClickEditPlayer != null || onClickDeletePlayer != null
+    val hasMenu =
+        onClickEditPlayer != null && onClickDuplicatePlayer != null && onClickDeletePlayer != null
     val registryName = player?.let {
         stringResource(R.string.player_short_name, it.firstName.first().toString(), it.lastName)
     } ?: ""
@@ -141,7 +143,7 @@ fun PlayerTitleCard(
         Row(
             horizontalArrangement = Arrangement.End,
             modifier = Modifier
-                .weight(if (hasEditOrDelete) 2f else 1f)
+                .weight(if (hasMenu) 2f else 1f)
         ) {
             FavouriteButton(
                 favourite = player?.favourite == true,
@@ -149,11 +151,12 @@ fun PlayerTitleCard(
                 modifier = Modifier
                     .weight(1f)
             )
-            if (hasEditOrDelete) {
+            if (hasMenu) {
                 CardOptionsMenu(
                     registryName = registryName,
-                    onClickDelete = onClickDeletePlayer!!,
-                    onClickEdit = onClickEditPlayer!!,
+                    onClickDelete = onClickDeletePlayer,
+                    onClickEdit = onClickEditPlayer,
+                    onClickDuplicate = onClickDuplicatePlayer,
                     modifier = Modifier.weight(1f),
                 ) { onOpenMenu ->
                     IconButton(
@@ -258,6 +261,7 @@ fun PlayerTitleCardWithCallbacksPreview() {
                         ),
                         onClickToggleAddPlayerToFavourites = {},
                         onClickEditPlayer = {},
+                        onClickDuplicatePlayer = {},
                         onClickDeletePlayer = {}
                     )
                 }

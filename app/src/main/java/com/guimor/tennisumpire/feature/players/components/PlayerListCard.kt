@@ -56,6 +56,7 @@ fun PlayerListCard(
     onClickToggleAddPlayerToFavourites: () -> Unit,
     onClickDeletePlayer: (() -> Unit)? = null,
     onClickEditPlayer: (() -> Unit)? = null,
+    onClickDuplicatePlayer: (() -> Unit)? = null,
     onClickPlayerProfile: (() -> Unit)? = null
 ) {
     Row(
@@ -205,6 +206,7 @@ fun PlayerListCard(
                 registryName = "${player.firstName} ${player.lastName}",
                 onClickDelete = { onClickDeletePlayer?.invoke() },
                 onClickEdit = { onClickEditPlayer?.invoke() },
+                onClickDuplicate = { onClickDuplicatePlayer?.invoke() },
                 modifier = Modifier
                     .weight(1f),
                 details = CardMenuDetails(
