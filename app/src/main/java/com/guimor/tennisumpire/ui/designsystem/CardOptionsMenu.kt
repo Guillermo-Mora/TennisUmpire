@@ -68,7 +68,7 @@ fun CardOptionsMenu(
     var expanded by rememberSaveable { mutableStateOf(false) }
     // The confirmation is a pending action, so it cannot be remembered across process death.
     var pendingConfirmation by remember { mutableStateOf<CardMenuItem.Action?>(null) }
-    val sections = items.splitSections()
+    val flatActions = items.flatSections()
 
     Box(
         contentAlignment = Alignment.Center,
@@ -82,48 +82,56 @@ fun CardOptionsMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false }
             ) {
-                sections.forEachIndexed { sectionIndex, section ->
-                    if (sectionIndex > 0) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(MenuDefaults.HorizontalDividerPadding)
-                        )
-                    }
-                    DropdownMenuGroup(
-                        shapes = MenuDefaults.groupShape(
-                            index = 0,
-                            count = 1
-                        )
-                    ) {
-                        section.forEachIndexed { index, action ->
-                            DropdownMenuItem(
-                                onClick = {
-                                    expanded = false
-                                    if (action.confirmation != null) {
-                                        pendingConfirmation = action
+                DropdownMenuGroup(
+                    shapes = MenuDefaults.groupShape(
+                        index = 0,
+                        count = 1
+                    )
+                ) {
+                    flatActions.forEachIndexed { flatIndex, item ->
+                        when (item) {
+                            is FlatAction -> {
+                                DropdownMenuItem(
+                                    onClick = {
+                                        expanded = false
+                                        if (item.confirmation != null) {
+                                            pendingConfirmation = CardMenuItem.Action(
+                                                text = item.text,
+                                                icon = item.icon,
+                                                onClick = item.onClick,
+                                                isDestructive = item.isDestructive,
+                                                confirmation = item.confirmation,
+                                            )
+                                        } else {
+                                            item.onClick()
+                                        }
+                                    },
+                                    text = { Text(stringResource(item.text)) },
+                                    shape = MenuDefaults.itemShape(
+                                        index = flatIndex,
+                                        count = flatActions.size
+                                    ).shape,
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = item.icon,
+                                            contentDescription = null
+                                        )
+                                    },
+                                    colors = if (item.isDestructive) {
+                                        MenuDefaults.itemColors(
+                                            textColor = MaterialTheme.colorScheme.error,
+                                            leadingIconColor = MaterialTheme.colorScheme.error
+                                        )
                                     } else {
-                                        action.onClick()
+                                        MenuDefaults.itemColors()
                                     }
-                                },
-                                text = { Text(stringResource(action.text)) },
-                                shape = MenuDefaults.itemShape(
-                                    index = index,
-                                    count = section.size
-                                ).shape,
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = action.icon,
-                                        contentDescription = null
-                                    )
-                                },
-                                colors = if (action.isDestructive) {
-                                    MenuDefaults.itemColors(
-                                        textColor = MaterialTheme.colorScheme.error,
-                                        leadingIconColor = MaterialTheme.colorScheme.error
-                                    )
-                                } else {
-                                    MenuDefaults.itemColors()
-                                }
-                            )
+                                )
+                            }
+                            is FlatDivider -> {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(MenuDefaults.HorizontalDividerPadding)
+                                )
+                            }
                         }
                     }
                 }
@@ -138,22 +146,63 @@ fun CardOptionsMenu(
     }
 }
 
-private fun List<CardMenuItem>.splitSections(): List<List<CardMenuItem.Action>> {
-    val sections = mutableListOf<MutableList<CardMenuItem.Action>>()
-    val current = mutableListOf<CardMenuItem.Action>()
-    forEach { item ->
+private sealed interface FlatSectionItem {
+    val isDivider: Boolean
+}
+
+private data class FlatAction(
+    val text: Int,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
+    val isDestructive: Boolean,
+    val confirmation: CardMenuConfirmation?,
+    override val isDivider: Boolean = false
+) : FlatSectionItem
+
+private object FlatDivider : FlatSectionItem {
+    override val isDivider = true
+}
+
+private fun List<CardMenuItem>.flatSections(): List<FlatSectionItem> {
+    val result = mutableListOf<FlatSectionItem>()
+    val currentSection = mutableListOf<CardMenuItem.Action>()
+    for (item in this) {
         when (item) {
-            is CardMenuItem.Action -> current.add(item)
+            is CardMenuItem.Action -> currentSection.add(item)
             CardMenuItem.Divider -> {
-                if (current.isNotEmpty()) {
-                    sections.add(current.toMutableList())
-                    current.clear()
+                // Add all actions from the current section
+                currentSection.forEach { action ->
+                    result.add(FlatAction(
+                        text = action.text,
+                        icon = action.icon,
+                        onClick = action.onClick,
+                        isDestructive = action.isDestructive,
+                        confirmation = action.confirmation,
+                    ))
+                }
+                currentSection.clear()
+                // Add the divider if there were actions before it and more will follow
+                if (result.isNotEmpty()) {
+                    result.add(FlatDivider)
                 }
             }
         }
     }
-    if (current.isNotEmpty()) sections.add(current)
-    return sections
+    // Add remaining actions from the last section
+    currentSection.forEach { action ->
+        result.add(FlatAction(
+            text = action.text,
+            icon = action.icon,
+            onClick = action.onClick,
+            isDestructive = action.isDestructive,
+            confirmation = action.confirmation,
+        ))
+    }
+    // Remove trailing divider if present (shouldn't happen with current callers, but defensive)
+    if (result.lastOrNull() is FlatDivider) {
+        result.removeAt(result.lastIndex)
+    }
+    return result
 }
 
 @Composable
