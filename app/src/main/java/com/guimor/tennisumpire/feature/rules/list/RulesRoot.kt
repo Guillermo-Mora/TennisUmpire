@@ -1,7 +1,6 @@
 package com.guimor.tennisumpire.feature.rules.list
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -10,7 +9,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.guimor.tennisumpire.domain.model.rule.RuleFilters
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RulesRoot(
     searchQuery: String,
