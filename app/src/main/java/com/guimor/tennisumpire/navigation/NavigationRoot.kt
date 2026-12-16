@@ -65,7 +65,8 @@ fun NavigationRoot(
                     message = context.getString(
                         message.text.resourceId,
                         *message.text.args.toTypedArray()
-                    )
+                    ),
+                    withDismissAction = true
                 )
             )
         }

@@ -490,7 +490,6 @@
     //Accessibility descriptions
     <string name="content_description_settings">Settings</string>
     <string name="content_description_navigate_back">Navigate back</string>
-    <string name="content_description_close_message">Close message</string>
     <string name="content_description_select_date">Select date</string>
     <string name="content_description_search">Search</string>
     <string name="content_description_clear_search">Clear search</string>

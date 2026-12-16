@@ -488,7 +488,6 @@
     //Accessibility descriptions
     <string name="content_description_settings">Ajustes</string>
     <string name="content_description_navigate_back">Navegar atrás</string>
-    <string name="content_description_close_message">Cerrar mensaje</string>
     <string name="content_description_select_date">Seleccionar fecha</string>
     <string name="content_description_search">Buscar</string>
     <string name="content_description_clear_search">Borrar búsqueda</string>
