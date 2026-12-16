@@ -1,6 +1,5 @@
 package com.guimor.tennisumpire.data.local.player
 
-import android.database.sqlite.SQLiteConstraintException
 import androidx.paging.PagingSource
 import com.guimor.tennisumpire.domain.operationresult.MutationResult
 import com.guimor.tennisumpire.domain.operationresult.OperationError
@@ -17,12 +16,8 @@ class PlayerRepositoryImpl(
     override suspend fun insertPlayer(
         player: Player
     ): MutationResult {
-        return try {
-            playerDao.insertPlayer(player)
-            OperationResult.Success(Unit)
-        } catch (_: SQLiteConstraintException) {
-            OperationResult.Failure(OperationError.AlreadyExists)
-        }
+        playerDao.insertPlayer(player)
+        return OperationResult.Success(Unit)
     }
 
     override suspend fun getPlayer(
@@ -48,15 +43,24 @@ class PlayerRepositoryImpl(
     override suspend fun editPlayer(
         player: Player
     ): MutationResult {
-        return try {
-            playerDao.editPlayer(player)
-            OperationResult.Success(Unit)
-        } catch (_: SQLiteConstraintException) {
-            OperationResult.Failure(OperationError.AlreadyExists)
-        }
+        playerDao.editPlayer(player)
+        return OperationResult.Success(Unit)
     }
 
     override suspend fun toggleAddPlayerToFavourites(playerUid: Int) {
         playerDao.toggleAddPlayerToFavourites(playerUid)
+    }
+
+    override suspend fun existsPlayerWithName(
+        firstName: String,
+        lastName: String,
+        excludeUid: Int,
+    ): Boolean {
+        val trimmedFirstName = firstName.trim()
+        val trimmedLastName = lastName.trim()
+        return playerDao.getPlayerNames(excludeUid).any { name ->
+            name.firstName.trim().equals(trimmedFirstName, ignoreCase = true) &&
+                name.lastName.trim().equals(trimmedLastName, ignoreCase = true)
+        }
     }
 }

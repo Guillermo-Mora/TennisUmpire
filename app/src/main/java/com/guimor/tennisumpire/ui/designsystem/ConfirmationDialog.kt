@@ -127,3 +127,38 @@ fun UnsavedChangesDialog(
         }
     }
 }
+
+/**
+ * Asks the user to confirm saving a record whose name matches another stored record.
+ *
+ * Dismissing the dialog (outside tap or Android back) cancels the save and keeps the form
+ * editable. [confirmLabel] mirrors the form's bottom save button.
+ */
+@Composable
+fun DuplicateNameDialog(
+    title: String,
+    body: String,
+    confirmLabel: String,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    ConfirmationDialog(
+        onDismissRequest = onDismiss,
+        title = title,
+        body = body,
+        icon = null,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+            TextButton(onClick = onConfirm) {
+                Text(confirmLabel)
+            }
+        }
+    }
+}

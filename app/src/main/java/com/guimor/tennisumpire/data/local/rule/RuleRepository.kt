@@ -21,4 +21,10 @@ interface RuleRepository {
     suspend fun editRule(rule: Rule): MutationResult
     fun getRuleFlow(ruleUid: Int): Flow<Rule?>
     suspend fun toggleAddRulesToFavourites(ruleUid: Int)
+
+    /**
+     * Whether another rule already has [name], compared case-insensitively after trimming.
+     * [excludeUid] is left out (the edited rule's uid, or `0` when creating).
+     */
+    suspend fun existsRuleWithName(name: String, excludeUid: Int): Boolean
 }

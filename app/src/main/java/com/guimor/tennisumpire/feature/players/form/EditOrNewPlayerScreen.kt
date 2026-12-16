@@ -55,6 +55,7 @@ import com.guimor.tennisumpire.domain.model.preferences.Height
 import com.guimor.tennisumpire.domain.model.preferences.Weight
 import com.guimor.tennisumpire.feature.players.components.attributeIcon
 import com.guimor.tennisumpire.ui.designsystem.AddPhotoAlertDialog
+import com.guimor.tennisumpire.ui.designsystem.DuplicateNameDialog
 import com.guimor.tennisumpire.ui.designsystem.FormDateField
 import com.guimor.tennisumpire.ui.designsystem.FormDropDownMenuWithSearch
 import com.guimor.tennisumpire.ui.designsystem.FormSingleChoiceSegmentedButtonRow
@@ -89,6 +90,9 @@ fun EditOrNewPlayerScreen(
     val firstNameRequester = remember { BringIntoViewRequester() }
     val firstNameFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val saveButtonLabel = stringResource(
+        if (uiState.isEditing) R.string.save_changes else R.string.create_player
+    )
     var duplicateNameFocused by rememberSaveable { mutableStateOf(false) }
     val lastNameRequester = remember { BringIntoViewRequester() }
     val heightRequester = remember { BringIntoViewRequester() }
@@ -358,13 +362,10 @@ fun EditOrNewPlayerScreen(
             )
             BigSpacer()
             Button(
-                onClick = { onEvent(PlayerFormEvent.OnSave) }
+                onClick = { onEvent(PlayerFormEvent.OnSave) },
+                enabled = !uiState.isSaving
             ) {
-                Text(
-                    stringResource(
-                        if (uiState.isEditing) R.string.save_changes else R.string.create_player
-                    )
-                )
+                Text(saveButtonLabel)
             }
             DefaultSpacer()
         }
@@ -373,6 +374,18 @@ fun EditOrNewPlayerScreen(
         UnsavedChangesDialog(
             onDismissRequest = { onEvent(PlayerFormEvent.OnUnsavedChangesDialogDismissed) },
             onDiscard = { onEvent(PlayerFormEvent.OnDiscardChanges) },
+        )
+    }
+    if (uiState.showDuplicateNameDialog) {
+        DuplicateNameDialog(
+            title = stringResource(R.string.duplicate_name_title),
+            body = stringResource(
+                R.string.duplicate_player_name_body,
+                "${uiState.playerFirstName.value} ${uiState.playerLastName.value}"
+            ),
+            confirmLabel = saveButtonLabel,
+            onDismiss = { onEvent(PlayerFormEvent.OnDuplicateNameDialogDismissed) },
+            onConfirm = { onEvent(PlayerFormEvent.OnDuplicateNameDialogConfirmed) },
         )
     }
 }

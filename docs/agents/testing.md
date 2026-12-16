@@ -25,8 +25,8 @@ a coverage target; do not add coverage thresholds.
 - L2 ViewModel behaviour: initial state, every event, save success / first invalid field /
   repository failure, messages, one-shot effects.
 - Data (L3) and Compose screen (L4) coverage is still a follow-up. Existing instrumented tests
-  are `MigrationTest` and `MainSearchFieldTest`; `RuleDaoInsertRulesTest` runs on the JVM via
-  Robolectric with an in-memory Room database.
+  are `MigrationTest` and `MainSearchFieldTest`; `RuleRepositoryInsertRulesTest` and the
+  repository duplicate-name tests run on the JVM via Robolectric with an in-memory Room database.
 - Use virtual time: `runTest(mainDispatcherRule.testDispatcher)`, launch collectors in
   `backgroundScope`, then `runCurrent()` / `advanceUntilIdle()` / `advanceTimeBy(...)`.
   Search debounce is `300ms`; form validation debounce is `1250ms` (`advanceTimeBy(1_250)`).

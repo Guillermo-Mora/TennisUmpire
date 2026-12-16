@@ -26,4 +26,6 @@ sealed interface PlayerFormEvent {
     data object OnBackPressed : PlayerFormEvent
     data object OnUnsavedChangesDialogDismissed : PlayerFormEvent
     data object OnDiscardChanges : PlayerFormEvent
+    data object OnDuplicateNameDialogDismissed : PlayerFormEvent
+    data object OnDuplicateNameDialogConfirmed : PlayerFormEvent
 }

@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.ui.designsystem.BigSpacer
 import com.guimor.tennisumpire.ui.designsystem.DefaultSpacer
+import com.guimor.tennisumpire.ui.designsystem.DuplicateNameDialog
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.designsystem.MainTopAppBar
 import com.guimor.tennisumpire.ui.designsystem.NavigateBackIconButton
@@ -50,6 +51,9 @@ fun EditOrNewRuleScreen(
     val ruleNameRequester = remember { BringIntoViewRequester() }
     val ruleNameFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val saveButtonLabel = stringResource(
+        if (uiState.isEditing) R.string.save_changes else R.string.rule_create
+    )
     var duplicateNameFocused by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(uiState.isDuplicate, uiState.ruleName.value) {
         if (uiState.isDuplicate && !duplicateNameFocused && uiState.ruleName.value.isNotEmpty()) {
@@ -126,13 +130,10 @@ fun EditOrNewRuleScreen(
                 )
                 BigSpacer()
                 Button(
-                    onClick = { onEvent(RuleFormEvent.OnSave) }
+                    onClick = { onEvent(RuleFormEvent.OnSave) },
+                    enabled = !uiState.isSaving
                 ) {
-                    Text(
-                        stringResource(
-                            if (uiState.isEditing) R.string.save_changes else R.string.rule_create
-                        )
-                    )
+                    Text(saveButtonLabel)
                 }
                 DefaultSpacer()
             }
@@ -142,6 +143,18 @@ fun EditOrNewRuleScreen(
         UnsavedChangesDialog(
             onDismissRequest = { onEvent(RuleFormEvent.OnUnsavedChangesDialogDismissed) },
             onDiscard = { onEvent(RuleFormEvent.OnDiscardChanges) },
+        )
+    }
+    if (uiState.showDuplicateNameDialog) {
+        DuplicateNameDialog(
+            title = stringResource(R.string.duplicate_name_title),
+            body = stringResource(
+                R.string.duplicate_rule_name_body,
+                uiState.ruleName.value
+            ),
+            confirmLabel = saveButtonLabel,
+            onDismiss = { onEvent(RuleFormEvent.OnDuplicateNameDialogDismissed) },
+            onConfirm = { onEvent(RuleFormEvent.OnDuplicateNameDialogConfirmed) },
         )
     }
 }

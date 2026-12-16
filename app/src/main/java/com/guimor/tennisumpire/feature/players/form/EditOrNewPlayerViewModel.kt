@@ -13,6 +13,7 @@ import com.guimor.tennisumpire.domain.model.measurement.MeasurementFormatter
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
 import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
+import com.guimor.tennisumpire.domain.operationresult.OperationError
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
 import com.guimor.tennisumpire.ui.form.FormFieldData
@@ -26,6 +27,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -72,6 +74,8 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
             PlayerFormEvent.OnBackPressed -> requestBack()
             PlayerFormEvent.OnUnsavedChangesDialogDismissed -> dismissUnsavedChangesDialog()
             PlayerFormEvent.OnDiscardChanges -> discardChanges()
+            PlayerFormEvent.OnDuplicateNameDialogDismissed -> dismissDuplicateNameDialog()
+            PlayerFormEvent.OnDuplicateNameDialogConfirmed -> confirmDuplicateName()
         }
     }
 
@@ -100,6 +104,7 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
         savedSnapshot?.let { it != PlayerFormSnapshot.from(uiState.value) } ?: false
 
     private fun save() {
+        if (uiState.value.isSaving) return
         var firstErrorFieldID: EditOrNewPlayerRequestableFieldIDs? = null
         if (validatePlayerFirstName() && firstErrorFieldID == null)
             firstErrorFieldID = EditOrNewPlayerRequestableFieldIDs.FIRST_NAME
@@ -117,69 +122,129 @@ class EditOrNewPlayerViewModel @AssistedInject constructor(
             )
         }
         if (firstErrorFieldID != null) return
-        savePlayer()
-    }
-
-    private fun savePlayer() {
+        _uiState.update { state -> state.copy(isSaving = true) }
         viewModelScope.launch {
-            val playerAbbreviatedName = "${
-                uiState.value.playerFirstName.value.first().uppercase()
-            }. ${uiState.value.playerLastName.value}"
-            val playerPhotoPersistedUri = uiState.value.playerPhotoUri
-                ?.let { playerPhotoUri ->
-                    when (val result = photoStore.persistPhoto(playerPhotoUri)) {
-                        is OperationResult.Failure -> {
-                            uiMessageManager.show(
-                                OperationMessages.error(
-                                    entityType = EntityType.PLAYER,
-                                    error = result.error,
-                                    name = playerAbbreviatedName
-                                )
-                            )
-                            return@launch
-                        }
-
-                        is OperationResult.Success -> result.value
-                    }
-                }
-            val isEditing = playerUid != null
-            val player = createPlayer(playerPhotoPersistedUri = playerPhotoPersistedUri)
-            val result = if (isEditing) {
-                playerRepository.editPlayer(player = player)
-            } else {
-                playerRepository.insertPlayer(player = player)
-            }
-            when (result) {
-                is OperationResult.Success -> {
-                    uiState.value.oldPlayerEditPhotoUri?.let { oldPlayerEditPhotoUri ->
-                        photoStore.deletePhoto(oldPlayerEditPhotoUri)
-                    }
-                    uiMessageManager.show(
-                        OperationMessages.success(
-                            entityType = EntityType.PLAYER,
-                            action = if (isEditing) OperationAction.UPDATED
-                            else OperationAction.CREATED,
-                            name = playerAbbreviatedName
+            try {
+                val hasDuplicateName = playerRepository.existsPlayerWithName(
+                    firstName = uiState.value.playerFirstName.value,
+                    lastName = uiState.value.playerLastName.value,
+                    excludeUid = playerUid ?: 0,
+                )
+                if (hasDuplicateName) {
+                    _uiState.update { state ->
+                        state.copy(
+                            isSaving = false,
+                            showDuplicateNameDialog = true
                         )
-                    )
-                    uiEffects.send(PlayerFormEffect.NavigateBack)
-                }
-
-                is OperationResult.Failure -> {
-                    playerPhotoPersistedUri?.let {
-                        photoStore.deletePhoto(it)
                     }
-                    uiMessageManager.show(
-                        OperationMessages.error(
-                            entityType = EntityType.PLAYER,
-                            error = result.error,
-                            name = playerAbbreviatedName
-                        )
-                    )
+                } else {
+                    persistPlayer()
                 }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                reportUnexpectedError(error)
             }
         }
     }
+
+    private fun dismissDuplicateNameDialog() {
+        _uiState.update { state -> state.copy(showDuplicateNameDialog = false) }
+    }
+
+    private fun confirmDuplicateName() {
+        if (uiState.value.isSaving) return
+        _uiState.update { state ->
+            state.copy(
+                showDuplicateNameDialog = false,
+                isSaving = true
+            )
+        }
+        viewModelScope.launch {
+            try {
+                persistPlayer()
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                reportUnexpectedError(error)
+            }
+        }
+    }
+
+    private suspend fun persistPlayer() {
+        val playerAbbreviatedName = playerAbbreviatedName()
+        val playerPhotoPersistedUri = uiState.value.playerPhotoUri
+            ?.let { playerPhotoUri ->
+                when (val result = photoStore.persistPhoto(playerPhotoUri)) {
+                    is OperationResult.Failure -> {
+                        _uiState.update { state -> state.copy(isSaving = false) }
+                        uiMessageManager.show(
+                            OperationMessages.error(
+                                entityType = EntityType.PLAYER,
+                                error = result.error,
+                                name = playerAbbreviatedName
+                            )
+                        )
+                        return
+                    }
+
+                    is OperationResult.Success -> result.value
+                }
+            }
+        val isEditing = playerUid != null
+        val player = createPlayer(playerPhotoPersistedUri = playerPhotoPersistedUri)
+        val result = if (isEditing) {
+            playerRepository.editPlayer(player = player)
+        } else {
+            playerRepository.insertPlayer(player = player)
+        }
+        when (result) {
+            is OperationResult.Success -> {
+                uiState.value.oldPlayerEditPhotoUri?.let { oldPlayerEditPhotoUri ->
+                    photoStore.deletePhoto(oldPlayerEditPhotoUri)
+                }
+                uiMessageManager.show(
+                    OperationMessages.success(
+                        entityType = EntityType.PLAYER,
+                        action = if (isEditing) OperationAction.UPDATED
+                        else OperationAction.CREATED,
+                        name = playerAbbreviatedName
+                    )
+                )
+                uiEffects.send(PlayerFormEffect.NavigateBack)
+            }
+
+            is OperationResult.Failure -> {
+                _uiState.update { state -> state.copy(isSaving = false) }
+                playerPhotoPersistedUri?.let {
+                    photoStore.deletePhoto(it)
+                }
+                uiMessageManager.show(
+                    OperationMessages.error(
+                        entityType = EntityType.PLAYER,
+                        error = result.error,
+                        name = playerAbbreviatedName
+                    )
+                )
+            }
+        }
+    }
+
+    private fun reportUnexpectedError(error: Exception) {
+        _uiState.update { state -> state.copy(isSaving = false) }
+        uiMessageManager.show(
+            OperationMessages.error(
+                entityType = EntityType.PLAYER,
+                error = OperationError.Unexpected(error),
+                name = playerAbbreviatedName()
+            )
+        )
+    }
+
+    private fun playerAbbreviatedName(): String =
+        "${
+            uiState.value.playerFirstName.value.first().uppercase()
+        }. ${uiState.value.playerLastName.value}"
 
     private fun setPlayerFirstName(newValue: String) {
         _uiState.update { state ->

@@ -16,4 +16,15 @@ interface PlayerRepository {
     suspend fun deletePlayer(playerUid: Int): MutationResult
     suspend fun editPlayer(player: Player): MutationResult
     suspend fun toggleAddPlayerToFavourites(playerUid: Int)
+
+    /**
+     * Whether another player already has [firstName] and [lastName]. Each field is compared
+     * case-insensitively after trimming, and [excludeUid] is left out (the edited player's uid,
+     * or `0` when creating).
+     */
+    suspend fun existsPlayerWithName(
+        firstName: String,
+        lastName: String,
+        excludeUid: Int,
+    ): Boolean
 }

@@ -20,4 +20,6 @@ sealed interface RuleFormEvent {
     data object OnBackPressed : RuleFormEvent
     data object OnUnsavedChangesDialogDismissed : RuleFormEvent
     data object OnDiscardChanges : RuleFormEvent
+    data object OnDuplicateNameDialogDismissed : RuleFormEvent
+    data object OnDuplicateNameDialogConfirmed : RuleFormEvent
 }

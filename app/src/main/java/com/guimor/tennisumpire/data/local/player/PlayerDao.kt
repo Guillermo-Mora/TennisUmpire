@@ -1,16 +1,29 @@
 package com.guimor.tennisumpire.data.local.player
 
 import androidx.paging.PagingSource
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
+data class PlayerName(
+    @ColumnInfo(name = "first_name") val firstName: String,
+    @ColumnInfo(name = "last_name") val lastName: String,
+)
+
 @Dao
 interface PlayerDao {
     @Query("SELECT * FROM player ORDER BY last_name ASC")
     fun getAllPlayers(): PagingSource<Int, Player>
+
+    /**
+     * Returns the name of every stored player except [excludeUid]. The duplicate-name check
+     * passes the edited player's uid, or `0` when creating (auto-generated uids start at 1).
+     */
+    @Query("SELECT first_name, last_name FROM player WHERE uid != :excludeUid")
+    suspend fun getPlayerNames(excludeUid: Int): List<PlayerName>
 
     @Insert
     suspend fun insertPlayer(player: Player)

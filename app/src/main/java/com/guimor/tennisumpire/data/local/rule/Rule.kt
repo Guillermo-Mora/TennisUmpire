@@ -14,7 +14,7 @@ import com.guimor.tennisumpire.domain.model.rule.RuleTiebreakDecider
 
 @Entity(
     indices = [
-        Index(value = ["name"], unique = true),
+        Index(value = ["name"]),
     ]
 )
 data class Rule (

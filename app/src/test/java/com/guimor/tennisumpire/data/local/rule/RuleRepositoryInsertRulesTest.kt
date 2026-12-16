@@ -15,9 +15,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
-class RuleDaoInsertRulesTest {
+class RuleRepositoryInsertRulesTest {
     private lateinit var database: AppDatabase
-    private lateinit var ruleDao: RuleDao
+    private lateinit var repository: RuleRepositoryImpl
 
     @Before
     fun setUp() {
@@ -28,7 +28,7 @@ class RuleDaoInsertRulesTest {
             .setDriver(AndroidSQLiteDriver())
             .allowMainThreadQueries()
             .build()
-        ruleDao = database.ruleDao()
+        repository = RuleRepositoryImpl(database.ruleDao())
     }
 
     @After
@@ -43,17 +43,17 @@ class RuleDaoInsertRulesTest {
             RuleBuilder().withUid(0).withName("Default B").build(),
         )
 
-        ruleDao.insertRules(batch)
-        ruleDao.insertRules(batch)
+        repository.insertRules(batch)
+        repository.insertRules(batch)
 
-        val stored = ruleDao.getAllRules().first()
+        val stored = repository.getAllRules().first()
 
         assertEquals(listOf("Default A", "Default B"), stored.map { it.name })
     }
 
     @Test
     fun `inserting a batch keeps an existing rule with the same name`() = runTest {
-        ruleDao.insertRule(
+        repository.insertRule(
             RuleBuilder()
                 .withUid(0)
                 .withName("Default A")
@@ -61,16 +61,16 @@ class RuleDaoInsertRulesTest {
                 .withFavourite(true)
                 .build()
         )
-        val storedBefore = ruleDao.getAllRules().first().single()
+        val storedBefore = repository.getAllRules().first().single()
 
-        ruleDao.insertRules(
+        repository.insertRules(
             listOf(
                 RuleBuilder().withUid(0).withName("Default A").withSetsQuantity(3).build(),
                 RuleBuilder().withUid(0).withName("Default B").build(),
             )
         )
 
-        val stored = ruleDao.getAllRules().first()
+        val stored = repository.getAllRules().first()
 
         assertEquals(2, stored.size)
         assertEquals(storedBefore, stored.first { it.name == "Default A" })

@@ -115,6 +115,20 @@ class FakePlayerRepository(
         return result
     }
 
+    override suspend fun existsPlayerWithName(
+        firstName: String,
+        lastName: String,
+        excludeUid: Int,
+    ): Boolean {
+        val trimmedFirstName = firstName.trim()
+        val trimmedLastName = lastName.trim()
+        return storedPlayers.value.any { player ->
+            player.uid != excludeUid &&
+                player.firstName.trim().equals(trimmedFirstName, ignoreCase = true) &&
+                player.lastName.trim().equals(trimmedLastName, ignoreCase = true)
+        }
+    }
+
     override suspend fun toggleAddPlayerToFavourites(playerUid: Int) {
         storedPlayers.update { players ->
             players.map { player ->

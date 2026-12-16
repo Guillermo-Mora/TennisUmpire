@@ -277,12 +277,10 @@
     <string name="player_created">Jugador %1$s creado</string>
     <string name="player_updated">Jugador %1$s actualizado</string>
     <string name="player_deleted">Jugador %1$s eliminado</string>
-    <string name="player_already_exists">El jugador %1$s ya existe</string>
     <string name="player_not_found">El jugador %1$s ya no existe</string>
     <string name="rule_created">Regla %1$s creada</string>
     <string name="rule_updated">Regla %1$s actualizada</string>
     <string name="rule_deleted">Regla %1$s eliminada</string>
-    <string name="rule_already_exists">La regla %1$s ya existe</string>
     <string name="rule_not_found">La regla %1$s ya no existe</string>
     <string name="unexpected_error">Algo salió mal</string>
     <string name="rules">Reglas</string>
@@ -311,6 +309,9 @@
     <string name="edit">Editar</string>
     <string name="duplicate">Duplicar</string>
     <string name="duplicate_name_format">%1$s (copia)</string>
+    <string name="duplicate_name_title">Nombre duplicado</string>
+    <string name="duplicate_player_name_body">Ya existe un jugador con el nombre «%1$s». ¿Quieres continuar de todos modos?</string>
+    <string name="duplicate_rule_name_body">Ya existe una regla con el nombre «%1$s». ¿Quieres continuar de todos modos?</string>
     <string name="ok">Aceptar</string>
     <string name="search">Buscar</string>
     <string name="search_placeholder">Buscar...</string>

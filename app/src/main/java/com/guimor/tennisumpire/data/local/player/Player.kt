@@ -3,7 +3,6 @@ package com.guimor.tennisumpire.data.local.player
 import android.net.Uri
 import androidx.room.ColumnInfo
 import androidx.room.Entity
-import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.guimor.tennisumpire.domain.model.Country
 import com.guimor.tennisumpire.domain.model.player.PlayerBackhand
@@ -11,11 +10,7 @@ import com.guimor.tennisumpire.domain.model.player.PlayerDominantHand
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
 import java.time.LocalDate
 
-@Entity(
-indices = [
-    Index(value = ["first_name", "last_name"], unique = true),
-    ]
-)
+@Entity
 data class Player (
     @PrimaryKey(autoGenerate = true) val uid: Int = 0,
     @ColumnInfo(name = "first_name") val firstName: String,

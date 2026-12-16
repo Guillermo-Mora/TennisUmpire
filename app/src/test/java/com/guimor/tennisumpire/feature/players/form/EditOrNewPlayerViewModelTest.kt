@@ -360,7 +360,7 @@ class EditOrNewPlayerViewModelTest {
             val messages = UiMessageRecorder(messageManager, backgroundScope)
             val effects = EffectRecorder(viewModel.effects, backgroundScope)
             runCurrent()
-            repository.failNextInsert(OperationError.AlreadyExists)
+            repository.failNextInsert(OperationError.Unexpected())
 
             viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
             viewModel.onEvent(PlayerFormEvent.LastNameChanged("García"))
@@ -371,8 +371,41 @@ class EditOrNewPlayerViewModelTest {
             assertEquals(2, repository.players.size)
             assertEquals(1, messages.messages.size)
             assertEquals(UiMessageType.ERROR, messages.messages.single().type)
-            assertEquals(R.string.player_already_exists, messages.messages.single().text.resourceId)
+            assertEquals(R.string.unexpected_error, messages.messages.single().text.resourceId)
+            assertFalse(viewModel.uiState.value.isSaving)
             assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `a failed save re-enables saving for a later attempt`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakePlayerRepository()
+            val messageManager = UiMessageManager()
+            val viewModel = createViewModel(
+                repository = repository,
+                messageManager = messageManager,
+            )
+            val messages = UiMessageRecorder(messageManager, backgroundScope)
+            runCurrent()
+            repository.failNextInsert(OperationError.Unexpected())
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
+            viewModel.onEvent(PlayerFormEvent.LastNameChanged("García"))
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.isSaving)
+            assertEquals(2, repository.players.size)
+
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(3, repository.players.size)
+            assertEquals(2, messages.messages.size)
+            assertEquals(UiMessageType.ERROR, messages.messages.first().type)
+            assertEquals(UiMessageType.SUCCESS, messages.messages.last().type)
         }
 
     @Test
@@ -787,5 +820,213 @@ class EditOrNewPlayerViewModelTest {
 
             assertTrue(viewModel.uiState.value.showUnsavedChangesDialog)
             assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `a duplicate player name opens the dialog and inserts nothing`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val existing = PlayerBuilder()
+                .withUid(1)
+                .withFirstName("Pablo")
+                .withLastName("Mora")
+                .build()
+            val repository = FakePlayerRepository(players = listOf(existing))
+            val messageManager = UiMessageManager()
+            val viewModel = createViewModel(
+                repository = repository,
+                messageManager = messageManager,
+            )
+            val messages = UiMessageRecorder(messageManager, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("pablo"))
+            viewModel.onEvent(PlayerFormEvent.LastNameChanged("MORA"))
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(1, repository.players.size)
+            assertTrue(viewModel.uiState.value.showDuplicateNameDialog)
+            assertFalse(viewModel.uiState.value.isSaving)
+            assertTrue(messages.messages.isEmpty())
+        }
+
+    @Test
+    fun `cancelling the duplicate dialog saves nothing and keeps editing`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val existing = PlayerBuilder()
+                .withUid(1)
+                .withFirstName("Pablo")
+                .withLastName("Mora")
+                .build()
+            val repository = FakePlayerRepository(players = listOf(existing))
+            val viewModel = createViewModel(repository = repository)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Pablo"))
+            viewModel.onEvent(PlayerFormEvent.LastNameChanged("Mora"))
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+            viewModel.onEvent(PlayerFormEvent.OnDuplicateNameDialogDismissed)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showDuplicateNameDialog)
+            assertFalse(viewModel.uiState.value.isSaving)
+            assertEquals(1, repository.players.size)
+            assertEquals("Pablo", viewModel.uiState.value.playerFirstName.value)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `confirming the duplicate dialog saves without re-checking and navigates back`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val existing = PlayerBuilder()
+                .withUid(1)
+                .withFirstName("Pablo")
+                .withLastName("Mora")
+                .build()
+            val repository = FakePlayerRepository(players = listOf(existing))
+            val messageManager = UiMessageManager()
+            val viewModel = createViewModel(
+                repository = repository,
+                messageManager = messageManager,
+            )
+            val messages = UiMessageRecorder(messageManager, backgroundScope)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Pablo"))
+            viewModel.onEvent(PlayerFormEvent.LastNameChanged("Mora"))
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+            viewModel.onEvent(PlayerFormEvent.OnDuplicateNameDialogConfirmed)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(2, repository.players.size)
+            assertEquals("Pablo", repository.players.last().firstName)
+            assertEquals("Mora", repository.players.last().lastName)
+            assertFalse(viewModel.uiState.value.showDuplicateNameDialog)
+            assertTrue(viewModel.uiState.value.isSaving)
+            assertEquals(UiMessageType.SUCCESS, messages.messages.single().type)
+            assertEquals(R.string.player_created, messages.messages.single().text.resourceId)
+            assertEquals(listOf(PlayerFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `editing a player excludes itself from the duplicate check`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val player = PlayerBuilder()
+                .withUid(9)
+                .withFirstName("Ned")
+                .withLastName("Kelly")
+                .build()
+            val repository = FakePlayerRepository(players = listOf(player))
+            val messageManager = UiMessageManager()
+            val viewModel = createViewModel(
+                repository = repository,
+                messageManager = messageManager,
+                playerUid = 9,
+            )
+            val messages = UiMessageRecorder(messageManager, backgroundScope)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(1, repository.players.size)
+            assertFalse(viewModel.uiState.value.showDuplicateNameDialog)
+            assertTrue(viewModel.uiState.value.isSaving)
+            assertEquals(UiMessageType.SUCCESS, messages.messages.single().type)
+            assertEquals(R.string.player_updated, messages.messages.single().text.resourceId)
+            assertEquals(listOf(PlayerFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `new player name matches existing names case insensitively`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val existing = PlayerBuilder()
+                .withUid(1)
+                .withFirstName("Pablo")
+                .withLastName("Mora")
+                .build()
+            val repository = FakePlayerRepository(players = listOf(existing))
+            val viewModel = createViewModel(repository = repository)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("pablo"))
+            viewModel.onEvent(PlayerFormEvent.LastNameChanged("mora"))
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showDuplicateNameDialog)
+            assertEquals(1, repository.players.size)
+        }
+
+    @Test
+    fun `rapid double save creates one player and one navigation`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakePlayerRepository()
+            val messageManager = UiMessageManager()
+            val viewModel = createViewModel(
+                repository = repository,
+                messageManager = messageManager,
+            )
+            val messages = UiMessageRecorder(messageManager, backgroundScope)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Ana"))
+            viewModel.onEvent(PlayerFormEvent.LastNameChanged("García"))
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(3, repository.players.size)
+            assertEquals(1, messages.messages.size)
+            assertEquals(UiMessageType.SUCCESS, messages.messages.single().type)
+            assertEquals(listOf(PlayerFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `rapid double confirm creates one player`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val existing = PlayerBuilder()
+                .withUid(1)
+                .withFirstName("Pablo")
+                .withLastName("Mora")
+                .build()
+            val repository = FakePlayerRepository(players = listOf(existing))
+            val viewModel = createViewModel(repository = repository)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(PlayerFormEvent.FirstNameChanged("Pablo"))
+            viewModel.onEvent(PlayerFormEvent.LastNameChanged("Mora"))
+            viewModel.onEvent(PlayerFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+            viewModel.onEvent(PlayerFormEvent.OnDuplicateNameDialogConfirmed)
+            viewModel.onEvent(PlayerFormEvent.OnDuplicateNameDialogConfirmed)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(2, repository.players.size)
+            assertEquals(listOf(PlayerFormEffect.NavigateBack), effects.effects)
         }
 }

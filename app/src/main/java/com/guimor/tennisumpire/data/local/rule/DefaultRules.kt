@@ -12,8 +12,8 @@ import com.guimor.tennisumpire.domain.model.rule.RuleTiebreakDecider
  * then records that seeding happened.
  *
  * Keep `uid` at its default 0 so Room assigns it and the row can never collide with a
- * user-created rule. A default whose `name` already exists is skipped, so the name is the
- * identity that matters here.
+ * user-created rule. `RuleRepositoryImpl.insertRules` filters out defaults whose `name`
+ * already exists, so the name is the identity that matters here.
  */
 object DefaultRules {
     val all: List<Rule> = listOf(

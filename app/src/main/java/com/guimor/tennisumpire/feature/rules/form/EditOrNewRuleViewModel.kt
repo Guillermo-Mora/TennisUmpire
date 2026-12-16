@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.guimor.tennisumpire.data.local.rule.Rule
 import com.guimor.tennisumpire.data.local.rule.RuleRepository
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
+import com.guimor.tennisumpire.domain.operationresult.OperationError
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.domain.validation.ValidationError
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
@@ -19,6 +20,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -49,6 +51,8 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
             RuleFormEvent.OnBackPressed -> requestBack()
             RuleFormEvent.OnUnsavedChangesDialogDismissed -> dismissUnsavedChangesDialog()
             RuleFormEvent.OnDiscardChanges -> discardChanges()
+            RuleFormEvent.OnDuplicateNameDialogDismissed -> dismissDuplicateNameDialog()
+            RuleFormEvent.OnDuplicateNameDialogConfirmed -> confirmDuplicateName()
         }
     }
 
@@ -77,6 +81,7 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
         savedSnapshot?.let { it != RuleFormSnapshot.from(uiState.value) } ?: false
 
     private fun save() {
+        if (uiState.value.isSaving) return
         val firstErrorFieldID =
             if (validateRuleName()) EditOrNewRuleRequestableFieldIDs.RULE_NAME else null
         _uiState.update { state ->
@@ -85,7 +90,98 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
                 firstInvalidField = firstErrorFieldID
             )
         }
-        if (firstErrorFieldID == null) saveRule()
+        if (firstErrorFieldID != null) return
+        _uiState.update { state -> state.copy(isSaving = true) }
+        viewModelScope.launch {
+            try {
+                val hasDuplicateName = ruleRepository.existsRuleWithName(
+                    name = uiState.value.ruleName.value,
+                    excludeUid = ruleUid ?: 0,
+                )
+                if (hasDuplicateName) {
+                    _uiState.update { state ->
+                        state.copy(
+                            isSaving = false,
+                            showDuplicateNameDialog = true
+                        )
+                    }
+                } else {
+                    persistRule()
+                }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                reportUnexpectedError(error)
+            }
+        }
+    }
+
+    private fun dismissDuplicateNameDialog() {
+        _uiState.update { state -> state.copy(showDuplicateNameDialog = false) }
+    }
+
+    private fun confirmDuplicateName() {
+        if (uiState.value.isSaving) return
+        _uiState.update { state ->
+            state.copy(
+                showDuplicateNameDialog = false,
+                isSaving = true
+            )
+        }
+        viewModelScope.launch {
+            try {
+                persistRule()
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                reportUnexpectedError(error)
+            }
+        }
+    }
+
+    private suspend fun persistRule() {
+        val rule = buildRule()
+        val isEditing = ruleUid != null
+        val result =
+            if (isEditing)
+                ruleRepository.editRule(rule)
+            else
+                ruleRepository.insertRule(rule)
+        when (result) {
+            is OperationResult.Success -> {
+                uiMessageManager.show(
+                    OperationMessages.success(
+                        entityType = EntityType.RULE,
+                        action = if (isEditing) OperationAction.UPDATED
+                        else OperationAction.CREATED,
+                        name = rule.name
+                    )
+                )
+                uiEffects.send(RuleFormEffect.NavigateBack)
+            }
+
+            is OperationResult.Failure -> {
+                _uiState.update { state -> state.copy(isSaving = false) }
+                uiMessageManager.show(
+                    OperationMessages.error(
+                        entityType = EntityType.RULE,
+                        error = result.error,
+                        name = rule.name
+                    )
+                )
+            }
+        }
+    }
+
+    private fun reportUnexpectedError(error: Exception) {
+        _uiState.update { state -> state.copy(isSaving = false) }
+        uiMessageManager.show(
+            OperationMessages.error(
+                entityType = EntityType.RULE,
+                error = OperationError.Unexpected(error),
+                name = uiState.value.ruleName.value
+            )
+        )
     }
 
     private fun onSetRulesChange(event: RuleFormEvent.OnSetRulesChange) {
@@ -205,39 +301,6 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
             state.copy(
                 areDecidingSetRulesDifferent = boolean
             )
-        }
-    }
-
-    private fun saveRule() {
-        viewModelScope.launch {
-            val rule = buildRule()
-            val isEditing = ruleUid != null
-            val result =
-                if (isEditing)
-                    ruleRepository.editRule(rule)
-                else
-                    ruleRepository.insertRule(rule)
-            when (result) {
-                is OperationResult.Success -> {
-                    uiMessageManager.show(
-                        OperationMessages.success(
-                            entityType = EntityType.RULE,
-                            action = if (isEditing) OperationAction.UPDATED
-                            else OperationAction.CREATED,
-                            name = rule.name
-                        )
-                    )
-                    uiEffects.send(RuleFormEffect.NavigateBack)
-                }
-
-                is OperationResult.Failure -> uiMessageManager.show(
-                    OperationMessages.error(
-                        entityType = EntityType.RULE,
-                        error = result.error,
-                        name = rule.name
-                    )
-                )
-            }
         }
     }
 

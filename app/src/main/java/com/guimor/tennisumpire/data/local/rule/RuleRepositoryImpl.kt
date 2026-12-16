@@ -1,6 +1,5 @@
 package com.guimor.tennisumpire.data.local.rule
 
-import android.database.sqlite.SQLiteConstraintException
 import com.guimor.tennisumpire.domain.operationresult.MutationResult
 import com.guimor.tennisumpire.domain.operationresult.OperationError
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
@@ -16,23 +15,17 @@ class RuleRepositoryImpl(
     override suspend fun insertRule(
         rule: Rule
     ): MutationResult {
-        return try {
-            ruleDao.insertRule(rule)
-            OperationResult.Success(Unit)
-        } catch (_: SQLiteConstraintException) {
-            OperationResult.Failure(OperationError.AlreadyExists)
-        }
+        ruleDao.insertRule(rule)
+        return OperationResult.Success(Unit)
     }
 
     override suspend fun insertRules(
         rules: List<Rule>
     ): MutationResult {
-        return try {
-            ruleDao.insertRules(rules)
-            OperationResult.Success(Unit)
-        } catch (_: SQLiteConstraintException) {
-            OperationResult.Failure(OperationError.AlreadyExists)
-        }
+        val existingNames = ruleDao.getRuleNames(excludeUid = 0).toSet()
+        val newRules = rules.filterNot { rule -> rule.name in existingNames }
+        if (newRules.isNotEmpty()) ruleDao.insertRules(newRules)
+        return OperationResult.Success(Unit)
     }
 
     override suspend fun getRule(
@@ -54,12 +47,8 @@ class RuleRepositoryImpl(
     override suspend fun editRule(
         rule: Rule
     ): MutationResult {
-        return try {
-            ruleDao.editRule(rule)
-            OperationResult.Success(Unit)
-        } catch (_: SQLiteConstraintException) {
-            OperationResult.Failure(OperationError.AlreadyExists)
-        }
+        ruleDao.editRule(rule)
+        return OperationResult.Success(Unit)
     }
 
     override fun getRuleFlow(ruleUid: Int): Flow<Rule?> {
@@ -68,5 +57,11 @@ class RuleRepositoryImpl(
 
     override suspend fun toggleAddRulesToFavourites(ruleUid: Int) {
         ruleDao.toggleAddRuleToFavourites(ruleUid)
+    }
+
+    override suspend fun existsRuleWithName(name: String, excludeUid: Int): Boolean {
+        val trimmedName = name.trim()
+        return ruleDao.getRuleNames(excludeUid)
+            .any { other -> other.trim().equals(trimmedName, ignoreCase = true) }
     }
 }

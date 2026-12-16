@@ -51,16 +51,8 @@ class OperationMessagesTest {
         val name = "N. Larsson"
 
         assertEquals(
-            R.string.player_already_exists,
-            OperationMessages.error(EntityType.PLAYER, OperationError.AlreadyExists, name).text.resourceId
-        )
-        assertEquals(
             R.string.player_not_found,
             OperationMessages.error(EntityType.PLAYER, OperationError.NotFound, name).text.resourceId
-        )
-        assertEquals(
-            R.string.rule_already_exists,
-            OperationMessages.error(EntityType.RULE, OperationError.AlreadyExists, name).text.resourceId
         )
         assertEquals(
             R.string.rule_not_found,
@@ -68,7 +60,7 @@ class OperationMessagesTest {
         )
         assertEquals(
             listOf(name),
-            OperationMessages.error(EntityType.RULE, OperationError.AlreadyExists, name).text.args
+            OperationMessages.error(EntityType.RULE, OperationError.NotFound, name).text.args
         )
     }
 

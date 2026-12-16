@@ -20,12 +20,12 @@ class FakeRepositoriesTest {
     fun `player repository can simulate a persistence failure`() = runTest {
         val repository = FakePlayerRepository()
 
-        repository.failNextInsert(OperationError.AlreadyExists)
+        repository.failNextInsert(OperationError.Unexpected())
 
         val result = repository.insertPlayer(PlayerBuilder().build())
 
         assertTrue(result is OperationResult.Failure)
-        assertEquals(OperationError.AlreadyExists, (result as OperationResult.Failure).error)
+        assertEquals(OperationError.Unexpected(), (result as OperationResult.Failure).error)
         assertEquals(2, repository.players.size)
     }
 

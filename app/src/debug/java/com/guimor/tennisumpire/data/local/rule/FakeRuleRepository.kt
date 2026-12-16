@@ -72,7 +72,7 @@ class FakeRuleRepository(
     }
 
     /**
-     * Mirrors `RuleDao.insertRules`: one queued result for the whole batch (so
+     * Mirrors `RuleRepositoryImpl.insertRules`: one queued result for the whole batch (so
      * `failNextInsert` fails the batch), auto-generated uids for `uid == 0`, and rows whose
      * name already exists are skipped instead of overwriting.
      */
@@ -128,6 +128,14 @@ class FakeRuleRepository(
                 ?: rules.firstOrNull()
                 ?: demoRule()
         }
+
+    override suspend fun existsRuleWithName(name: String, excludeUid: Int): Boolean {
+        val trimmedName = name.trim()
+        return storedRules.value.any { rule ->
+            rule.uid != excludeUid &&
+                rule.name.trim().equals(trimmedName, ignoreCase = true)
+        }
+    }
 
     override suspend fun toggleAddRulesToFavourites(ruleUid: Int) {
         storedRules.update { rules ->

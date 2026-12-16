@@ -50,11 +50,6 @@ object OperationMessages {
         name: String
     ): UiMessage {
         val resourceId = when (error) {
-            OperationError.AlreadyExists -> when (entityType) {
-                EntityType.PLAYER -> R.string.player_already_exists
-                EntityType.RULE -> R.string.rule_already_exists
-            }
-
             OperationError.NotFound -> when (entityType) {
                 EntityType.PLAYER -> R.string.player_not_found
                 EntityType.RULE -> R.string.rule_not_found
@@ -65,9 +60,7 @@ object OperationMessages {
             is OperationError.Unexpected -> R.string.unexpected_error
         }
         val args = when (error) {
-            OperationError.AlreadyExists,
             OperationError.NotFound -> listOf(name)
-
             else -> emptyList()
         }
         return UiMessage(

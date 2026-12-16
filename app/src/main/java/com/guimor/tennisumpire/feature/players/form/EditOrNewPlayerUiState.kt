@@ -30,5 +30,7 @@ data class EditOrNewPlayerUiState(
     val playerBackhand: PlayerBackhand? = null,
     val playerPhotoUri: Uri? = null,
     val favourite: Boolean = false,
-    val showUnsavedChangesDialog: Boolean = false
+    val showUnsavedChangesDialog: Boolean = false,
+    val isSaving: Boolean = false,
+    val showDuplicateNameDialog: Boolean = false
 )

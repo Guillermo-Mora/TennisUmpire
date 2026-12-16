@@ -215,7 +215,7 @@ class EditOrNewRuleViewModelTest {
             val messages = UiMessageRecorder(messageManager, backgroundScope)
             val effects = EffectRecorder(viewModel.effects, backgroundScope)
             runCurrent()
-            repository.failNextInsert(OperationError.AlreadyExists)
+            repository.failNextInsert(OperationError.Unexpected())
 
             viewModel.onEvent(RuleFormEvent.RuleNameChanged("Fast four"))
             viewModel.onEvent(RuleFormEvent.OnSave)
@@ -225,8 +225,40 @@ class EditOrNewRuleViewModelTest {
             assertTrue(repository.rules.isEmpty())
             assertEquals(1, messages.messages.size)
             assertEquals(UiMessageType.ERROR, messages.messages.single().type)
-            assertEquals(R.string.rule_already_exists, messages.messages.single().text.resourceId)
+            assertEquals(R.string.unexpected_error, messages.messages.single().text.resourceId)
+            assertFalse(viewModel.uiState.value.isSaving)
             assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `a failed save re-enables saving for a later attempt`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakeRuleRepository()
+            val messageManager = UiMessageManager()
+            val viewModel = createViewModel(
+                repository = repository,
+                messageManager = messageManager,
+            )
+            val messages = UiMessageRecorder(messageManager, backgroundScope)
+            runCurrent()
+            repository.failNextInsert(OperationError.Unexpected())
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Fast four"))
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.isSaving)
+            assertTrue(repository.rules.isEmpty())
+
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(1, repository.rules.size)
+            assertEquals(2, messages.messages.size)
+            assertEquals(UiMessageType.ERROR, messages.messages.first().type)
+            assertEquals(UiMessageType.SUCCESS, messages.messages.last().type)
         }
 
     @Test
@@ -960,4 +992,180 @@ class EditOrNewRuleViewModelTest {
             assertTrue(effects.effects.isEmpty())
         }
 
+    @Test
+    fun `a duplicate rule name opens the dialog and inserts nothing`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val existing = RuleBuilder().withUid(1).withName("Club Match").build()
+            val repository = FakeRuleRepository(rules = listOf(existing))
+            val messageManager = UiMessageManager()
+            val viewModel = createViewModel(
+                repository = repository,
+                messageManager = messageManager,
+            )
+            val messages = UiMessageRecorder(messageManager, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("club match"))
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(1, repository.rules.size)
+            assertTrue(viewModel.uiState.value.showDuplicateNameDialog)
+            assertFalse(viewModel.uiState.value.isSaving)
+            assertTrue(messages.messages.isEmpty())
+        }
+
+    @Test
+    fun `cancelling the duplicate dialog saves nothing and keeps editing`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val existing = RuleBuilder().withUid(1).withName("Club Match").build()
+            val repository = FakeRuleRepository(rules = listOf(existing))
+            val viewModel = createViewModel(repository = repository)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Club Match"))
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+            viewModel.onEvent(RuleFormEvent.OnDuplicateNameDialogDismissed)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showDuplicateNameDialog)
+            assertFalse(viewModel.uiState.value.isSaving)
+            assertEquals(1, repository.rules.size)
+            assertEquals("Club Match", viewModel.uiState.value.ruleName.value)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `confirming the duplicate dialog saves without re-checking and navigates back`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val existing = RuleBuilder().withUid(1).withName("Club Match").build()
+            val repository = FakeRuleRepository(rules = listOf(existing))
+            val messageManager = UiMessageManager()
+            val viewModel = createViewModel(
+                repository = repository,
+                messageManager = messageManager,
+            )
+            val messages = UiMessageRecorder(messageManager, backgroundScope)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Club Match"))
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+            viewModel.onEvent(RuleFormEvent.OnDuplicateNameDialogConfirmed)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(2, repository.rules.size)
+            assertEquals("Club Match", repository.rules.last().name)
+            assertFalse(viewModel.uiState.value.showDuplicateNameDialog)
+            assertTrue(viewModel.uiState.value.isSaving)
+            assertEquals(UiMessageType.SUCCESS, messages.messages.single().type)
+            assertEquals(R.string.rule_created, messages.messages.single().text.resourceId)
+            assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `editing a rule excludes itself from the duplicate check`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(9).withName("My rule").build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val messageManager = UiMessageManager()
+            val viewModel = createViewModel(
+                repository = repository,
+                messageManager = messageManager,
+                ruleUid = 9,
+            )
+            val messages = UiMessageRecorder(messageManager, backgroundScope)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(1, repository.rules.size)
+            assertFalse(viewModel.uiState.value.showDuplicateNameDialog)
+            assertTrue(viewModel.uiState.value.isSaving)
+            assertEquals(UiMessageType.SUCCESS, messages.messages.single().type)
+            assertEquals(R.string.rule_updated, messages.messages.single().text.resourceId)
+            assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `new rule name matches existing names case insensitively`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val existing = RuleBuilder().withUid(1).withName("Club Match").build()
+            val repository = FakeRuleRepository(rules = listOf(existing))
+            val viewModel = createViewModel(repository = repository)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("CLUB MATCH"))
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showDuplicateNameDialog)
+            assertEquals(1, repository.rules.size)
+        }
+
+    @Test
+    fun `rapid double save creates one rule and one navigation`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakeRuleRepository()
+            val messageManager = UiMessageManager()
+            val viewModel = createViewModel(
+                repository = repository,
+                messageManager = messageManager,
+            )
+            val messages = UiMessageRecorder(messageManager, backgroundScope)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Fast four"))
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(1, repository.rules.size)
+            assertEquals(1, messages.messages.size)
+            assertEquals(UiMessageType.SUCCESS, messages.messages.single().type)
+            assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `rapid double confirm creates one rule`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val existing = RuleBuilder().withUid(1).withName("Club Match").build()
+            val repository = FakeRuleRepository(rules = listOf(existing))
+            val viewModel = createViewModel(repository = repository)
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+            advanceUntilIdle()
+            runCurrent()
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Club Match"))
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+            runCurrent()
+            viewModel.onEvent(RuleFormEvent.OnDuplicateNameDialogConfirmed)
+            viewModel.onEvent(RuleFormEvent.OnDuplicateNameDialogConfirmed)
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(2, repository.rules.size)
+            assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
+        }
 }

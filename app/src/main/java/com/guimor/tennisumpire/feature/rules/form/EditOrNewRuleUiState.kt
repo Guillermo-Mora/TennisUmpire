@@ -20,5 +20,7 @@ data class EditOrNewRuleUiState(
     val decidingSetRules: SetRulesFormState = SetRulesFormState.decidingDefaults(),
     //favourite
     val favourite: Boolean = false,
-    val showUnsavedChangesDialog: Boolean = false
+    val showUnsavedChangesDialog: Boolean = false,
+    val isSaving: Boolean = false,
+    val showDuplicateNameDialog: Boolean = false
 )

@@ -2,7 +2,6 @@ package com.guimor.tennisumpire.data.local.rule
 
 import androidx.room.Dao
 import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
@@ -17,12 +16,19 @@ interface RuleDao {
     suspend fun insertRule(rule: Rule)
 
     /**
-     * Inserts a batch atomically. Rows whose `name` already exists are skipped, so a repeated or
-     * partial seeding run never aborts the whole batch.
+     * Inserts a batch atomically. The caller decides which rows are new: seeding filters the
+     * batch against [getRuleNames] first, so a repeated or partial seeding run inserts nothing.
      */
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    @Insert
     @Transaction
     suspend fun insertRules(rules: List<Rule>)
+
+    /**
+     * Returns the names of every stored rule except [excludeUid]. Seeding passes `0` because
+     * auto-generated uids start at 1; the duplicate-name check passes the edited rule's uid.
+     */
+    @Query("SELECT name FROM rule WHERE uid != :excludeUid")
+    suspend fun getRuleNames(excludeUid: Int): List<String>
 
     @Query("SELECT * FROM rule WHERE uid = :ruleUid")
     suspend fun getRule(ruleUid: Int): Rule
