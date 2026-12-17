@@ -8,6 +8,7 @@ import com.guimor.tennisumpire.data.file.AppPhotoStore
 import com.guimor.tennisumpire.data.file.PhotoStore
 import com.guimor.tennisumpire.data.local.AppDatabase
 import com.guimor.tennisumpire.data.local.MIGRATION_1_2
+import com.guimor.tennisumpire.data.local.SoftDeleteManager
 import com.guimor.tennisumpire.data.local.player.PlayerDao
 import com.guimor.tennisumpire.data.local.player.PlayerRepository
 import com.guimor.tennisumpire.data.local.player.PlayerRepositoryImpl
@@ -69,6 +70,16 @@ object AppModule {
     @Singleton
     fun provideRuleRepository(ruleDao: RuleDao): RuleRepository =
         RuleRepositoryImpl(ruleDao = ruleDao)
+
+    @Provides
+    @Singleton
+    fun provideSoftDeleteManager(
+        playerRepository: PlayerRepository,
+        ruleRepository: RuleRepository,
+    ): SoftDeleteManager = SoftDeleteManager(
+        playerRepository = playerRepository,
+        ruleRepository = ruleRepository,
+    )
 
     @Provides
     @Singleton

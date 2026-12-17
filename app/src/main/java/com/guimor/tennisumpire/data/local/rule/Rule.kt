@@ -36,7 +36,8 @@ data class Rule (
     @Embedded(prefix = "deciding_set_") val decidingSetRules: SetRules? = null,
     @ColumnInfo val favourite: Boolean = false,
     //Persisted marker for the rules the app ships. It is never derived from the name.
-    @ColumnInfo(defaultValue = "0") val isSystem: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isSystem: Boolean = false,
+    @ColumnInfo(name = "is_deleted", defaultValue = "0") val isDeleted: Boolean = false
 )
 
 data class SetRules(

@@ -10,5 +10,6 @@ enum class UiMessageType {
 
 data class UiMessage(
     val text: UiText,
-    val type: UiMessageType
+    val type: UiMessageType,
+    val action: UiMessageAction? = null,
 )

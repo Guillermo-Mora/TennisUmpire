@@ -11,6 +11,8 @@ import com.guimor.tennisumpire.testing.fakes.FakePreferencesDataStore
 import com.guimor.tennisumpire.testing.recording.EffectRecorder
 import com.guimor.tennisumpire.testing.recording.UiMessageRecorder
 import com.guimor.tennisumpire.testing.rules.MainDispatcherRule
+import com.guimor.tennisumpire.ui.message.EntityType
+import com.guimor.tennisumpire.ui.message.UiMessageAction
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 import com.guimor.tennisumpire.ui.message.UiMessageType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,6 +22,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -141,9 +144,12 @@ class PlayerProfileViewModelTest {
             advanceUntilIdle()
             runCurrent()
 
-            assertEquals(UiMessageType.SUCCESS, messages.messages.single().type)
+            val message = messages.messages.single()
+            assertEquals(UiMessageType.SUCCESS, message.type)
+            assertEquals(UiMessageAction.UndoDelete(EntityType.PLAYER, player.uid), message.action)
             assertEquals(listOf(PlayerProfileEffect.NavigateBack), effects.effects)
             assertEquals(emptyList<Any>(), repository.players)
+            assertTrue(repository.allPlayers.single().isDeleted)
         }
 
     @Test

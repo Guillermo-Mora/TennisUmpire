@@ -43,7 +43,6 @@ fun RuleTitleCard(
 ) {
     val menuItems = ruleMenuItems(
         isSystem = isSystem,
-        registryName = ruleName ?: "",
         includeDetails = false,
         onClickDeleteRule = onClickDeleteRule,
         onClickEditRule = onClickEditRule,

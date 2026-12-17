@@ -2,48 +2,76 @@ package com.guimor.tennisumpire.ui.message
 
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.operationresult.OperationError
+import com.guimor.tennisumpire.domain.uimessage.UiText
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OperationMessagesTest {
     @Test
     fun `player success messages use the entity specific resource`() {
         val name = "N. Larsson"
+        val created = OperationMessages.success(EntityType.PLAYER, OperationAction.CREATED, name)
+        val updated = OperationMessages.success(EntityType.PLAYER, OperationAction.UPDATED, name)
 
-        assertEquals(
-            R.string.player_created,
-            OperationMessages.success(EntityType.PLAYER, OperationAction.CREATED, name).text.resourceId
-        )
-        assertEquals(
-            R.string.player_updated,
-            OperationMessages.success(EntityType.PLAYER, OperationAction.UPDATED, name).text.resourceId
-        )
-        assertEquals(
-            R.string.player_deleted,
-            OperationMessages.success(EntityType.PLAYER, OperationAction.DELETED, name).text.resourceId
-        )
-        assertEquals(
-            listOf(name),
-            OperationMessages.success(EntityType.PLAYER, OperationAction.CREATED, name).text.args
-        )
+        assertEquals(R.string.player_created, created.text.resourceId)
+        assertEquals(R.string.player_updated, updated.text.resourceId)
+        assertEquals(listOf(name), created.text.args)
+        assertNull(created.action)
+        assertNull(updated.action)
     }
 
     @Test
     fun `rule success messages use the entity specific resource`() {
         val name = "Best of three"
+        val created = OperationMessages.success(EntityType.RULE, OperationAction.CREATED, name)
+        val updated = OperationMessages.success(EntityType.RULE, OperationAction.UPDATED, name)
 
-        assertEquals(
-            R.string.rule_created,
-            OperationMessages.success(EntityType.RULE, OperationAction.CREATED, name).text.resourceId
+        assertEquals(R.string.rule_created, created.text.resourceId)
+        assertEquals(R.string.rule_updated, updated.text.resourceId)
+        assertNull(created.action)
+        assertNull(updated.action)
+    }
+
+    @Test
+    fun `player deleted message carries the undo delete action with the uid`() {
+        val name = "N. Larsson"
+
+        val message = OperationMessages.deleted(
+            entityType = EntityType.PLAYER,
+            name = name,
+            uid = 42
         )
+
+        assertEquals(UiMessageType.SUCCESS, message.type)
+        assertEquals(R.string.player_deleted, message.text.resourceId)
+        assertEquals(listOf(name), message.text.args)
         assertEquals(
-            R.string.rule_updated,
-            OperationMessages.success(EntityType.RULE, OperationAction.UPDATED, name).text.resourceId
+            UiMessageAction.UndoDelete(entityType = EntityType.PLAYER, uid = 42),
+            message.action
         )
+        assertEquals(UiText(R.string.undo), message.action?.label)
+    }
+
+    @Test
+    fun `rule deleted message carries the undo delete action with the uid`() {
+        val name = "Best of three"
+
+        val message = OperationMessages.deleted(
+            entityType = EntityType.RULE,
+            name = name,
+            uid = 7
+        )
+
+        assertEquals(UiMessageType.SUCCESS, message.type)
+        assertEquals(R.string.rule_deleted, message.text.resourceId)
+        assertEquals(listOf(name), message.text.args)
         assertEquals(
-            R.string.rule_deleted,
-            OperationMessages.success(EntityType.RULE, OperationAction.DELETED, name).text.resourceId
+            UiMessageAction.UndoDelete(entityType = EntityType.RULE, uid = 7),
+            message.action
         )
+        assertTrue(message.action is UiMessageAction.UndoDelete)
     }
 
     @Test

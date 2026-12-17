@@ -63,4 +63,13 @@ class RuleRepositoryDuplicateNameTest {
         assertTrue(repository.existsRuleWithName("My rule", excludeUid = 0))
         assertTrue(repository.existsRuleWithName("My rule", excludeUid = 2))
     }
+
+    @Test
+    fun `a soft-deleted rule is ignored by the check`() = runTest {
+        insertRule(uid = 1, name = "My rule")
+        repository.deleteRule(1)
+
+        assertFalse(repository.existsRuleWithName("my rule", excludeUid = 0))
+        assertFalse(repository.existsRuleWithName("My rule", excludeUid = 2))
+    }
 }

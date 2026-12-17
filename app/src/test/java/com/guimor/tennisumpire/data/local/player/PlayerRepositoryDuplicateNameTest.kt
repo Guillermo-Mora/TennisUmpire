@@ -76,4 +76,13 @@ class PlayerRepositoryDuplicateNameTest {
         assertTrue(repository.existsPlayerWithName("Ned", "Kelly", excludeUid = 0))
         assertTrue(repository.existsPlayerWithName("Ned", "Kelly", excludeUid = 2))
     }
+
+    @Test
+    fun `a soft-deleted player is ignored by the check`() = runTest {
+        insertPlayer(uid = 1, firstName = "Ned", lastName = "Kelly")
+        repository.deletePlayer(1)
+
+        assertFalse(repository.existsPlayerWithName("Ned", "Kelly", excludeUid = 0))
+        assertFalse(repository.existsPlayerWithName("Ned", "Kelly", excludeUid = 2))
+    }
 }

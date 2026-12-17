@@ -14,6 +14,8 @@ interface PlayerRepository {
     suspend fun getPlayer(playerUid: Int): Player
     fun getPlayerFlow(playerUid: Int): Flow<Player?>
     suspend fun deletePlayer(playerUid: Int): MutationResult
+    suspend fun restorePlayer(playerUid: Int): MutationResult
+    suspend fun purgeDeletedPlayers(): Int
     suspend fun editPlayer(player: Player): MutationResult
     suspend fun toggleAddPlayerToFavourites(playerUid: Int)
 

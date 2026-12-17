@@ -16,6 +16,8 @@ import com.guimor.tennisumpire.testing.builders.PlayerBuilder
 import com.guimor.tennisumpire.testing.recording.EffectRecorder
 import com.guimor.tennisumpire.testing.recording.UiMessageRecorder
 import com.guimor.tennisumpire.testing.rules.MainDispatcherRule
+import com.guimor.tennisumpire.ui.message.EntityType
+import com.guimor.tennisumpire.ui.message.UiMessageAction
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 import com.guimor.tennisumpire.ui.message.UiMessageType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -398,8 +400,11 @@ class PlayersViewModelTest {
             advanceUntilIdle()
             runCurrent()
 
-            assertEquals(UiMessageType.SUCCESS, messages.messages.single().type)
+            val message = messages.messages.single()
+            assertEquals(UiMessageType.SUCCESS, message.type)
+            assertEquals(UiMessageAction.UndoDelete(EntityType.PLAYER, player.uid), message.action)
             assertTrue(repository.players.isEmpty())
+            assertTrue(repository.allPlayers.single().isDeleted)
         }
 
     @Test

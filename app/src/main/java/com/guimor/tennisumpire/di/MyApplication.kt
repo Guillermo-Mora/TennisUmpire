@@ -1,7 +1,7 @@
 package com.guimor.tennisumpire.di
 
 import android.app.Application
-import com.guimor.tennisumpire.data.local.rule.DefaultRulesInitializer
+import com.guimor.tennisumpire.AppStartup
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -14,10 +14,10 @@ class MyApplication : Application() {
     lateinit var applicationScope: CoroutineScope
 
     @Inject
-    lateinit var defaultRulesInitializer: DefaultRulesInitializer
+    lateinit var appStartup: AppStartup
 
     override fun onCreate() {
         super.onCreate()
-        applicationScope.launch { defaultRulesInitializer.ensureDefaults() }
+        applicationScope.launch { appStartup.run() }
     }
 }

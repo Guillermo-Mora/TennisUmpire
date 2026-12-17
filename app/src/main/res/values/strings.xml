@@ -282,6 +282,8 @@
     <string name="rule_updated">Rule %1$s updated</string>
     <string name="rule_deleted">Rule %1$s deleted</string>
     <string name="rule_not_found">Rule %1$s no longer exists</string>
+    <string name="undo">Undo</string>
+    <string name="restore_failed">Couldn\'t restore the record</string>
     <string name="unexpected_error">Something went wrong</string>
     <string name="rules">Rules</string>
     <string name="new_rule">New rule</string>
@@ -473,9 +475,6 @@
     <string name="select_from_gallery">Select from gallery</string>
     <string name="take_a_photo">Take a photo</string>
     <string name="remove_current_photo">Remove current photo</string>
-    //Delete dialog
-    <string name="delete_confirmation_title">Permanently delete %1$s?</string>
-    <string name="delete_confirmation_body">If you press delete, it will be permanently deleted</string>
     //Unsaved changes dialog
     <string name="unsaved_changes_title">Unsaved changes</string>
     <string name="unsaved_changes_body">You have unsaved changes. If you leave now, they will be lost.</string>

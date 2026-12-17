@@ -6,6 +6,8 @@ import com.guimor.tennisumpire.testing.builders.RuleBuilder
 import com.guimor.tennisumpire.testing.recording.EffectRecorder
 import com.guimor.tennisumpire.testing.recording.UiMessageRecorder
 import com.guimor.tennisumpire.testing.rules.MainDispatcherRule
+import com.guimor.tennisumpire.ui.message.EntityType
+import com.guimor.tennisumpire.ui.message.UiMessageAction
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 import com.guimor.tennisumpire.ui.message.UiMessageType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -79,9 +81,12 @@ class RuleDetailsViewModelTest {
             advanceUntilIdle()
             runCurrent()
 
-            assertEquals(UiMessageType.SUCCESS, messages.messages.single().type)
+            val message = messages.messages.single()
+            assertEquals(UiMessageType.SUCCESS, message.type)
+            assertEquals(UiMessageAction.UndoDelete(EntityType.RULE, rule.uid), message.action)
             assertEquals(listOf(RuleDetailsEffect.NavigateBack), effects.effects)
             assertTrue(repository.rules.isEmpty())
+            assertTrue(repository.allRules.single().isDeleted)
         }
 
     @Test

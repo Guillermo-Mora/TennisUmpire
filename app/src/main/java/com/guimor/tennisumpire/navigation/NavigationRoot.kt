@@ -7,6 +7,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +31,7 @@ import com.guimor.tennisumpire.feature.onboarding.OnboardingRoot
 import com.guimor.tennisumpire.feature.players.profile.PlayerProfileRoot
 import com.guimor.tennisumpire.feature.rules.details.RuleDetailsRoot
 import com.guimor.tennisumpire.feature.settings.SettingsRoot
+import com.guimor.tennisumpire.ui.message.UiMessageAction
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collect
 
@@ -56,12 +58,23 @@ fun NavigationRoot(
         )
     }
     val uiMessageManager = appDependencies.uiMessageManager()
-    LaunchedEffect(uiMessageManager) {
+    val undoDeleteHandler = appDependencies.undoDeleteHandler()
+    LaunchedEffect(uiMessageManager, undoDeleteHandler) {
         uiMessageManager.messages.collect { message ->
-            snackbarHostState.showSnackbar(
+            val result = snackbarHostState.showSnackbar(
                 visuals = OperationSnackBarVisuals(
                     uiMessage = message,
-                    duration = SnackbarDuration.Short,
+                    duration = if (message.action != null) {
+                        SnackbarDuration.Long
+                    } else {
+                        SnackbarDuration.Short
+                    },
+                    actionLabel = message.action?.let { action ->
+                        context.getString(
+                            action.label.resourceId,
+                            *action.label.args.toTypedArray()
+                        )
+                    },
                     message = context.getString(
                         message.text.resourceId,
                         *message.text.args.toTypedArray()
@@ -69,6 +82,10 @@ fun NavigationRoot(
                     withDismissAction = true
                 )
             )
+            val action = message.action
+            if (result == SnackbarResult.ActionPerformed && action is UiMessageAction.UndoDelete) {
+                undoDeleteHandler.undo(action)
+            }
         }
     }
     val entryProvider = entryProvider {

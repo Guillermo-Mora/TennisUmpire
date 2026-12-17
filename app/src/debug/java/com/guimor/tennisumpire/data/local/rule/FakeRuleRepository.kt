@@ -1,7 +1,5 @@
 package com.guimor.tennisumpire.data.local.rule
 
-import androidx.paging.PagingSource
-import androidx.paging.PagingState
 import com.guimor.tennisumpire.domain.model.rule.RuleOnGameDeuce
 import com.guimor.tennisumpire.domain.model.rule.RuleSetDecider
 import com.guimor.tennisumpire.domain.model.rule.RuleSetType
@@ -12,7 +10,6 @@ import com.guimor.tennisumpire.domain.operationresult.OperationError
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
@@ -21,6 +18,8 @@ import kotlinx.coroutines.flow.update
  *
  * The no-argument constructor keeps the original preview behaviour: an empty rules list and a
  * demo rule for edit screens. Tests can inject rules, enqueue results and inject failures.
+ * All rows, including soft-deleted ones, are stored; [rules] exposes only active rows and
+ * [allRules] exposes everything.
  */
 class FakeRuleRepository(
     rules: List<Rule> = emptyList(),
@@ -29,8 +28,10 @@ class FakeRuleRepository(
     private val insertResults = ArrayDeque<MutationResult>()
     private val editResults = ArrayDeque<MutationResult>()
     private val deleteResults = ArrayDeque<MutationResult>()
+    private val restoreResults = ArrayDeque<MutationResult>()
 
-    val rules: List<Rule> get() = storedRules.value
+    val rules: List<Rule> get() = storedRules.value.filterNot { it.isDeleted }
+    val allRules: List<Rule> get() = storedRules.value
 
     fun enqueueInsertResult(result: MutationResult) {
         insertResults.addLast(result)
@@ -42,6 +43,10 @@ class FakeRuleRepository(
 
     fun enqueueDeleteResult(result: MutationResult) {
         deleteResults.addLast(result)
+    }
+
+    fun enqueueRestoreResult(result: MutationResult) {
+        restoreResults.addLast(result)
     }
 
     fun failNextInsert(error: OperationError = OperationError.Unexpected()) {
@@ -56,7 +61,12 @@ class FakeRuleRepository(
         enqueueDeleteResult(OperationResult.Failure(error))
     }
 
-    override fun getAllRules(): Flow<List<Rule>> = storedRules.asStateFlow()
+    fun failNextRestore(error: OperationError = OperationError.Unexpected()) {
+        enqueueRestoreResult(OperationResult.Failure(error))
+    }
+
+    override fun getAllRules(): Flow<List<Rule>> =
+        storedRules.map { rules -> rules.filterNot { it.isDeleted } }
 
     override suspend fun insertRule(rule: Rule): MutationResult {
         val result = insertResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
@@ -73,8 +83,9 @@ class FakeRuleRepository(
 
     /**
      * Mirrors `RuleRepositoryImpl.insertRules`: one queued result for the whole batch (so
-     * `failNextInsert` fails the batch), auto-generated uids for `uid == 0`, and rows whose
-     * name already exists are skipped instead of overwriting.
+     * `failNextInsert` fails the batch), auto-generated uids for `uid == 0`, active rows whose
+     * name already exists are skipped instead of overwriting, and soft-deleted names can be
+     * reused.
      */
     override suspend fun insertRules(rules: List<Rule>): MutationResult {
         val result = insertResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
@@ -82,7 +93,7 @@ class FakeRuleRepository(
             val stored = storedRules.value.toMutableList()
             var nextUid = (stored.maxOfOrNull { it.uid } ?: 0) + 1
             rules.forEach { rule ->
-                if (stored.none { it.name == rule.name }) {
+                if (stored.none { !it.isDeleted && it.name == rule.name }) {
                     stored += if (rule.uid == 0) {
                         rule.copy(uid = nextUid++)
                     } else {
@@ -103,9 +114,36 @@ class FakeRuleRepository(
     override suspend fun deleteRule(ruleUid: Int): MutationResult {
         val result = deleteResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
         if (result is OperationResult.Success) {
-            storedRules.value = storedRules.value.filterNot { it.uid == ruleUid }
+            storedRules.value = storedRules.value.map { rule ->
+                if (rule.uid == ruleUid && !rule.isDeleted) {
+                    rule.copy(isDeleted = true)
+                } else {
+                    rule
+                }
+            }
         }
         return result
+    }
+
+    override suspend fun restoreRule(ruleUid: Int): MutationResult {
+        val result = restoreResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
+        if (result is OperationResult.Success) {
+            storedRules.value = storedRules.value.map { rule ->
+                if (rule.uid == ruleUid && rule.isDeleted) {
+                    rule.copy(isDeleted = false)
+                } else {
+                    rule
+                }
+            }
+        }
+        return result
+    }
+
+    override suspend fun purgeDeletedRules(): Int {
+        val before = storedRules.value
+        val remaining = before.filterNot { it.isDeleted }
+        storedRules.value = remaining
+        return before.size - remaining.size
     }
 
     override suspend fun editRule(rule: Rule): MutationResult {
@@ -124,15 +162,14 @@ class FakeRuleRepository(
 
     override fun getRuleFlow(ruleUid: Int): Flow<Rule?> =
         storedRules.map { rules ->
-            rules.firstOrNull { it.uid == ruleUid }
-                ?: rules.firstOrNull()
-                ?: demoRule()
+            rules.firstOrNull { it.uid == ruleUid && !it.isDeleted }
         }
 
     override suspend fun existsRuleWithName(name: String, excludeUid: Int): Boolean {
         val trimmedName = name.trim()
         return storedRules.value.any { rule ->
-            rule.uid != excludeUid &&
+            !rule.isDeleted &&
+                rule.uid != excludeUid &&
                 rule.name.trim().equals(trimmedName, ignoreCase = true)
         }
     }

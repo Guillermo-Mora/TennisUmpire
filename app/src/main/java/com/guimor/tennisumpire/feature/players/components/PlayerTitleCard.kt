@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.data.local.player.Player
-import com.guimor.tennisumpire.ui.designsystem.CardMenuConfirmation
 import com.guimor.tennisumpire.ui.designsystem.CardMenuItem
 import com.guimor.tennisumpire.ui.designsystem.CardOptionsMenu
 import com.guimor.tennisumpire.ui.icons.content_copyIcon
@@ -49,9 +48,6 @@ fun PlayerTitleCard(
     onClickDuplicatePlayer: (() -> Unit)? = null,
     onClickDeletePlayer: (() -> Unit)? = null,
 ) {
-    val registryName = player?.let {
-        stringResource(R.string.player_short_name, it.firstName.first().toString(), it.lastName)
-    } ?: ""
     val menuItems = buildList<CardMenuItem> {
         if (onClickEditPlayer != null) {
             add(
@@ -79,12 +75,6 @@ fun PlayerTitleCard(
                     icon = delete_foreverIcon,
                     onClick = onClickDeletePlayer,
                     isDestructive = true,
-                    confirmation = CardMenuConfirmation(
-                        title = R.string.delete_confirmation_title,
-                        body = R.string.delete_confirmation_body,
-                        confirmText = R.string.delete,
-                        titleArgs = listOf(registryName)
-                    )
                 )
             )
         }

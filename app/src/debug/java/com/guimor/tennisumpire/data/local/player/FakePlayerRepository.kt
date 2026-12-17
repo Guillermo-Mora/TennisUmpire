@@ -20,6 +20,8 @@ import java.time.LocalDate
  *
  * The no-argument constructor keeps the original preview data. Tests can pass their own
  * [players], enqueue mutation results and inject failures without touching production code.
+ * All rows, including soft-deleted ones, are stored; [players] exposes only active rows and
+ * [allPlayers] exposes everything.
  */
 class FakePlayerRepository(
     players: List<Player> = defaultPlayers(),
@@ -28,8 +30,10 @@ class FakePlayerRepository(
     private val insertResults = ArrayDeque<MutationResult>()
     private val editResults = ArrayDeque<MutationResult>()
     private val deleteResults = ArrayDeque<MutationResult>()
+    private val restoreResults = ArrayDeque<MutationResult>()
 
-    val players: List<Player> get() = storedPlayers.value
+    val players: List<Player> get() = storedPlayers.value.filterNot { it.isDeleted }
+    val allPlayers: List<Player> get() = storedPlayers.value
 
     fun enqueueInsertResult(result: MutationResult) {
         insertResults.addLast(result)
@@ -41,6 +45,10 @@ class FakePlayerRepository(
 
     fun enqueueDeleteResult(result: MutationResult) {
         deleteResults.addLast(result)
+    }
+
+    fun enqueueRestoreResult(result: MutationResult) {
+        restoreResults.addLast(result)
     }
 
     fun failNextInsert(error: OperationError = OperationError.Unexpected()) {
@@ -55,8 +63,12 @@ class FakePlayerRepository(
         enqueueDeleteResult(OperationResult.Failure(error))
     }
 
+    fun failNextRestore(error: OperationError = OperationError.Unexpected()) {
+        enqueueRestoreResult(OperationResult.Failure(error))
+    }
+
     override fun getAllPlayers(): PagingSource<Int, Player> {
-        val snapshot = storedPlayers.value
+        val snapshot = players
         return object : PagingSource<Int, Player>() {
             override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Player> =
                 LoadResult.Page(
@@ -88,17 +100,42 @@ class FakePlayerRepository(
             ?: defaultPlayers().first()
 
     override fun getPlayerFlow(playerUid: Int): Flow<Player?> = storedPlayers.map { players ->
-        players.firstOrNull { it.uid == playerUid }
-            ?: players.firstOrNull()
-            ?: defaultPlayers().first()
+        players.firstOrNull { it.uid == playerUid && !it.isDeleted }
     }
 
     override suspend fun deletePlayer(playerUid: Int): MutationResult {
         val result = deleteResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
         if (result is OperationResult.Success) {
-            storedPlayers.value = storedPlayers.value.filterNot { it.uid == playerUid }
+            storedPlayers.value = storedPlayers.value.map { player ->
+                if (player.uid == playerUid && !player.isDeleted) {
+                    player.copy(isDeleted = true)
+                } else {
+                    player
+                }
+            }
         }
         return result
+    }
+
+    override suspend fun restorePlayer(playerUid: Int): MutationResult {
+        val result = restoreResults.removeFirstOrNull() ?: OperationResult.Success(Unit)
+        if (result is OperationResult.Success) {
+            storedPlayers.value = storedPlayers.value.map { player ->
+                if (player.uid == playerUid && player.isDeleted) {
+                    player.copy(isDeleted = false)
+                } else {
+                    player
+                }
+            }
+        }
+        return result
+    }
+
+    override suspend fun purgeDeletedPlayers(): Int {
+        val before = storedPlayers.value
+        val remaining = before.filterNot { it.isDeleted }
+        storedPlayers.value = remaining
+        return before.size - remaining.size
     }
 
     override suspend fun editPlayer(player: Player): MutationResult {
@@ -123,7 +160,8 @@ class FakePlayerRepository(
         val trimmedFirstName = firstName.trim()
         val trimmedLastName = lastName.trim()
         return storedPlayers.value.any { player ->
-            player.uid != excludeUid &&
+            !player.isDeleted &&
+                player.uid != excludeUid &&
                 player.firstName.trim().equals(trimmedFirstName, ignoreCase = true) &&
                 player.lastName.trim().equals(trimmedLastName, ignoreCase = true)
         }

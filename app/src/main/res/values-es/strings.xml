@@ -282,6 +282,8 @@
     <string name="rule_updated">Regla %1$s actualizada</string>
     <string name="rule_deleted">Regla %1$s eliminada</string>
     <string name="rule_not_found">La regla %1$s ya no existe</string>
+    <string name="undo">Deshacer</string>
+    <string name="restore_failed">No se pudo restaurar el registro</string>
     <string name="unexpected_error">Algo salió mal</string>
     <string name="rules">Reglas</string>
     <string name="new_rule">Nueva regla</string>
@@ -471,9 +473,6 @@
     <string name="select_from_gallery">Seleccionar de la galería</string>
     <string name="take_a_photo">Hacer una foto</string>
     <string name="remove_current_photo">Eliminar foto actual</string>
-    //Delete dialog
-    <string name="delete_confirmation_title">¿Eliminar %1$s permanentemente?</string>
-    <string name="delete_confirmation_body">Si pulsas eliminar, se eliminará permanentemente</string>
     //Unsaved changes dialog
     <string name="unsaved_changes_title">Cambios sin guardar</string>
     <string name="unsaved_changes_body">Tienes cambios sin guardar. Si sales ahora, se perderán.</string>

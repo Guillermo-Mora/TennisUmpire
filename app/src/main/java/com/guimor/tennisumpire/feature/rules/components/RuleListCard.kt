@@ -23,7 +23,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.data.local.rule.Rule
-import com.guimor.tennisumpire.ui.designsystem.CardMenuConfirmation
 import com.guimor.tennisumpire.ui.designsystem.CardMenuItem
 import com.guimor.tennisumpire.ui.designsystem.CardOptionsMenu
 import com.guimor.tennisumpire.ui.icons.articleIcon
@@ -46,7 +45,6 @@ fun RuleListCard(
 ) {
     val menuItems = ruleMenuItems(
         isSystem = rule.isSystem,
-        registryName = rule.name,
         includeDetails = true,
         onClickDeleteRule = onClickDeleteRule,
         onClickEditRule = onClickEditRule,
@@ -140,7 +138,6 @@ fun RuleListCard(
  */
 internal fun ruleMenuItems(
     isSystem: Boolean,
-    registryName: String,
     includeDetails: Boolean,
     onClickDeleteRule: (() -> Unit)?,
     onClickEditRule: (() -> Unit)?,
@@ -187,12 +184,6 @@ internal fun ruleMenuItems(
                         icon = delete_foreverIcon,
                         onClick = callback,
                         isDestructive = true,
-                        confirmation = CardMenuConfirmation(
-                            title = R.string.delete_confirmation_title,
-                            body = R.string.delete_confirmation_body,
-                            confirmText = R.string.delete,
-                            titleArgs = listOf(registryName)
-                        )
                     )
                 )
             }

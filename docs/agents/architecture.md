@@ -13,13 +13,21 @@ Read this before changing navigation, UI, package structure, or app startup.
 - `navigation/` — Navigation 3 state holder, `Navigator`, root routes, `startRouteFor`.
 - `ui/` — `designsystem/`, `form/`, `effects/`, `message/`, `theme/`, `icons/`.
 - `di/` — `AppModule`, `@ApplicationScope`, `AppDependenciesEntryPoint`, `MyApplication`.
+- Root package (`com.guimor.tennisumpire`) — `MainActivity`, `MyFileProvider`, `AppStartup`
+  (one-shot process-start work).
 
 ## Startup and preferences
+
+`MyApplication.onCreate` injects `AppStartup` and launches `AppStartup.run()` once per process in
+the `@ApplicationScope` `CoroutineScope`. `AppStartup.run()` clears `cacheDir/camera_cache` on
+`Dispatchers.IO`, purges soft-deleted players and rules through
+`SoftDeleteManager.purgeAll()`, then seeds the default rules through
+`DefaultRulesInitializer.ensureDefaults()`.
 
 `MainActivity` (AppCompatActivity, edge-to-edge, splash screen) injects
 `UserPreferencesRepository`, keeps the system splash until the app-scoped flow has a value, then
 composes `NavigationRoot` with `startRouteFor(preferences)` (`Main` if onboarding finished,
-`Onboarding` otherwise).
+`Onboarding` otherwise). It performs no launch work.
 
 `UserPreferencesRepository` owns the only `DataStore<Preferences>`:
 
@@ -94,11 +102,34 @@ fun FeatureScreen(
 the search field, filter sheet, and badge, then forwards them to the active Root, which sends
 `OnSearchQueryChange`/`OnFiltersChange`. Screens see them only inside the feature state.
 
+## Soft delete, undo, and messaging
+
+- Players and rules are soft-deleted: `is_deleted` is filtered out of every user-facing read
+  (lists, detail flows, name checks) while rows remain stored. `SoftDeleteManager` coordinates
+  restores and startup purge.
+- The four delete paths (`PlayersViewModel`, `RulesViewModel`, `PlayerProfileViewModel`,
+  `RuleDetailsViewModel`) publish `OperationMessages.deleted(entityType, name, uid)` on success.
+  That message carries `UiMessageAction.UndoDelete(entityType, uid)`, whose `label` is the
+  localized `UiText` for `R.string.undo`. Create/update messages via `OperationMessages.success`
+  carry no action.
+- `NavigationRoot` collects `UiMessageManager.messages` once. For each message it shows the
+  shared snackbar with `actionLabel` localized from `message.action.label`, `Long` duration when
+  an action exists and `Short` otherwise, and `withDismissAction = true`. On
+  `SnackbarResult.ActionPerformed`, an `UndoDelete` action is dispatched to the
+  `UndoDeleteHandler` resolved from `AppDependenciesEntryPoint`; dismissal and actionless
+  messages do nothing.
+- `UndoDeleteHandler` runs in the injected `@ApplicationScope` `CoroutineScope` rather than a
+  ViewModel scope, so undo still works after profile/details screens pop and their ViewModels
+  clear. It restores through `SoftDeleteManager` and publishes a generic
+  `R.string.restore_failed` error message (via `UiMessageManager.error`) when the restore
+  returns `Failure` or throws; `CancellationException` is rethrown.
+
 ## Strings, i18n, and messaging
 
 - User-facing copy lives in `app/src/main/res/values/strings.xml` and the Spanish translation
   `values-es/strings.xml`. Add to both; never hardcode copy in Composables.
 - Validation and operation messages use `UiText(resourceId, args)` so ViewModels stay
-  Context-free; `OperationMessages` centralizes entity/action/error strings.
+  Context-free; `OperationMessages` centralizes entity/action/error strings, and `UiMessage`
+  carries an optional `UiMessageAction` for snackbar actions such as undo.
 - Language is switched through `AppCompatDelegate.setApplicationLocales` (`AppLanguage`:
   system/en/es). There is no custom locale storage.

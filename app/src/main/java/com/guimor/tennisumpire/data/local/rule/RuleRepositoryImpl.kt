@@ -37,11 +37,25 @@ class RuleRepositoryImpl(
     override suspend fun deleteRule(
         ruleUid: Int
     ): MutationResult {
-        return if (ruleDao.deleteRule(ruleUid) >= 1) {
+        return if (ruleDao.softDeleteRule(ruleUid) >= 1) {
             OperationResult.Success(Unit)
         } else {
             OperationResult.Failure(OperationError.NotFound)
         }
+    }
+
+    override suspend fun restoreRule(
+        ruleUid: Int
+    ): MutationResult {
+        return if (ruleDao.restoreRule(ruleUid) >= 1) {
+            OperationResult.Success(Unit)
+        } else {
+            OperationResult.Failure(OperationError.NotFound)
+        }
+    }
+
+    override suspend fun purgeDeletedRules(): Int {
+        return ruleDao.purgeDeletedRules()
     }
 
     override suspend fun editRule(

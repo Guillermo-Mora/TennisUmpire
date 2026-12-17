@@ -45,7 +45,6 @@ import com.guimor.tennisumpire.ui.icons.femaleIcon
 import com.guimor.tennisumpire.ui.icons.fiber_manual_recordFilledIcon
 import com.guimor.tennisumpire.ui.icons.maleIcon
 import com.guimor.tennisumpire.ui.icons.more_vertIcon
-import com.guimor.tennisumpire.ui.designsystem.CardMenuConfirmation
 import com.guimor.tennisumpire.ui.designsystem.CardMenuItem
 import com.guimor.tennisumpire.ui.designsystem.CardOptionsMenu
 import com.guimor.tennisumpire.ui.icons.personFilledIcon
@@ -206,7 +205,6 @@ fun PlayerListCard(
                 modifier = Modifier
                     .weight(1f)
             )
-            val registryName = "${player.firstName} ${player.lastName}"
             val menuItems = buildList<CardMenuItem> {
                 if (onClickPlayerProfile != null) {
                     add(
@@ -242,13 +240,7 @@ fun PlayerListCard(
                             text = R.string.delete,
                             icon = delete_foreverIcon,
                             onClick = onClickDeletePlayer,
-                            isDestructive = true,
-                            confirmation = CardMenuConfirmation(
-                                title = R.string.delete_confirmation_title,
-                                body = R.string.delete_confirmation_body,
-                                confirmText = R.string.delete,
-                                titleArgs = listOf(registryName)
-                            )
+                            isDestructive = true
                         )
                     )
                 }

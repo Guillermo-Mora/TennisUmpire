@@ -33,11 +33,25 @@ class PlayerRepositoryImpl(
     override suspend fun deletePlayer(
         playerUid: Int
     ): MutationResult {
-        return if (playerDao.deletePlayer(playerUid) >= 1) {
+        return if (playerDao.softDeletePlayer(playerUid) >= 1) {
             OperationResult.Success(Unit)
         } else {
             OperationResult.Failure(OperationError.NotFound)
         }
+    }
+
+    override suspend fun restorePlayer(
+        playerUid: Int
+    ): MutationResult {
+        return if (playerDao.restorePlayer(playerUid) >= 1) {
+            OperationResult.Success(Unit)
+        } else {
+            OperationResult.Failure(OperationError.NotFound)
+        }
+    }
+
+    override suspend fun purgeDeletedPlayers(): Int {
+        return playerDao.purgeDeletedPlayers()
     }
 
     override suspend fun editPlayer(

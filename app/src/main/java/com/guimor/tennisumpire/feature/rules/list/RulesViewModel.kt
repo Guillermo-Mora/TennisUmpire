@@ -7,7 +7,6 @@ import com.guimor.tennisumpire.domain.model.rule.RuleFilters
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
 import com.guimor.tennisumpire.ui.message.EntityType
-import com.guimor.tennisumpire.ui.message.OperationAction
 import com.guimor.tennisumpire.ui.message.OperationMessages
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -65,10 +64,10 @@ class RulesViewModel @Inject constructor(
             val ruleName = ruleRepository.getRule(ruleUid).name
             when (val result = ruleRepository.deleteRule(ruleUid)) {
                 is OperationResult.Success -> uiMessageManager.show(
-                    OperationMessages.success(
+                    OperationMessages.deleted(
                         entityType = EntityType.RULE,
-                        action = OperationAction.DELETED,
-                        name = ruleName
+                        name = ruleName,
+                        uid = ruleUid
                     )
                 )
 

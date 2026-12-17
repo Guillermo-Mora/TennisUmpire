@@ -10,7 +10,6 @@ import com.guimor.tennisumpire.domain.model.preferences.Weight
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.ui.effects.UiEffectChannel
 import com.guimor.tennisumpire.ui.message.EntityType
-import com.guimor.tennisumpire.ui.message.OperationAction
 import com.guimor.tennisumpire.ui.message.OperationMessages
 import com.guimor.tennisumpire.ui.message.UiMessageManager
 import dagger.assisted.Assisted
@@ -78,10 +77,10 @@ class PlayerProfileViewModel @AssistedInject constructor(
             when (val result = playerRepository.deletePlayer(playerUid)) {
                 is OperationResult.Success -> {
                     uiMessageManager.show(
-                        OperationMessages.success(
+                        OperationMessages.deleted(
                             entityType = EntityType.PLAYER,
-                            action = OperationAction.DELETED,
-                            name = playerAbbreviatedName
+                            name = playerAbbreviatedName,
+                            uid = playerUid
                         )
                     )
                     uiEffects.send(PlayerProfileEffect.NavigateBack)

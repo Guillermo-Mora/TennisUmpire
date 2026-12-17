@@ -25,6 +25,7 @@ class PlayerBuilder {
     private var backhand: PlayerBackhand? = PlayerBackhand.TWO_HANDED
     private var photo: Uri? = null
     private var favourite: Boolean = false
+    private var isDeleted: Boolean = false
 
     fun withUid(value: Int) = apply { uid = value }
     fun withFirstName(value: String) = apply { firstName = value }
@@ -38,6 +39,7 @@ class PlayerBuilder {
     fun withBackhand(value: PlayerBackhand?) = apply { backhand = value }
     fun withPhoto(value: Uri?) = apply { photo = value }
     fun withFavourite(value: Boolean) = apply { favourite = value }
+    fun withIsDeleted(value: Boolean) = apply { isDeleted = value }
 
     fun build(): Player = Player(
         uid = uid,
@@ -52,5 +54,6 @@ class PlayerBuilder {
         backhand = backhand,
         photo = photo,
         favourite = favourite,
+        isDeleted = isDeleted,
     )
 }

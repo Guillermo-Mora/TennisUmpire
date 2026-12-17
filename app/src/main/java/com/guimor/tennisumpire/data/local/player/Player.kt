@@ -23,5 +23,6 @@ data class Player (
     @ColumnInfo(name = "dominant_hand") val dominantHand: PlayerDominantHand?,
     @ColumnInfo(name = "backhand") val backhand: PlayerBackhand?,
     @ColumnInfo(name = "photo") val photo: Uri?,
-    @ColumnInfo(name = "favourite") val favourite: Boolean = false
+    @ColumnInfo(name = "favourite") val favourite: Boolean = false,
+    @ColumnInfo(name = "is_deleted", defaultValue = "0") val isDeleted: Boolean = false
 )

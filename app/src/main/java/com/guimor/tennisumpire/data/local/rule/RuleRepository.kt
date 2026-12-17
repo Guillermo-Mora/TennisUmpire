@@ -18,6 +18,8 @@ interface RuleRepository {
 
     suspend fun getRule(ruleUid: Int): Rule
     suspend fun deleteRule(ruleUid: Int): MutationResult
+    suspend fun restoreRule(ruleUid: Int): MutationResult
+    suspend fun purgeDeletedRules(): Int
     suspend fun editRule(rule: Rule): MutationResult
     fun getRuleFlow(ruleUid: Int): Flow<Rule?>
     suspend fun toggleAddRulesToFavourites(ruleUid: Int)

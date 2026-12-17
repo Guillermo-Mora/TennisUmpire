@@ -11,8 +11,7 @@ enum class EntityType {
 
 enum class OperationAction {
     CREATED,
-    UPDATED,
-    DELETED
+    UPDATED
 }
 
 /**
@@ -29,18 +28,36 @@ object OperationMessages {
             EntityType.PLAYER -> when (action) {
                 OperationAction.CREATED -> R.string.player_created
                 OperationAction.UPDATED -> R.string.player_updated
-                OperationAction.DELETED -> R.string.player_deleted
             }
 
             EntityType.RULE -> when (action) {
                 OperationAction.CREATED -> R.string.rule_created
                 OperationAction.UPDATED -> R.string.rule_updated
-                OperationAction.DELETED -> R.string.rule_deleted
             }
         }
         return UiMessage(
             text = UiText(resourceId = resourceId, args = listOf(name)),
             type = UiMessageType.SUCCESS
+        )
+    }
+
+    /**
+     * Builds the success message shown after a soft delete along with the [UiMessageAction.UndoDelete]
+     * action that restores the record identified by [uid].
+     */
+    fun deleted(
+        entityType: EntityType,
+        name: String,
+        uid: Int
+    ): UiMessage {
+        val resourceId = when (entityType) {
+            EntityType.PLAYER -> R.string.player_deleted
+            EntityType.RULE -> R.string.rule_deleted
+        }
+        return UiMessage(
+            text = UiText(resourceId = resourceId, args = listOf(name)),
+            type = UiMessageType.SUCCESS,
+            action = UiMessageAction.UndoDelete(entityType = entityType, uid = uid)
         )
     }
 

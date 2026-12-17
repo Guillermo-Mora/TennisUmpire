@@ -26,7 +26,6 @@ class MainActivity : AppCompatActivity() {
         splashScreen.setKeepOnScreenCondition {
             userPreferencesRepository.preferences.value is UserPreferences.LoadingUserPreferences
         }
-        onAppLaunch(context = this)
         enableEdgeToEdge()
         setContent {
             val preferences by userPreferencesRepository.preferences
