@@ -1,0 +1,332 @@
+Optimization Score: 98.55%
+Obfuscation Score:  98.88%
+Shrinking Score:    98.88%
+
+{
+  "scores": {
+    "optimization": "98.55%",
+    "obfuscation": "98.88%",
+    "shrinking": "98.88%"
+  },
+  "globals": [],
+  "top_impact_rules": [
+    {
+      "id": 75,
+      "source": "-keepclassmembers public class * extends android.view.View {\n    void set*(***);\n    *** get*();\n}",
+      "origin": {
+        "file": "Android Gradle plugin 9.5.3 (extracted file: /run/media/guimor/guimor_SSD/Proyectos/TennisUmpire/app/build/intermediates/default_proguard_files/global/proguard-android-optimize.txt-9.5.3)",
+        "line": 34,
+        "maven_coordinate": null,
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "AGP defaults",
+      "impact": 585,
+      "impact_pct": "0.53%",
+      "classes": 0,
+      "fields": 0,
+      "methods": 585,
+      "example_classes": [],
+      "subsumed_by": []
+    },
+    {
+      "id": 73,
+      "source": "-keepclassmembers enum * {\n    public static **[] values();\n    public static ** valueOf(java.lang.String);\n}",
+      "origin": {
+        "file": "Android Gradle plugin 9.5.3 (extracted file: /run/media/guimor/guimor_SSD/Proyectos/TennisUmpire/app/build/intermediates/default_proguard_files/global/proguard-android-optimize.txt-9.5.3)",
+        "line": 45,
+        "maven_coordinate": null,
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "AGP defaults",
+      "impact": 274,
+      "impact_pct": "0.25%",
+      "classes": 0,
+      "fields": 0,
+      "methods": 274,
+      "example_classes": [],
+      "subsumed_by": []
+    },
+    {
+      "id": 55,
+      "source": "-keepclassmembernames,allowobfuscation,allowshrinking class androidx.core.view.WindowInsetsCompat$*Impl* {\n  <methods>;\n}",
+      "origin": {
+        "file": "/home/guimor/.gradle/caches/9.8.2/transforms/61caf84bc00e78d3fd764ce7eff6c45b/transformed/proguard.txt",
+        "line": 5,
+        "maven_coordinate": "androidx.core:core:1.19.1",
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "androidx.core:core:1.19.1",
+      "impact": 144,
+      "impact_pct": "0.13%",
+      "classes": 0,
+      "fields": 0,
+      "methods": 144,
+      "example_classes": [],
+      "subsumed_by": []
+    },
+    {
+      "id": 32,
+      "source": "-keep,allowobfuscation,allowshrinking class * extends androidx.compose.ui.node.ModifierNodeElement",
+      "origin": {
+        "file": "/home/guimor/.gradle/caches/9.8.2/transforms/eae15a7901f6bf9a0339b6f606698810/transformed/proguard.txt",
+        "line": 33,
+        "maven_coordinate": "androidx.compose.ui:ui-android:1.13.1",
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "androidx.compose.ui:ui-android:1.13.1",
+      "impact": 97,
+      "impact_pct": "0.09%",
+      "classes": 97,
+      "fields": 0,
+      "methods": 0,
+      "example_classes": [
+        "Landroidx/compose/animation/AnimatedContentTransitionScopeImpl$SizeModifierElement;",
+        "Landroidx/compose/animation/EnterExitTransitionElement;",
+        "Landroidx/compose/animation/SizeAnimationModifierElement;",
+        "Landroidx/compose/animation/VeilModifierElement;",
+        "Landroidx/compose/animation/ZIndexModifierElement;"
+      ],
+      "subsumed_by": []
+    },
+    {
+      "id": 72,
+      "source": "-keepclassmembers class kotlinx.coroutines.** {\n    volatile <fields>;\n}",
+      "origin": {
+        "file": "/home/guimor/.gradle/caches/9.8.2/transforms/36dc844ac7eab07520e6f12b62a4f105/transformed/shrink-rules/lib/META-INF/com.android.tools/r8/coroutines.pro",
+        "line": 6,
+        "maven_coordinate": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2",
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2",
+      "impact": 63,
+      "impact_pct": "0.06%",
+      "classes": 0,
+      "fields": 63,
+      "methods": 0,
+      "example_classes": [],
+      "subsumed_by": []
+    },
+    {
+      "id": 1,
+      "source": "-if @kotlinx.serialization.Serializable class **\n-keep, allowshrinking, allowoptimization, allowobfuscation, allowaccessmodification class <1>",
+      "origin": {
+        "file": "/home/guimor/.gradle/caches/9.8.2/transforms/f474ac2695b01c0109206313a20beea2/transformed/shrink-rules/lib/META-INF/com.android.tools/r8/kotlinx-serialization-r8.pro",
+        "line": 11,
+        "maven_coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
+      "impact": 43,
+      "impact_pct": "0.04%",
+      "classes": 43,
+      "fields": 0,
+      "methods": 0,
+      "example_classes": [
+        "Landroidx/navigation3/runtime/NavBackStack;",
+        "Landroidx/savedstate/serialization/serializers/BooleanArrayValue;",
+        "Landroidx/savedstate/serialization/serializers/BooleanValue;",
+        "Landroidx/savedstate/serialization/serializers/CharArrayValue;",
+        "Landroidx/savedstate/serialization/serializers/CharSequenceArrayValue;"
+      ],
+      "subsumed_by": []
+    },
+    {
+      "id": 3,
+      "source": "-if @kotlinx.serialization.Serializable class ** {\n    static **$* *;\n}\n-keepclassmembers class <2>$<3> {\n    kotlinx.serialization.KSerializer serializer(...);\n}",
+      "origin": {
+        "file": "/home/guimor/.gradle/caches/9.8.2/transforms/f474ac2695b01c0109206313a20beea2/transformed/shrink-rules/lib/META-INF/com.android.tools/r8/kotlinx-serialization-common.pro",
+        "line": 15,
+        "maven_coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
+      "impact": 42,
+      "impact_pct": "0.04%",
+      "classes": 0,
+      "fields": 0,
+      "methods": 42,
+      "example_classes": [],
+      "subsumed_by": []
+    },
+    {
+      "id": 84,
+      "source": "-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n    # For functions generating error messages\n    static java.lang.String exceptionMessage*(...);\n    java.lang.String exceptionMessage*(...);\n}",
+      "origin": {
+        "file": "/home/guimor/.gradle/caches/9.8.2/transforms/eae15a7901f6bf9a0339b6f606698810/transformed/proguard.txt",
+        "line": 38,
+        "maven_coordinate": "androidx.compose.ui:ui-android:1.13.1",
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "androidx.compose.ui:ui-android:1.13.1",
+      "impact": 35,
+      "impact_pct": "0.03%",
+      "classes": 0,
+      "fields": 0,
+      "methods": 35,
+      "example_classes": [],
+      "subsumed_by": []
+    },
+    {
+      "id": 82,
+      "source": "-keepclassmembers,allowobfuscation,allowshrinking class * {\n  @androidx.annotation.DoNotInline <methods>;\n  @androidx.annotation.DoNotInline <fields>;\n}",
+      "origin": {
+        "file": "/home/guimor/.gradle/caches/9.8.2/transforms/0524fd3bb3de14540506addcb79f0bf6/transformed/shrink-rules/lib/META-INF/proguard/androidx-annotations.pro",
+        "line": 16,
+        "maven_coordinate": "androidx.annotation:annotation-jvm:1.11.0",
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "androidx.annotation:annotation-jvm:1.11.0",
+      "impact": 34,
+      "impact_pct": "0.03%",
+      "classes": 0,
+      "fields": 0,
+      "methods": 34,
+      "example_classes": [],
+      "subsumed_by": []
+    },
+    {
+      "id": 58,
+      "source": "-keepclassmembers @kotlinx.serialization.Serializable class ** {\n    static ** Companion;\n }",
+      "origin": {
+        "file": "/home/guimor/.gradle/caches/9.8.2/transforms/f474ac2695b01c0109206313a20beea2/transformed/shrink-rules/lib/META-INF/com.android.tools/r8/kotlinx-serialization-common.pro",
+        "line": 3,
+        "maven_coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
+      "impact": 29,
+      "impact_pct": "0.03%",
+      "classes": 0,
+      "fields": 29,
+      "methods": 0,
+      "example_classes": [],
+      "subsumed_by": []
+    }
+  ],
+  "subsumed_rules": [
+    {
+      "id": 85,
+      "source": "-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n}",
+      "origin": {
+        "file": "/home/guimor/.gradle/caches/9.8.2/transforms/a27cc035eefb89cfd0fd544c7be20b66/transformed/proguard.txt",
+        "line": 18,
+        "maven_coordinate": "androidx.compose.animation:animation-core-android:1.13.1",
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "androidx.compose.animation:animation-core-android:1.13.1",
+      "impact": 34,
+      "impact_pct": "0.03%",
+      "classes": 0,
+      "fields": 0,
+      "methods": 34,
+      "example_classes": [],
+      "subsumed_by": [
+        84
+      ],
+      "subsumed_by_rules": [
+        {
+          "source": "-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n    # For functions generating error messages\n    static java.lang.String exceptionMessage*(...);\n    java.lang.String exceptionMessage*(...);\n}",
+          "origin": {
+            "file": "/home/guimor/.gradle/caches/9.8.2/transforms/eae15a7901f6bf9a0339b6f606698810/transformed/proguard.txt",
+            "line": 38,
+            "maven_coordinate": "androidx.compose.ui:ui-android:1.13.1",
+            "provided_by_build_system": false
+          },
+          "in_app_files": false,
+          "from": "androidx.compose.ui:ui-android:1.13.1"
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "source": "-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n}",
+      "origin": {
+        "file": "/home/guimor/.gradle/caches/9.8.2/transforms/ff5a25f7fa5307dc007c61e1756e30c4/transformed/proguard.txt",
+        "line": 18,
+        "maven_coordinate": "androidx.compose.foundation:foundation-android:1.13.1",
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "androidx.compose.foundation:foundation-android:1.13.1",
+      "impact": 29,
+      "impact_pct": "0.03%",
+      "classes": 0,
+      "fields": 0,
+      "methods": 29,
+      "example_classes": [],
+      "subsumed_by": [
+        84,
+        85
+      ],
+      "subsumed_by_rules": [
+        {
+          "source": "-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n    # For functions generating error messages\n    static java.lang.String exceptionMessage*(...);\n    java.lang.String exceptionMessage*(...);\n}",
+          "origin": {
+            "file": "/home/guimor/.gradle/caches/9.8.2/transforms/eae15a7901f6bf9a0339b6f606698810/transformed/proguard.txt",
+            "line": 38,
+            "maven_coordinate": "androidx.compose.ui:ui-android:1.13.1",
+            "provided_by_build_system": false
+          },
+          "in_app_files": false,
+          "from": "androidx.compose.ui:ui-android:1.13.1"
+        },
+        {
+          "source": "-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n}",
+          "origin": {
+            "file": "/home/guimor/.gradle/caches/9.8.2/transforms/a27cc035eefb89cfd0fd544c7be20b66/transformed/proguard.txt",
+            "line": 18,
+            "maven_coordinate": "androidx.compose.animation:animation-core-android:1.13.1",
+            "provided_by_build_system": false
+          },
+          "in_app_files": false,
+          "from": "androidx.compose.animation:animation-core-android:1.13.1"
+        }
+      ]
+    }
+  ],
+  "identical_rules": [
+    {
+      "id": 57,
+      "source": "-keepclassmembers @kotlinx.serialization.Serializable class ** {\n    public static ** INSTANCE;\n    kotlinx.serialization.KSerializer serializer(...);\n}",
+      "origin": {
+        "file": "/home/guimor/.gradle/caches/9.8.2/transforms/f474ac2695b01c0109206313a20beea2/transformed/shrink-rules/lib/META-INF/com.android.tools/r8/kotlinx-serialization-r8.pro",
+        "line": 26,
+        "maven_coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
+        "provided_by_build_system": false
+      },
+      "in_app_files": false,
+      "from": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
+      "impact": 28,
+      "impact_pct": "0.03%",
+      "classes": 0,
+      "fields": 14,
+      "methods": 14,
+      "example_classes": [],
+      "subsumed_by": [],
+      "identical_to": [
+        {
+          "source": "-if @kotlinx.serialization.Serializable class ** {\n    public static ** INSTANCE;\n}\n-keepclassmembers class <1> {\n    public static <1> INSTANCE;\n    kotlinx.serialization.KSerializer serializer(...);\n}",
+          "origin": {
+            "file": "/home/guimor/.gradle/caches/9.8.2/transforms/f474ac2695b01c0109206313a20beea2/transformed/shrink-rules/lib/META-INF/com.android.tools/r8/kotlinx-serialization-common.pro",
+            "line": 23,
+            "maven_coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
+            "provided_by_build_system": false
+          },
+          "in_app_files": false,
+          "from": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0"
+        }
+      ]
+    }
+  ]
+}
