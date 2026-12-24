@@ -9,6 +9,9 @@ import com.guimor.tennisumpire.data.file.PhotoStore
 import com.guimor.tennisumpire.data.local.AppDatabase
 import com.guimor.tennisumpire.data.local.MIGRATION_1_2
 import com.guimor.tennisumpire.data.local.SoftDeleteManager
+import com.guimor.tennisumpire.data.local.match.MatchDao
+import com.guimor.tennisumpire.data.local.match.MatchRepository
+import com.guimor.tennisumpire.data.local.match.MatchRepositoryImpl
 import com.guimor.tennisumpire.data.local.player.PlayerDao
 import com.guimor.tennisumpire.data.local.player.PlayerRepository
 import com.guimor.tennisumpire.data.local.player.PlayerRepositoryImpl
@@ -16,6 +19,10 @@ import com.guimor.tennisumpire.data.local.rule.DefaultRulesInitializer
 import com.guimor.tennisumpire.data.local.rule.RuleDao
 import com.guimor.tennisumpire.data.local.rule.RuleRepository
 import com.guimor.tennisumpire.data.local.rule.RuleRepositoryImpl
+import com.guimor.tennisumpire.data.local.surface.DefaultSurfacesInitializer
+import com.guimor.tennisumpire.data.local.surface.SurfaceDao
+import com.guimor.tennisumpire.data.local.surface.SurfaceRepository
+import com.guimor.tennisumpire.data.local.surface.SurfaceRepositoryImpl
 import com.guimor.tennisumpire.data.preferences.UserPreferencesRepository
 import com.guimor.tennisumpire.data.preferences.dataStore
 import com.guimor.tennisumpire.ui.message.UiMessageManager
@@ -51,6 +58,12 @@ object AppModule {
     fun provideRuleDao(db: AppDatabase): RuleDao = db.ruleDao()
 
     @Provides
+    fun provideMatchDao(db: AppDatabase): MatchDao = db.matchDao()
+
+    @Provides
+    fun provideSurfaceDao(db: AppDatabase): SurfaceDao = db.surfaceDao()
+
+    @Provides
     @Singleton
     fun provideUserPreferencesRepository(
         @ApplicationContext context: Context,
@@ -73,12 +86,24 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideMatchRepository(matchDao: MatchDao): MatchRepository =
+        MatchRepositoryImpl(matchDao = matchDao)
+
+    @Provides
+    @Singleton
+    fun provideSurfaceRepository(surfaceDao: SurfaceDao): SurfaceRepository =
+        SurfaceRepositoryImpl(surfaceDao = surfaceDao)
+
+    @Provides
+    @Singleton
     fun provideSoftDeleteManager(
         playerRepository: PlayerRepository,
         ruleRepository: RuleRepository,
+        matchRepository: MatchRepository,
     ): SoftDeleteManager = SoftDeleteManager(
         playerRepository = playerRepository,
         ruleRepository = ruleRepository,
+        matchRepository = matchRepository,
     )
 
     @Provides
@@ -114,5 +139,13 @@ object AppModule {
     ): DefaultRulesInitializer = DefaultRulesInitializer(
         ruleRepository = ruleRepository,
         userPreferencesRepository = userPreferencesRepository,
+    )
+
+    @Provides
+    @Singleton
+    fun provideDefaultSurfacesInitializer(
+        surfaceRepository: SurfaceRepository,
+    ): DefaultSurfacesInitializer = DefaultSurfacesInitializer(
+        surfaceRepository = surfaceRepository,
     )
 }

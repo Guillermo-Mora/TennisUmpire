@@ -2,6 +2,7 @@ package com.guimor.tennisumpire.ui.message
 
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.data.local.SoftDeleteManager
+import com.guimor.tennisumpire.data.local.match.FakeMatchRepository
 import com.guimor.tennisumpire.data.local.player.FakePlayerRepository
 import com.guimor.tennisumpire.data.local.player.PlayerRepository
 import com.guimor.tennisumpire.data.local.rule.FakeRuleRepository
@@ -34,7 +35,7 @@ class UndoDeleteHandlerTest {
         )
         val messageManager = UiMessageManager()
         val handler = UndoDeleteHandler(
-            softDeleteManager = SoftDeleteManager(playerRepository, FakeRuleRepository()),
+            softDeleteManager = SoftDeleteManager(playerRepository, FakeRuleRepository(), FakeMatchRepository()),
             uiMessageManager = messageManager,
             applicationScope = backgroundScope,
         )
@@ -56,7 +57,7 @@ class UndoDeleteHandlerTest {
         )
         val messageManager = UiMessageManager()
         val handler = UndoDeleteHandler(
-            softDeleteManager = SoftDeleteManager(FakePlayerRepository(), ruleRepository),
+            softDeleteManager = SoftDeleteManager(FakePlayerRepository(), ruleRepository, FakeMatchRepository()),
             uiMessageManager = messageManager,
             applicationScope = backgroundScope,
         )
@@ -79,7 +80,7 @@ class UndoDeleteHandlerTest {
         playerRepository.failNextRestore(OperationError.NotFound)
         val messageManager = UiMessageManager()
         val handler = UndoDeleteHandler(
-            softDeleteManager = SoftDeleteManager(playerRepository, FakeRuleRepository()),
+            softDeleteManager = SoftDeleteManager(playerRepository, FakeRuleRepository(), FakeMatchRepository()),
             uiMessageManager = messageManager,
             applicationScope = backgroundScope,
         )
@@ -105,7 +106,7 @@ class UndoDeleteHandlerTest {
         )
         val messageManager = UiMessageManager()
         val handler = UndoDeleteHandler(
-            softDeleteManager = SoftDeleteManager(playerRepository, FakeRuleRepository()),
+            softDeleteManager = SoftDeleteManager(playerRepository, FakeRuleRepository(), FakeMatchRepository()),
             uiMessageManager = messageManager,
             applicationScope = backgroundScope,
         )
@@ -128,7 +129,7 @@ class UndoDeleteHandlerTest {
         )
         val injectedScope = CoroutineScope(StandardTestDispatcher(testScheduler) + SupervisorJob())
         val handler = UndoDeleteHandler(
-            softDeleteManager = SoftDeleteManager(playerRepository, FakeRuleRepository()),
+            softDeleteManager = SoftDeleteManager(playerRepository, FakeRuleRepository(), FakeMatchRepository()),
             uiMessageManager = UiMessageManager(),
             applicationScope = injectedScope,
         )

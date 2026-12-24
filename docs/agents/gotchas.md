@@ -19,5 +19,5 @@ Read this before assuming a feature, model, or dependency entrypoint already exi
   (`@HiltViewModel(assistedFactory = ...)` + `@AssistedInject`), not `SavedStateHandle`.
 - Process-start work lives in `AppStartup.run()`, launched once from `MyApplication.onCreate` in
   the `@ApplicationScope` scope (camera cache cleanup on IO, soft-delete purge, then default-rule
-  seeding, in that order). `MainActivity` has no launch hook; don't move startup work back into
-  an Activity or a top-level launch helper.
+  and default-surface seeding, in that order). `MainActivity` has no launch hook; don't move
+  startup work back into an Activity or a top-level launch helper.

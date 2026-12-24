@@ -1,0 +1,41 @@
+package com.guimor.tennisumpire.testing.builders
+
+import com.guimor.tennisumpire.data.local.match.Match
+import com.guimor.tennisumpire.domain.model.match.MatchStatus
+import com.guimor.tennisumpire.domain.model.match.MatchType
+import com.guimor.tennisumpire.domain.model.match.TeamSide
+import java.time.LocalDate
+
+/**
+ * Configurable test match with realistic defaults.
+ */
+class MatchBuilder {
+    private var uid: Int = 1
+    private var status: MatchStatus = MatchStatus.COMPLETED
+    private var matchType: MatchType = MatchType.SINGLES
+    private var playedOn: LocalDate = LocalDate.of(2026, 6, 14)
+    private var winnerSide: TeamSide? = TeamSide.TEAM_ONE
+    private var surfaceId: Int? = null
+    private var ruleId: Int? = null
+    private var isDeleted: Boolean = false
+
+    fun withUid(value: Int) = apply { uid = value }
+    fun withStatus(value: MatchStatus) = apply { status = value }
+    fun withMatchType(value: MatchType) = apply { matchType = value }
+    fun withPlayedOn(value: LocalDate) = apply { playedOn = value }
+    fun withWinnerSide(value: TeamSide?) = apply { winnerSide = value }
+    fun withSurfaceId(value: Int?) = apply { surfaceId = value }
+    fun withRuleId(value: Int?) = apply { ruleId = value }
+    fun withIsDeleted(value: Boolean) = apply { isDeleted = value }
+
+    fun build(): Match = Match(
+        uid = uid,
+        status = status,
+        matchType = matchType,
+        playedOn = playedOn,
+        winnerSide = winnerSide,
+        surfaceId = surfaceId,
+        ruleId = ruleId,
+        isDeleted = isDeleted,
+    )
+}

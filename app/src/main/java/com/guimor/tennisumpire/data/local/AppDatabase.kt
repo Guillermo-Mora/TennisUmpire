@@ -6,16 +6,26 @@ import androidx.room.TypeConverters
 import com.guimor.tennisumpire.data.local.converter.LocalDateConverter
 import com.guimor.tennisumpire.data.local.converter.RuleServerChangesOnConverter
 import com.guimor.tennisumpire.data.local.converter.UriConverter
+import com.guimor.tennisumpire.data.local.match.Match
+import com.guimor.tennisumpire.data.local.match.MatchDao
+import com.guimor.tennisumpire.data.local.match.MatchParticipant
+import com.guimor.tennisumpire.data.local.match.MatchSet
 import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.data.local.player.PlayerDao
 import com.guimor.tennisumpire.data.local.rule.Rule
 import com.guimor.tennisumpire.data.local.rule.RuleDao
+import com.guimor.tennisumpire.data.local.surface.Surface
+import com.guimor.tennisumpire.data.local.surface.SurfaceDao
 
 @Database(
-    version = 6,
+    version = 7,
     entities = [
         Player::class,
-        Rule::class
+        Rule::class,
+        Match::class,
+        MatchParticipant::class,
+        MatchSet::class,
+        Surface::class,
     ],
     exportSchema = true,
     autoMigrations = [
@@ -30,4 +40,6 @@ import com.guimor.tennisumpire.data.local.rule.RuleDao
 abstract class AppDatabase : RoomDatabase() {
     abstract fun playerDao(): PlayerDao
     abstract fun ruleDao(): RuleDao
+    abstract fun matchDao(): MatchDao
+    abstract fun surfaceDao(): SurfaceDao
 }

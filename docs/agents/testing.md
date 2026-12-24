@@ -12,7 +12,7 @@ a coverage target; do not add coverage thresholds.
   `SetRulesBuilder`), recorders (`EventRecorder`, `EffectRecorder`, `UiMessageRecorder`),
   `MainDispatcherRule`, and `FakePreferencesDataStore`.
 - Shared fakes live in the **debug** source set (`app/src/debug/...`): `FakePlayerRepository`,
-  `FakeRuleRepository`, `FakePhotoStore`. They are also used by Android Studio previews, so keep
+  `FakeRuleRepository`, `FakeMatchRepository`, `FakeSurfaceRepository`, `FakePhotoStore`. They are also used by Android Studio previews, so keep
   their no-argument constructors and default preview data. Tests may use them; `androidTest`
   must not depend on debug fakes.
 - Prefer builders and hand-written fakes over mocks. No MockK in this project.

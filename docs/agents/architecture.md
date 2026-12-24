@@ -20,9 +20,9 @@ Read this before changing navigation, UI, package structure, or app startup.
 
 `MyApplication.onCreate` injects `AppStartup` and launches `AppStartup.run()` once per process in
 the `@ApplicationScope` `CoroutineScope`. `AppStartup.run()` clears `cacheDir/camera_cache` on
-`Dispatchers.IO`, purges soft-deleted players and rules through
-`SoftDeleteManager.purgeAll()`, then seeds the default rules through
-`DefaultRulesInitializer.ensureDefaults()`.
+`Dispatchers.IO`, purges soft-deleted players, rules, and matches through
+`SoftDeleteManager.purgeAll()`, then seeds the default rules and surfaces through
+`DefaultRulesInitializer.ensureDefaults()` and `DefaultSurfacesInitializer.ensureDefaults()`.
 
 `MainActivity` (AppCompatActivity, edge-to-edge, splash screen) injects
 `UserPreferencesRepository`, keeps the system splash until the app-scoped flow has a value, then
@@ -104,9 +104,10 @@ the search field, filter sheet, and badge, then forwards them to the active Root
 
 ## Soft delete, undo, and messaging
 
-- Players and rules are soft-deleted: `is_deleted` is filtered out of every user-facing read
-  (lists, detail flows, name checks) while rows remain stored. `SoftDeleteManager` coordinates
-  restores and startup purge.
+- Players, rules, and matches (data layer) are soft-deleted: `is_deleted` is filtered out of
+  every user-facing read (lists, detail flows, name checks) while rows remain stored.
+  `SoftDeleteManager` coordinates restores and startup purge. UI undo actions currently cover
+  players and rules only.
 - The four delete paths (`PlayersViewModel`, `RulesViewModel`, `PlayerProfileViewModel`,
   `RuleDetailsViewModel`) publish `OperationMessages.deleted(entityType, name, uid)` on success.
   That message carries `UiMessageAction.UndoDelete(entityType, uid)`, whose `label` is the
