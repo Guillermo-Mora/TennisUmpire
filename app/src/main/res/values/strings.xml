@@ -493,6 +493,10 @@
     <string name="form_required_indicator"> *</string>
     <string name="form_number_picker_preview_label">Number picker</string>
     <string name="form_duration_picker_preview_label">Duration picker</string>
+    <string name="form_duration_picker_title">Duration</string>
+    <string name="form_duration_picker_minutes">Minutes</string>
+    <string name="form_duration_picker_seconds">Seconds</string>
+    <string name="form_duration_picker_separator">:</string>
     //Matches and results placeholders
     <string name="match_placeholder">Match x VS y</string>
     <string name="result_placeholder">Result x VS y</string>
@@ -506,10 +510,9 @@
     <string name="content_description_filter_with_count">Filter, %1$d active</string>
     <string name="content_description_select_none">Select none</string>
     <string name="content_description_remove">Remove</string>
-    <string name="content_description_decrease_minutes">Decrease minutes</string>
-    <string name="content_description_increase_minutes">Increase minutes</string>
-    <string name="content_description_decrease_seconds">Decrease seconds</string>
-    <string name="content_description_increase_seconds">Increase seconds</string>
+    <string name="content_description_duration_minutes">Minutes, 00 to 59</string>
+    <string name="content_description_duration_seconds">Seconds, 00 to 59</string>
+    <string name="content_description_edit_duration">Edit duration, %1$s</string>
     <string name="content_description_remove_item">Remove %1$s</string>
     <string name="content_description_add">Add</string>
     <string name="content_description_toggle_favourite">Toggle add to favourites</string>

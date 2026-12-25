@@ -1,5 +1,11 @@
 package com.guimor.tennisumpire.feature.rules.form
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -39,14 +45,20 @@ fun TimingSection(
             }
         )
         DefaultSpacer()
-        if (uiState.sideChangesEnabled) {
-            TimerRow(
-                label = stringResource(R.string.rule_changeover_break),
-                timer = uiState.timingRules.changeover,
-                timerKind = RuleTimerKind.CHANGEOVER,
-                onEvent = onEvent,
-            )
-            DefaultSpacer()
+        AnimatedVisibility(
+            visible = uiState.sideChangesEnabled,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Column {
+                TimerRow(
+                    label = stringResource(R.string.rule_changeover_break),
+                    timer = uiState.timingRules.changeover,
+                    timerKind = RuleTimerKind.CHANGEOVER,
+                    onEvent = onEvent,
+                )
+                DefaultSpacer()
+            }
         }
         TimerRow(
             label = stringResource(R.string.rule_set_break),
@@ -77,31 +89,71 @@ private fun TimerRow(
             )
         }
     )
-    DefaultSpacer()
-    FormDurationPicker(
-        seconds = timer.seconds,
-        onSecondsChange = { seconds ->
-            onEvent(
-                RuleFormEvent.OnTimingChange(
-                    TimingEvent.OnTimerSecondsChange(timerKind, seconds)
-                )
+    AnimatedVisibility(
+        visible = timer.enabled,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
+        Column {
+            DefaultSpacer()
+            FormDurationPicker(
+                seconds = timer.seconds,
+                onSecondsChange = { seconds ->
+                    onEvent(
+                        RuleFormEvent.OnTimingChange(
+                            TimingEvent.OnTimerSecondsChange(timerKind, seconds)
+                        )
+                    )
+                },
+                minSeconds = RuleFormLimits.MIN_TIMER_SECONDS,
+                maxSeconds = RuleFormLimits.MAX_TIMER_SECONDS,
+                label = label,
             )
-        },
-        minSeconds = RuleFormLimits.MIN_TIMER_SECONDS,
-        maxSeconds = RuleFormLimits.MAX_TIMER_SECONDS,
-        enabled = timer.enabled,
-    )
+        }
+    }
 }
 
-@Preview
 @Composable
-private fun TimingSectionPreview() {
+private fun TimingSectionPreviewContent(uiState: EditOrNewRuleUiState) {
     MaterialTheme {
         Scaffold { paddingValues ->
             TimingSection(
-                uiState = EditOrNewRuleUiState(),
+                uiState = uiState,
                 onEvent = {},
             )
         }
     }
+}
+
+@Preview(name = "Timing section - all enabled")
+@Composable
+private fun TimingSectionPreview() {
+    TimingSectionPreviewContent(uiState = EditOrNewRuleUiState())
+}
+
+@Preview(name = "Timing section - mixed timers")
+@Composable
+private fun TimingSectionMixedTimersPreview() {
+    TimingSectionPreviewContent(
+        uiState = EditOrNewRuleUiState(
+            timingRules = TimingRulesFormState(
+                pointInterval = RuleTimerFormState(enabled = false, seconds = 25),
+                changeover = RuleTimerFormState(enabled = true, seconds = 90),
+                setBreak = RuleTimerFormState(enabled = false, seconds = 120),
+            ),
+        ),
+    )
+}
+
+@Preview(name = "Timing section - hidden changeover")
+@Composable
+private fun TimingSectionHiddenChangeoverPreview() {
+    TimingSectionPreviewContent(
+        uiState = EditOrNewRuleUiState(
+            sideChangesEnabled = false,
+            timingRules = TimingRulesFormState(
+                changeover = RuleTimerFormState(enabled = true, seconds = 90),
+            ),
+        ),
+    )
 }

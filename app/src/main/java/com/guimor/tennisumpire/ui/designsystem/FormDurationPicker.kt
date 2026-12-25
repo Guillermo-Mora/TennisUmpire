@@ -1,33 +1,53 @@
 package com.guimor.tennisumpire.ui.designsystem
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonColors
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScrollField
+import androidx.compose.material3.ScrollFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.VibrantTimePickerDialog
+import androidx.compose.material3.rememberScrollFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.ui.icons.addIcon
-import com.guimor.tennisumpire.ui.icons.removeIcon
 import java.util.Locale
 
 private const val SECONDS_PER_MINUTE = 60
+const val DURATION_WHEEL_ITEM_COUNT = 60
+const val MAX_DURATION_SECONDS = 59 * SECONDS_PER_MINUTE + 59
+
+data class DurationWheelValues(
+    val minutes: Int,
+    val seconds: Int,
+)
 
 fun formatDurationMmSs(seconds: Int): String {
     val totalSeconds = seconds.coerceAtLeast(0)
@@ -36,12 +56,24 @@ fun formatDurationMmSs(seconds: Int): String {
     return "%02d:%02d".format(Locale.ROOT, minutes, remainingSeconds)
 }
 
-fun stepDurationSeconds(
+fun splitDurationSeconds(seconds: Int): DurationWheelValues {
+    val totalSeconds = seconds.coerceIn(0, MAX_DURATION_SECONDS)
+    return DurationWheelValues(
+        minutes = totalSeconds / SECONDS_PER_MINUTE,
+        seconds = totalSeconds % SECONDS_PER_MINUTE,
+    )
+}
+
+fun combineDurationWheelValues(minutes: Int, seconds: Int): Int =
+    (minutes * SECONDS_PER_MINUTE + seconds).coerceIn(0, MAX_DURATION_SECONDS)
+
+fun isDurationConfirmable(
     seconds: Int,
-    deltaSeconds: Int,
     minSeconds: Int,
     maxSeconds: Int,
-): Int = (seconds + deltaSeconds).coerceIn(minSeconds, maxSeconds)
+): Boolean = seconds in minSeconds..maxSeconds
+
+private fun formatWheelValue(index: Int): String = "%02d".format(Locale.ROOT, index)
 
 @Composable
 fun FormDurationPicker(
@@ -50,124 +82,157 @@ fun FormDurationPicker(
     minSeconds: Int,
     maxSeconds: Int,
     label: String? = null,
-    enabled: Boolean = true,
 ) {
-    val canDecrease = enabled && seconds > minSeconds
-    val canIncrease = enabled && seconds < maxSeconds
-    fun step(deltaSeconds: Int) {
-        onSecondsChange(
-            stepDurationSeconds(
-                seconds = seconds,
-                deltaSeconds = deltaSeconds,
-                minSeconds = minSeconds,
-                maxSeconds = maxSeconds,
+    var showDialog by rememberSaveable { mutableStateOf(false) }
+    val formattedDuration = formatDurationMmSs(seconds)
+    val editDescription = stringResource(
+        R.string.content_description_edit_duration,
+        formattedDuration,
+    )
+
+    Surface(
+        onClick = { showDialog = true },
+        modifier = Modifier
+            .widthIn(min = 48.dp)
+            .heightIn(min = 48.dp)
+            .semantics {
+                role = Role.Button
+                contentDescription = editDescription
+            },
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = formattedDuration,
+                style = MaterialTheme.typography.titleMedium,
             )
-        )
+        }
     }
 
-    Column(
-        modifier = Modifier
-            .widthIn(max = 560.dp)
-            .fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        label?.let { label ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-            ) {
-                Text(text = label)
-            }
-            DefaultSpacer()
-        }
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHighest
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    DurationPickerButton(
-                        onValueChange = { step(-SECONDS_PER_MINUTE) },
-                        icon = removeIcon,
-                        contentDescription = stringResource(
-                            R.string.content_description_decrease_minutes
-                        ),
-                        enabled = canDecrease,
-                    )
-                    Text(
-                        text = formatDurationMmSs(seconds),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    DurationPickerButton(
-                        onValueChange = { step(SECONDS_PER_MINUTE) },
-                        icon = addIcon,
-                        contentDescription = stringResource(
-                            R.string.content_description_increase_minutes
-                        ),
-                        enabled = canIncrease,
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    DurationPickerButton(
-                        onValueChange = { step(-1) },
-                        icon = removeIcon,
-                        contentDescription = stringResource(
-                            R.string.content_description_decrease_seconds
-                        ),
-                        enabled = canDecrease,
-                    )
-                    DurationPickerButton(
-                        onValueChange = { step(1) },
-                        icon = addIcon,
-                        contentDescription = stringResource(
-                            R.string.content_description_increase_seconds
-                        ),
-                        enabled = canIncrease,
-                    )
-                }
-            }
-        }
+    if (showDialog) {
+        DurationPickerDialog(
+            initialSeconds = seconds,
+            minSeconds = minSeconds,
+            maxSeconds = maxSeconds,
+            heading = label ?: stringResource(R.string.form_duration_picker_title),
+            onDismiss = { showDialog = false },
+            onConfirm = { newSeconds ->
+                showDialog = false
+                onSecondsChange(newSeconds)
+            },
+        )
     }
 }
 
 @Composable
-private fun DurationPickerButton(
-    onValueChange: () -> Unit,
-    icon: ImageVector,
-    contentDescription: String,
-    enabled: Boolean,
+private fun DurationPickerDialog(
+    initialSeconds: Int,
+    minSeconds: Int,
+    maxSeconds: Int,
+    heading: String,
+    onDismiss: () -> Unit,
+    onConfirm: (Int) -> Unit,
 ) {
-    IconButton(
-        onClick = onValueChange,
-        enabled = enabled,
-        colors = IconButtonColors(
-            containerColor = IconButtonDefaults.iconButtonColors().containerColor,
-            contentColor = IconButtonDefaults.iconButtonColors().contentColor,
-            disabledContainerColor = IconButtonDefaults.iconButtonColors().disabledContainerColor,
-            disabledContentColor = IconButtonDefaults.iconButtonColors().disabledContentColor
-        )
+    val initialWheelValues = remember(initialSeconds) { splitDurationSeconds(initialSeconds) }
+    val minutesState = rememberScrollFieldState(
+        itemCount = DURATION_WHEEL_ITEM_COUNT,
+        index = initialWheelValues.minutes,
+    )
+    val secondsState = rememberScrollFieldState(
+        itemCount = DURATION_WHEEL_ITEM_COUNT,
+        index = initialWheelValues.seconds,
+    )
+    val pendingSeconds = combineDurationWheelValues(
+        minutes = minutesState.targetOption,
+        seconds = secondsState.targetOption,
+    )
+    val minutesDescription = stringResource(R.string.content_description_duration_minutes)
+    val secondsDescription = stringResource(R.string.content_description_duration_seconds)
+
+    VibrantTimePickerDialog(
+        onDismissRequest = onDismiss,
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.cancel))
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val selectedSeconds = combineDurationWheelValues(
+                        minutes = minutesState.targetOption,
+                        seconds = secondsState.targetOption,
+                    )
+                    if (isDurationConfirmable(selectedSeconds, minSeconds, maxSeconds)) {
+                        onConfirm(selectedSeconds)
+                    }
+                },
+                enabled = isDurationConfirmable(pendingSeconds, minSeconds, maxSeconds),
+            ) {
+                Text(text = stringResource(R.string.ok))
+            }
+        },
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription
-        )
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                text = heading,
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                ScrollField(
+                    state = minutesState,
+                    contentDescription = minutesDescription,
+                    modifier = Modifier
+                        .width(100.dp)
+                        .height(ScrollFieldDefaults.ScrollFieldHeight),
+                    fieldAccessibilityDescription = ::formatWheelValue,
+                )
+                Text(
+                    text = stringResource(R.string.form_duration_picker_separator),
+                    modifier = Modifier.width(16.dp),
+                    style = MaterialTheme.typography.displaySmall,
+                    textAlign = TextAlign.Center,
+                )
+                ScrollField(
+                    state = secondsState,
+                    contentDescription = secondsDescription,
+                    modifier = Modifier
+                        .width(100.dp)
+                        .height(ScrollFieldDefaults.ScrollFieldHeight),
+                    fieldAccessibilityDescription = ::formatWheelValue,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.Center) {
+                Text(
+                    text = stringResource(R.string.form_duration_picker_minutes),
+                    modifier = Modifier.width(100.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Text(
+                    text = stringResource(R.string.form_duration_picker_seconds),
+                    modifier = Modifier.width(100.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
     }
 }
 
-@Preview
+@Preview(name = "Duration pill")
 @Composable
 fun FormDurationPickerPreview() {
     Scaffold { paddingValues ->
@@ -185,5 +250,20 @@ fun FormDurationPickerPreview() {
                 label = stringResource(R.string.form_duration_picker_preview_label),
             )
         }
+    }
+}
+
+@Preview(name = "Duration dialog")
+@Composable
+private fun FormDurationPickerDialogPreview() {
+    MaterialTheme {
+        DurationPickerDialog(
+            initialSeconds = 90,
+            minSeconds = 1,
+            maxSeconds = 3599,
+            heading = stringResource(R.string.form_duration_picker_preview_label),
+            onDismiss = {},
+            onConfirm = {},
+        )
     }
 }
