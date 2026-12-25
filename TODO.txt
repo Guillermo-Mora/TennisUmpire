@@ -79,9 +79,9 @@ Importante de esto: eliminar la restricción de nombre único de Player, y elimi
 
 - En las normas, debería de implementar el poder modificar cada cuanto son los descansos y su duración de manera fija, para que así ayude mucho más al árbitro durante el partido, así como el posible contador de tiempo entre saques, que podría dejarlo para poder ser aplicado en el reloj general de uso cualquiero o hacerlo ligado a cada norma. [Hecho]
 
-- Implementar pantalla de lista de partidos y resultados (Se muestran primero partidos y más abajo los resultados) -> La lista debe de usar paging.
-
 - Implementar añadir resultado (los juadores podrán dejarse sin elegir -> Por defecto será algo como Player 1, Player 2, etc) (Debe de soportar partidos de dobles, y poder especificar la superficie -> Pudiendo añadir nuevas superficies desde ahí directamente de manera rápida y fácil con un AlertDialog de un campo String. Esto se usará más adelante en las estadísticas para mostrar el rendimiento por superficie).
+
+- Implementar pantalla de lista de partidos y resultados (Se muestran primero partidos y más abajo los resultados) -> La lista debe de usar paging.
 
 - Implementar pantalla detalle resultado.
 
