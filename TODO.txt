@@ -71,11 +71,13 @@
 
 Importante de esto: eliminar la restricción de nombre único de Player, y eliminarla tambien de Rule. En el caso de Rule, cuándo se cree una con un nombre ya en uso, se mostrará un AlertDialog de que ya existe una norma con ese nombre, permitiendo así al usuario crearla igualmente o darle a cancelar y cambiar el nombre si lo desea. -> Para el caso de Player, también conviene añadir este AlertDialog, el cuál se mostrará si el nombre y apellido coinciden (ignorando mayúsculas). Esto es mucho mejor que limitar al usuario a no poder repetir nombres, lo cual no tiene mucho sentido. [Hecho]
 
-- Eliminar registros ya no mostrará AlertDialog. En su lugar, el snackbar tendrá acción de undo.
+- Eliminar registros ya no mostrará AlertDialog. En su lugar, el snackbar tendrá acción de undo. [Hecho]
 
 //IMPORTANTE: Estoy constantemente añadiendo pequeños detalles y refactors a la aplicación, lo cual está muy bien porque está quedando muy pulida, pero está restrasando cada vez más el tiempo que tardaré en sacarla. Creo que puede ser buena idea dejar algunas ideas/detalles que pueden hacerse más adelante para implementar después del primer lanzamiento de la aplicación. Ya que siento que estoy buscando la aplicación perfecta y esto está haciendo que el desarrollo se vuelva muy lento y la primera versión nunca salga.
 
-- Implementar tablas de Room de partidos y resultados o una misma para ambos, hay que ver como hacerlo.
+- Implementar tablas de Room de partidos y resultados o una misma para ambos, hay que ver como hacerlo. [Hecho]
+
+- En las normas, debería de implementar el poder modificar cada cuanto son los descansos y su duración de manera fija, para que así ayude mucho más al árbitro durante el partido, así como el posible contador de tiempo entre saques, que podría dejarlo para poder ser aplicado en el reloj general de uso cualquiero o hacerlo ligado a cada norma.
 
 - Implementar pantalla de lista de partidos y resultados (Se muestran primero partidos y más abajo los resultados) -> La lista debe de usar paging.
 
