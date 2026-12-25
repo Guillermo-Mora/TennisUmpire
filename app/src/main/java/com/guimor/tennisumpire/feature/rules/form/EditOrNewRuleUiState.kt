@@ -18,6 +18,9 @@ data class EditOrNewRuleUiState(
     val areDecidingSetRulesDifferent: Boolean = false,
     //Deciding set rules
     val decidingSetRules: SetRulesFormState = SetRulesFormState.decidingDefaults(),
+    //Whole-match timing
+    val sideChangesEnabled: Boolean = true,
+    val timingRules: TimingRulesFormState = TimingRulesFormState(),
     //favourite
     val favourite: Boolean = false,
     val showUnsavedChangesDialog: Boolean = false,

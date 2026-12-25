@@ -4,6 +4,7 @@ import com.guimor.tennisumpire.domain.model.rule.RuleOnGameDeuce
 import com.guimor.tennisumpire.domain.model.rule.RuleSetDecider
 import com.guimor.tennisumpire.domain.model.rule.RuleSetType
 import com.guimor.tennisumpire.domain.model.rule.RuleTiebreakDecider
+import com.guimor.tennisumpire.data.local.rule.RuleTimingRules
 import com.guimor.tennisumpire.data.local.rule.SetRules
 
 /**
@@ -67,3 +68,27 @@ fun SetRules.toFormState(defaultPointsPerTiebreak: Int = 7): SetRulesFormState =
             ?: ServerChangesOrder.ONE_THEN_EVERY_QUANTITY,
         tiebreaksServerChangesQuantity = tiebreaksServerChangesOn?.quantity ?: 2,
     )
+
+fun TimingRulesFormState.toRuleTimingRules(): RuleTimingRules = RuleTimingRules(
+    pointIntervalEnabled = pointInterval.enabled,
+    pointIntervalSeconds = pointInterval.seconds,
+    changeoverEnabled = changeover.enabled,
+    changeoverSeconds = changeover.seconds,
+    setBreakEnabled = setBreak.enabled,
+    setBreakSeconds = setBreak.seconds,
+)
+
+fun RuleTimingRules.toFormState(): TimingRulesFormState = TimingRulesFormState(
+    pointInterval = RuleTimerFormState(
+        enabled = pointIntervalEnabled,
+        seconds = pointIntervalSeconds,
+    ),
+    changeover = RuleTimerFormState(
+        enabled = changeoverEnabled,
+        seconds = changeoverSeconds,
+    ),
+    setBreak = RuleTimerFormState(
+        enabled = setBreakEnabled,
+        seconds = setBreakSeconds,
+    ),
+)

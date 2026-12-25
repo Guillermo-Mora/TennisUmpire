@@ -34,6 +34,9 @@ data class Rule (
     //In case different is selected, the options for the deciding set will appear, in case not, it
     //will be sent as null.
     @Embedded(prefix = "deciding_set_") val decidingSetRules: SetRules? = null,
+    //Whole-match timing
+    @ColumnInfo val sideChangesEnabled: Boolean = true,
+    @Embedded(prefix = "timing_") val timingRules: RuleTimingRules = RuleTimingRules(),
     @ColumnInfo val favourite: Boolean = false,
     //Persisted marker for the rules the app ships. It is never derived from the name.
     @ColumnInfo(defaultValue = "0") val isSystem: Boolean = false,
@@ -52,4 +55,13 @@ data class SetRules(
     @ColumnInfo val pointsPerTiebreak: Int? = null,
     @ColumnInfo val tiebreakDecider: RuleTiebreakDecider? = null,
     @ColumnInfo val tiebreaksServerChangesOn: RuleServerChangesOn? = RuleServerChangesOn.OneThenEveryQuantity(2)
+)
+
+data class RuleTimingRules(
+    @ColumnInfo val pointIntervalEnabled: Boolean = true,
+    @ColumnInfo val pointIntervalSeconds: Int = 25,
+    @ColumnInfo val changeoverEnabled: Boolean = true,
+    @ColumnInfo val changeoverSeconds: Int = 90,
+    @ColumnInfo val setBreakEnabled: Boolean = true,
+    @ColumnInfo val setBreakSeconds: Int = 120,
 )

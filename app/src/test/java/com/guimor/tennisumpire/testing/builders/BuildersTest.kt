@@ -1,5 +1,6 @@
 package com.guimor.tennisumpire.testing.builders
 
+import com.guimor.tennisumpire.data.local.rule.RuleTimingRules
 import com.guimor.tennisumpire.domain.model.match.MatchStatus
 import com.guimor.tennisumpire.domain.model.match.MatchType
 import com.guimor.tennisumpire.domain.model.match.TeamSide
@@ -42,6 +43,32 @@ class BuildersTest {
         assertEquals(6, rule.setRules.gamesPerSet)
         assertNull(rule.setRules.tiebreakStartsOn)
         assertNull(rule.decidingSetRules)
+        assertEquals(true, rule.sideChangesEnabled)
+        assertEquals(true, rule.timingRules.pointIntervalEnabled)
+        assertEquals(25, rule.timingRules.pointIntervalSeconds)
+        assertEquals(true, rule.timingRules.changeoverEnabled)
+        assertEquals(90, rule.timingRules.changeoverSeconds)
+        assertEquals(true, rule.timingRules.setBreakEnabled)
+        assertEquals(120, rule.timingRules.setBreakSeconds)
+    }
+
+    @Test
+    fun `rule builder applies side changes and timing rules`() {
+        val timing = RuleTimingRules(
+            pointIntervalEnabled = false,
+            pointIntervalSeconds = 30,
+            changeoverEnabled = false,
+            changeoverSeconds = 60,
+            setBreakEnabled = true,
+            setBreakSeconds = 180,
+        )
+        val rule = RuleBuilder()
+            .withSideChangesEnabled(false)
+            .withTimingRules(timing)
+            .build()
+
+        assertEquals(false, rule.sideChangesEnabled)
+        assertEquals(timing, rule.timingRules)
     }
 
     @Test

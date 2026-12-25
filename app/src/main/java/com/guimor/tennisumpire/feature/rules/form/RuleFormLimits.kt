@@ -9,6 +9,8 @@ object RuleFormLimits {
     const val MAX_TIEBREAK_POINTS = 50
     const val MAX_TIEBREAK_STARTS_ON = 50
     const val MAX_SERVER_CHANGES_QUANTITY = 50
+    const val MIN_TIMER_SECONDS = 1
+    const val MAX_TIMER_SECONDS = 3599
 
     fun canDecrementNumber(value: Int): Boolean = value > MIN_NUMBER
 
@@ -20,6 +22,13 @@ object RuleFormLimits {
 
     fun canIncrementServerChangesQuantity(value: Int): Boolean =
         value < MAX_SERVER_CHANGES_QUANTITY
+
+    fun canDecrementTimerSeconds(value: Int): Boolean = value > MIN_TIMER_SECONDS
+
+    fun canIncrementTimerSeconds(value: Int): Boolean = value < MAX_TIMER_SECONDS
+
+    fun clampTimerSeconds(value: Int): Int =
+        value.coerceIn(MIN_TIMER_SECONDS, MAX_TIMER_SECONDS)
 
     fun canDecrementSets(value: Int, type: RuleSetsQuantityType): Boolean =
         if (type == RuleSetsQuantityType.BEST_OF) value - 1 > MIN_NUMBER

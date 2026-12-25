@@ -403,6 +403,15 @@
     <string name="rule_how_they_work_body">- Punto dorado: el ganador del siguiente punto gana el juego.\n- Punto estrella: en el tercer iguales, se juega punto dorado.</string>
     <string name="rule_create">Crear regla</string>
     <string name="rule_edit">Editar regla</string>
+    //Rule timing
+    <string name="rule_timing_title">Tiempos</string>
+    <string name="rule_change_of_ends">Cambios de lado</string>
+    <string name="rule_between_points">Entre puntos</string>
+    <string name="rule_changeover_break">Descanso de cambio de lado</string>
+    <string name="rule_set_break">Descanso entre sets</string>
+    <string name="rule_timer_off">Desactivado</string>
+    <string name="rule_side_changes_on">Activados</string>
+    <string name="rule_side_changes_off">Desactivados</string>
     //Plurals for rule values
     <plurals name="rule_sets_quantity_best_of">
         <item quantity="one">Al mejor de %1$d set</item>
@@ -481,6 +490,7 @@
     //Form
     <string name="form_required_indicator"> *</string>
     <string name="form_number_picker_preview_label">Selector de números</string>
+    <string name="form_duration_picker_preview_label">Selector de duración</string>
     //Matches and results placeholders
     <string name="match_placeholder">Partido x VS y</string>
     <string name="result_placeholder">Resultado x VS y</string>
@@ -494,6 +504,10 @@
     <string name="content_description_filter_with_count">Filtrar, %1$d activos</string>
     <string name="content_description_select_none">Seleccionar ninguno</string>
     <string name="content_description_remove">Eliminar</string>
+    <string name="content_description_decrease_minutes">Reducir minutos</string>
+    <string name="content_description_increase_minutes">Aumentar minutos</string>
+    <string name="content_description_decrease_seconds">Reducir segundos</string>
+    <string name="content_description_increase_seconds">Aumentar segundos</string>
     <string name="content_description_remove_item">Eliminar %1$s</string>
     <string name="content_description_add">Añadir</string>
     <string name="content_description_toggle_favourite">Alternar añadir a favoritos</string>

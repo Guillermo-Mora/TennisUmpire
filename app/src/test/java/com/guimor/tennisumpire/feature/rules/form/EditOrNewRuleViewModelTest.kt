@@ -2,6 +2,7 @@ package com.guimor.tennisumpire.feature.rules.form
 
 import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.data.local.rule.FakeRuleRepository
+import com.guimor.tennisumpire.data.local.rule.RuleTimingRules
 import com.guimor.tennisumpire.data.local.rule.SetRules
 import com.guimor.tennisumpire.domain.model.rule.RuleOnGameDeuce
 import com.guimor.tennisumpire.domain.model.rule.RuleServerChangesOn
@@ -1143,6 +1144,263 @@ class EditOrNewRuleViewModelTest {
             assertEquals(1, repository.rules.size)
             assertEquals(1, messages.messages.size)
             assertEquals(UiMessageType.SUCCESS, messages.messages.single().type)
+            assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
+        }
+
+    @Test
+    fun `timing events update only their target control`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(TimingEvent.OnSideChangesEnabledChange(false))
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(
+                    TimingEvent.OnTimerEnabledChange(RuleTimerKind.POINT_INTERVAL, false)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(
+                    TimingEvent.OnTimerSecondsChange(RuleTimerKind.CHANGEOVER, 105)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(
+                    TimingEvent.OnTimerEnabledChange(RuleTimerKind.SET_BREAK, false)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(
+                    TimingEvent.OnTimerSecondsChange(RuleTimerKind.SET_BREAK, 180)
+                )
+            )
+
+            val state = viewModel.uiState.value
+            assertFalse(state.sideChangesEnabled)
+            assertEquals(false, state.timingRules.pointInterval.enabled)
+            assertEquals(25, state.timingRules.pointInterval.seconds)
+            assertEquals(true, state.timingRules.changeover.enabled)
+            assertEquals(105, state.timingRules.changeover.seconds)
+            assertEquals(false, state.timingRules.setBreak.enabled)
+            assertEquals(180, state.timingRules.setBreak.seconds)
+        }
+
+    @Test
+    fun `edit loads custom timing values`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder()
+                .withUid(9)
+                .withName("My rule")
+                .withSideChangesEnabled(false)
+                .withTimingRules(
+                    RuleTimingRules(
+                        pointIntervalEnabled = false,
+                        pointIntervalSeconds = 30,
+                        changeoverEnabled = true,
+                        changeoverSeconds = 105,
+                        setBreakEnabled = false,
+                        setBreakSeconds = 180,
+                    )
+                )
+                .build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, ruleUid = 9)
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertFalse(state.sideChangesEnabled)
+            assertEquals(RuleTimerFormState(enabled = false, seconds = 30), state.timingRules.pointInterval)
+            assertEquals(RuleTimerFormState(enabled = true, seconds = 105), state.timingRules.changeover)
+            assertEquals(RuleTimerFormState(enabled = false, seconds = 180), state.timingRules.setBreak)
+        }
+
+    @Test
+    fun `duplicate copies custom timing values`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder()
+                .withUid(9)
+                .withName("ATP Rule")
+                .withSideChangesEnabled(false)
+                .withTimingRules(
+                    RuleTimingRules(
+                        pointIntervalEnabled = false,
+                        pointIntervalSeconds = 30,
+                        changeoverEnabled = true,
+                        changeoverSeconds = 105,
+                        setBreakEnabled = false,
+                        setBreakSeconds = 180,
+                    )
+                )
+                .build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, duplicateFromUid = 9)
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertFalse(state.sideChangesEnabled)
+            assertEquals(30, state.timingRules.pointInterval.seconds)
+            assertEquals(105, state.timingRules.changeover.seconds)
+            assertEquals(180, state.timingRules.setBreak.seconds)
+
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+
+            val copy = repository.rules.first { it.uid != 9 }
+            assertFalse(copy.sideChangesEnabled)
+            assertEquals(rule.timingRules, copy.timingRules)
+        }
+
+    @Test
+    fun `saving persists every timing value`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakeRuleRepository()
+            val viewModel = createViewModel(repository = repository)
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("Timed rule"))
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(TimingEvent.OnSideChangesEnabledChange(false))
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(
+                    TimingEvent.OnTimerEnabledChange(RuleTimerKind.POINT_INTERVAL, false)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(
+                    TimingEvent.OnTimerSecondsChange(RuleTimerKind.POINT_INTERVAL, 30)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(
+                    TimingEvent.OnTimerSecondsChange(RuleTimerKind.CHANGEOVER, 105)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(
+                    TimingEvent.OnTimerEnabledChange(RuleTimerKind.SET_BREAK, false)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(
+                    TimingEvent.OnTimerSecondsChange(RuleTimerKind.SET_BREAK, 180)
+                )
+            )
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+
+            val savedRule = repository.rules.single()
+            assertFalse(savedRule.sideChangesEnabled)
+            assertEquals(
+                RuleTimingRules(
+                    pointIntervalEnabled = false,
+                    pointIntervalSeconds = 30,
+                    changeoverEnabled = true,
+                    changeoverSeconds = 105,
+                    setBreakEnabled = false,
+                    setBreakSeconds = 180,
+                ),
+                savedRule.timingRules
+            )
+            assertFalse(savedRule.isSystem)
+        }
+
+    @Test
+    fun `saving with side changes off keeps changeover settings`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val repository = FakeRuleRepository()
+            val viewModel = createViewModel(repository = repository)
+
+            viewModel.onEvent(RuleFormEvent.RuleNameChanged("No side changes"))
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(
+                    TimingEvent.OnTimerSecondsChange(RuleTimerKind.CHANGEOVER, 75)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(
+                    TimingEvent.OnTimerEnabledChange(RuleTimerKind.CHANGEOVER, false)
+                )
+            )
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(TimingEvent.OnSideChangesEnabledChange(false))
+            )
+            viewModel.onEvent(RuleFormEvent.OnSave)
+            advanceUntilIdle()
+
+            val savedRule = repository.rules.single()
+            assertFalse(savedRule.sideChangesEnabled)
+            assertFalse(savedRule.timingRules.changeoverEnabled)
+            assertEquals(75, savedRule.timingRules.changeoverSeconds)
+        }
+
+    @Test
+    fun `changing a timing value opens the unsaved changes dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(9).withName("My rule").build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, ruleUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(
+                    TimingEvent.OnTimerSecondsChange(RuleTimerKind.SET_BREAK, 180)
+                )
+            )
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `toggling side changes opens the unsaved changes dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder().withUid(9).withName("My rule").build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, ruleUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(
+                RuleFormEvent.OnTimingChange(TimingEvent.OnSideChangesEnabledChange(false))
+            )
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.showUnsavedChangesDialog)
+            assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `an untouched rule with custom timing navigates back without the dialog`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val rule = RuleBuilder()
+                .withUid(9)
+                .withName("My rule")
+                .withSideChangesEnabled(false)
+                .withTimingRules(
+                    RuleTimingRules(
+                        pointIntervalEnabled = false,
+                        pointIntervalSeconds = 30,
+                        changeoverEnabled = false,
+                        changeoverSeconds = 75,
+                        setBreakEnabled = false,
+                        setBreakSeconds = 180,
+                    )
+                )
+                .build()
+            val repository = FakeRuleRepository(rules = listOf(rule))
+            val viewModel = createViewModel(repository = repository, ruleUid = 9)
+            advanceUntilIdle()
+            val effects = EffectRecorder(viewModel.effects, backgroundScope)
+
+            viewModel.onEvent(RuleFormEvent.OnBackPressed)
+            runCurrent()
+
+            assertFalse(viewModel.uiState.value.showUnsavedChangesDialog)
             assertEquals(listOf(RuleFormEffect.NavigateBack), effects.effects)
         }
 

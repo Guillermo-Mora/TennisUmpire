@@ -59,6 +59,17 @@ class RuleFormLimitsTest {
     }
 
     @Test
+    fun `timer seconds stay within one second and 59 minutes 59 seconds`() {
+        assertFalse(RuleFormLimits.canDecrementTimerSeconds(1))
+        assertTrue(RuleFormLimits.canDecrementTimerSeconds(2))
+        assertTrue(RuleFormLimits.canIncrementTimerSeconds(3598))
+        assertFalse(RuleFormLimits.canIncrementTimerSeconds(3599))
+        assertEquals(1, RuleFormLimits.clampTimerSeconds(0))
+        assertEquals(3599, RuleFormLimits.clampTimerSeconds(3600))
+        assertEquals(25, RuleFormLimits.clampTimerSeconds(25))
+    }
+
+    @Test
     fun `best of sets move in steps of two and allow reaching 9 from 7`() {
         assertEquals(2, RuleFormLimits.setsStep(RuleSetsQuantityType.BEST_OF))
         assertTrue(RuleFormLimits.canIncrementSets(7, RuleSetsQuantityType.BEST_OF))

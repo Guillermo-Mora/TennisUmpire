@@ -5,14 +5,21 @@ Read this before touching Room, repositories, photos, preferences persistence, o
 ## Room and repositories
 
 - Room database `tennis-umpire-db`, entities `Player`, `Rule`, `Match`, `MatchParticipant`,
-  `MatchSet`, and `Surface`, schema version 7, `exportSchema = true`, JSON under
+  `MatchSet`, and `Surface`, schema version 8, `exportSchema = true`, JSON under
   `app/roomSchemas/`.
 - At this development stage entity changes do not get a migration. Bump the version, let KSP
-  export the new schema JSON (`7.json` for version 7), and reinstall the app so Room recreates the
-  database. There is no 5→6 or 6→7 migration, so an existing install cannot open the database
+  export the new schema JSON (`8.json` for version 8), and reinstall the app so Room recreates the
+  database. There is no 5→6, 6→7 or 7→8 migration, so an existing install cannot open the database
   until it is reinstalled. `MIGRATION_1_2` is the only migration kept; the later steps were
   intentionally skipped because there are no production installs to protect. Revisit this policy
   before shipping. `MigrationTest` only covers the migrations that exist.
+- `Rule` carries whole-match timing settings independent of its set blocks: a non-null
+  `sideChangesEnabled` column and an `@Embedded(prefix = "timing_")` `RuleTimingRules` block with
+  six flat non-null columns (`timing_pointIntervalEnabled`/`Seconds`,
+  `timing_changeoverEnabled`/`Seconds`, `timing_setBreakEnabled`/`Seconds`). Defaults are
+  traditional: side changes enabled, point interval enabled at 25 s, changeover enabled at 90 s,
+  and set break enabled at 120 s, inherited by `DefaultRules` through constructor defaults. The
+  changeover settings stay stored even when side changes are off.
 - The existing `LocalDateConverter` stores required and nullable dates as ISO text (for example
   `Match.playedOn`); no additional date converter is added for match data.
 - Name uniqueness is not enforced by the database: `Player` has no indices and `Rule` keeps only

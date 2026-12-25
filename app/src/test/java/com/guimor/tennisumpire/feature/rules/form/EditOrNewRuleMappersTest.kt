@@ -5,6 +5,7 @@ import com.guimor.tennisumpire.domain.model.rule.RuleServerChangesOn
 import com.guimor.tennisumpire.domain.model.rule.RuleSetDecider
 import com.guimor.tennisumpire.domain.model.rule.RuleSetType
 import com.guimor.tennisumpire.domain.model.rule.RuleTiebreakDecider
+import com.guimor.tennisumpire.data.local.rule.RuleTimingRules
 import com.guimor.tennisumpire.data.local.rule.SetRules
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -260,6 +261,56 @@ class EditOrNewRuleMappersTest {
 
         assertEquals(TiebreakStartsOnOption.MAXIMUM_GAMES_DRAW, restored.tiebreakStartsOnOption)
         assertEquals(6, restored.tiebreakStartsOnGames)
+    }
+
+    @Test
+    fun `timing form defaults map to traditional timing rules`() {
+        val timingRules = TimingRulesFormState().toRuleTimingRules()
+
+        assertEquals(RuleTimingRules(), timingRules)
+        assertEquals(true, timingRules.pointIntervalEnabled)
+        assertEquals(25, timingRules.pointIntervalSeconds)
+        assertEquals(true, timingRules.changeoverEnabled)
+        assertEquals(90, timingRules.changeoverSeconds)
+        assertEquals(true, timingRules.setBreakEnabled)
+        assertEquals(120, timingRules.setBreakSeconds)
+    }
+
+    @Test
+    fun `custom timing maps to persistent fields`() {
+        val formState = TimingRulesFormState(
+            pointInterval = RuleTimerFormState(enabled = false, seconds = 30),
+            changeover = RuleTimerFormState(enabled = true, seconds = 105),
+            setBreak = RuleTimerFormState(enabled = false, seconds = 180),
+        )
+
+        val timingRules = formState.toRuleTimingRules()
+
+        assertEquals(false, timingRules.pointIntervalEnabled)
+        assertEquals(30, timingRules.pointIntervalSeconds)
+        assertEquals(true, timingRules.changeoverEnabled)
+        assertEquals(105, timingRules.changeoverSeconds)
+        assertEquals(false, timingRules.setBreakEnabled)
+        assertEquals(180, timingRules.setBreakSeconds)
+    }
+
+    @Test
+    fun `timing rules round trip and keep disabled timer seconds`() {
+        val timingRules = RuleTimingRules(
+            pointIntervalEnabled = false,
+            pointIntervalSeconds = 45,
+            changeoverEnabled = false,
+            changeoverSeconds = 75,
+            setBreakEnabled = false,
+            setBreakSeconds = 150,
+        )
+
+        val restored = timingRules.toFormState()
+
+        assertEquals(timingRules, restored.toRuleTimingRules())
+        assertEquals(RuleTimerFormState(enabled = false, seconds = 45), restored.pointInterval)
+        assertEquals(RuleTimerFormState(enabled = false, seconds = 75), restored.changeover)
+        assertEquals(RuleTimerFormState(enabled = false, seconds = 150), restored.setBreak)
     }
 
     @Test

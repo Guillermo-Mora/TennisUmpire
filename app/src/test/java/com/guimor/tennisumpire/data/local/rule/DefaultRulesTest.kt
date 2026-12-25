@@ -55,6 +55,20 @@ class DefaultRulesTest {
     }
 
     @Test
+    fun `every default uses traditional timing`() {
+        DefaultRules.all.forEach { rule ->
+            val label = "'${rule.name}'"
+            assertTrue("$label side changes must be enabled", rule.sideChangesEnabled)
+            assertTrue("$label point interval must be enabled", rule.timingRules.pointIntervalEnabled)
+            assertEquals("$label point interval", 25, rule.timingRules.pointIntervalSeconds)
+            assertTrue("$label changeover must be enabled", rule.timingRules.changeoverEnabled)
+            assertEquals("$label changeover", 90, rule.timingRules.changeoverSeconds)
+            assertTrue("$label set break must be enabled", rule.timingRules.setBreakEnabled)
+            assertEquals("$label set break", 120, rule.timingRules.setBreakSeconds)
+        }
+    }
+
+    @Test
     fun `tiebreak starts on is declared only where it applies`() {
         DefaultRules.all.forEach { rule ->
             listOfNotNull(rule.setRules, rule.decidingSetRules).forEach { setRules ->

@@ -21,10 +21,12 @@ import com.guimor.tennisumpire.domain.model.rule.RuleSetType
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
 import com.guimor.tennisumpire.domain.model.rule.RuleTiebreakDecider
 import com.guimor.tennisumpire.data.local.rule.Rule
+import com.guimor.tennisumpire.data.local.rule.RuleTimingRules
 import com.guimor.tennisumpire.data.local.rule.SetRules
 import com.guimor.tennisumpire.ui.designsystem.DetailsCard
 import com.guimor.tennisumpire.ui.designsystem.DetailsCardEntry
 import com.guimor.tennisumpire.ui.designsystem.TextOneLine
+import com.guimor.tennisumpire.ui.designsystem.formatDurationMmSs
 
 @Composable
 fun RuleDetailsCard(
@@ -72,6 +74,62 @@ fun RuleDetailsCard(
                 setRules = decidingSetRules
             )
         }
+    }
+    rule?.let { rule ->
+        DetailsCard {
+            TimingDetails(rule = rule)
+        }
+    }
+}
+
+@Composable
+private fun TimingDetails(rule: Rule) {
+    val timing = rule.timingRules
+    DetailsCardEntry(
+        definition = stringResource(R.string.rule_timing_title),
+        definitionFontWeight = FontWeight.SemiBold,
+        definitionColor = MaterialTheme.colorScheme.primary
+    )
+    DetailsCardEntry(
+        definition = stringResource(R.string.rule_change_of_ends)
+    ) {
+        TextOneLine(
+            stringResource(
+                if (rule.sideChangesEnabled) R.string.rule_side_changes_on
+                else R.string.rule_side_changes_off
+            )
+        )
+    }
+    TimerDetailsEntry(
+        definition = stringResource(R.string.rule_between_points),
+        enabled = timing.pointIntervalEnabled,
+        seconds = timing.pointIntervalSeconds,
+    )
+    if (rule.sideChangesEnabled) {
+        TimerDetailsEntry(
+            definition = stringResource(R.string.rule_changeover_break),
+            enabled = timing.changeoverEnabled,
+            seconds = timing.changeoverSeconds,
+        )
+    }
+    TimerDetailsEntry(
+        definition = stringResource(R.string.rule_set_break),
+        enabled = timing.setBreakEnabled,
+        seconds = timing.setBreakSeconds,
+    )
+}
+
+@Composable
+private fun TimerDetailsEntry(
+    definition: String,
+    enabled: Boolean,
+    seconds: Int,
+) {
+    DetailsCardEntry(definition = definition) {
+        TextOneLine(
+            if (enabled) formatDurationMmSs(seconds)
+            else stringResource(R.string.rule_timer_off)
+        )
     }
 }
 
@@ -235,6 +293,15 @@ private fun RuleDetailsCardPreview() {
                             setDecider = null,
                             pointsPerTiebreak = 7,
                             tiebreakDecider = RuleTiebreakDecider.TWO_POINTS_DIFFERENCE
+                        ),
+                        sideChangesEnabled = true,
+                        timingRules = RuleTimingRules(
+                            pointIntervalEnabled = true,
+                            pointIntervalSeconds = 25,
+                            changeoverEnabled = true,
+                            changeoverSeconds = 90,
+                            setBreakEnabled = true,
+                            setBreakSeconds = 120,
                         )
                     )
                 )

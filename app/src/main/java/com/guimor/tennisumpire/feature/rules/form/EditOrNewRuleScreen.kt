@@ -128,6 +128,11 @@ fun EditOrNewRuleScreen(
                         onEvent(RuleFormEvent.OnSetRulesChange(SetRulesSection.DECIDING, it))
                     },
                 )
+                HorizontalDivider()
+                TimingSection(
+                    uiState = uiState,
+                    onEvent = onEvent,
+                )
                 BigSpacer()
                 Button(
                     onClick = { onEvent(RuleFormEvent.OnSave) },

@@ -15,6 +15,7 @@ sealed interface RuleFormEvent {
         val section: SetRulesSection,
         val event: SetRulesEvent
     ) : RuleFormEvent
+    data class OnTimingChange(val event: TimingEvent) : RuleFormEvent
 
     data object OnSave : RuleFormEvent
     data object OnBackPressed : RuleFormEvent

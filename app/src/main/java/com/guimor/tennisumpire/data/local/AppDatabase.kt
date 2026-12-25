@@ -18,7 +18,7 @@ import com.guimor.tennisumpire.data.local.surface.Surface
 import com.guimor.tennisumpire.data.local.surface.SurfaceDao
 
 @Database(
-    version = 7,
+    version = 8,
     entities = [
         Player::class,
         Rule::class,

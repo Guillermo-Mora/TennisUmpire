@@ -47,6 +47,7 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
             is RuleFormEvent.SetsQuantityChanged -> setSetsQuantity(event.value)
             is RuleFormEvent.DecidingSetChanged -> setDecidingSet(event.value)
             is RuleFormEvent.OnSetRulesChange -> onSetRulesChange(event)
+            is RuleFormEvent.OnTimingChange -> onTimingChange(event.event)
             RuleFormEvent.OnSave -> save()
             RuleFormEvent.OnBackPressed -> requestBack()
             RuleFormEvent.OnUnsavedChangesDialogDismissed -> dismissUnsavedChangesDialog()
@@ -240,6 +241,46 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
         _uiState.update { state -> state.copy(decidingSetRules = transform(state.decidingSetRules)) }
     }
 
+    private fun onTimingChange(event: TimingEvent) {
+        when (event) {
+            is TimingEvent.OnSideChangesEnabledChange -> _uiState.update { state ->
+                state.copy(sideChangesEnabled = event.value)
+            }
+
+            is TimingEvent.OnTimerEnabledChange -> updateTimer(event.timer) {
+                it.copy(enabled = event.value)
+            }
+
+            is TimingEvent.OnTimerSecondsChange -> updateTimer(event.timer) {
+                it.copy(seconds = RuleFormLimits.clampTimerSeconds(event.seconds))
+            }
+        }
+    }
+
+    private fun updateTimer(
+        timer: RuleTimerKind,
+        transform: (RuleTimerFormState) -> RuleTimerFormState,
+    ) {
+        _uiState.update { state ->
+            val timing = state.timingRules
+            state.copy(
+                timingRules = when (timer) {
+                    RuleTimerKind.POINT_INTERVAL -> timing.copy(
+                        pointInterval = transform(timing.pointInterval)
+                    )
+
+                    RuleTimerKind.CHANGEOVER -> timing.copy(
+                        changeover = transform(timing.changeover)
+                    )
+
+                    RuleTimerKind.SET_BREAK -> timing.copy(
+                        setBreak = transform(timing.setBreak)
+                    )
+                }
+            )
+        }
+    }
+
     //Normal rules
 
     private val debounceValidateRuleName = validationDebounce { validateRuleName() }
@@ -315,6 +356,8 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
             decidingSetRules = if (state.areDecidingSetRulesDifferent)
                 state.decidingSetRules.toSetRules()
             else null,
+            sideChangesEnabled = state.sideChangesEnabled,
+            timingRules = state.timingRules.toRuleTimingRules(),
             favourite = state.favourite,
             // The form never produces system rules, so editing or duplicating a seeded rule
             // always stores a regular rule.
@@ -350,6 +393,8 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
                     decidingSetRules = rule.decidingSetRules
                         ?.toFormState(defaultPointsPerTiebreak = 10)
                         ?: SetRulesFormState.decidingDefaults(),
+                    sideChangesEnabled = rule.sideChangesEnabled,
+                    timingRules = rule.timingRules.toFormState(),
                     favourite = if (isDuplicate) false else rule.favourite
                 )
             }
@@ -364,6 +409,8 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
         val globalSetRules: SetRulesFormState,
         val areDecidingSetRulesDifferent: Boolean,
         val decidingSetRules: SetRulesFormState,
+        val sideChangesEnabled: Boolean,
+        val timingRules: TimingRulesFormState,
         val favourite: Boolean,
     ) {
         companion object {
@@ -374,6 +421,8 @@ class EditOrNewRuleViewModel @AssistedInject constructor(
                 globalSetRules = state.globalSetRules,
                 areDecidingSetRulesDifferent = state.areDecidingSetRulesDifferent,
                 decidingSetRules = state.decidingSetRules,
+                sideChangesEnabled = state.sideChangesEnabled,
+                timingRules = state.timingRules,
                 favourite = state.favourite,
             )
         }
