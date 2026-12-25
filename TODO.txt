@@ -77,7 +77,7 @@ Importante de esto: eliminar la restricción de nombre único de Player, y elimi
 
 - Implementar tablas de Room de partidos y resultados o una misma para ambos, hay que ver como hacerlo. [Hecho]
 
-- En las normas, debería de implementar el poder modificar cada cuanto son los descansos y su duración de manera fija, para que así ayude mucho más al árbitro durante el partido, así como el posible contador de tiempo entre saques, que podría dejarlo para poder ser aplicado en el reloj general de uso cualquiero o hacerlo ligado a cada norma.
+- En las normas, debería de implementar el poder modificar cada cuanto son los descansos y su duración de manera fija, para que así ayude mucho más al árbitro durante el partido, así como el posible contador de tiempo entre saques, que podría dejarlo para poder ser aplicado en el reloj general de uso cualquiero o hacerlo ligado a cada norma. [Hecho]
 
 - Implementar pantalla de lista de partidos y resultados (Se muestran primero partidos y más abajo los resultados) -> La lista debe de usar paging.
 
