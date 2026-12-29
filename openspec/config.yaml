@@ -4,12 +4,22 @@ lifecycle:
   actions:
     commit-after-apply:
       title: Commit changes with Atomic Commits skill
-      description: Run the commit skill to group and commit the applied changes.
+      description: Stage, commit, and archive the applied changes.
       instructions: |
-        Load the skill named `atomic-commits` and follow its instructions exactly.
-        Analyze the current diff, plan atomic Conventional Commits with OpenSpec
-        context, and execute them. Do not archive unless the user confirms the
-        change is ready. If the user declines this action, skip it and continue.
+        If the user confirms:
+        1. Run `git status --short --untracked-files=all` to inspect pending
+           changes, then stage the changes made by the apply with `git add`
+           (including untracked files). Never ask the user to stage files
+           manually. Leave unrelated pre-existing changes unstaged and tell
+           the user if any exist.
+        2. Load the skill named `atomic-commits` and follow its instructions to
+           plan and create atomic Conventional Commits from the staged changes,
+           including the OpenSpec change documents (`spec: ...`).
+        3. After those commits, archive the applied change with
+           `openspec archive <change-id> --yes`, stage the archive changes, and
+           commit them as `spec: archive <change-id>`.
+        If the user declines this action, skip it and continue without
+        committing or archiving.
   triggers:
     - on: change.apply.completed
       action: commit-after-apply
