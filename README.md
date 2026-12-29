@@ -1,4 +1,4 @@
-# Tennis Umpire
+# <img src="logo/TennisUmpire_logo.png" width="64" alt="Tennis Umpire logo" align="middle"> Tennis Umpire
 
 A native Android app for umpiring tennis matches, built with Kotlin and Jetpack Compose.
 
