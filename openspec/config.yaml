@@ -6,10 +6,10 @@ lifecycle:
       title: Commit changes with Atomic Commits skill
       description: Run the commit skill to group and commit the applied changes.
       instructions: |
-        Invoke the Atomic Commits skill (or your /commit command) to analyze
-        the current diff, plan atomic Conventional Commits with OpenSpec context,
-        and execute them. Do not archive unless the user confirms the change
-        is ready. If the user declines this action, skip it and continue.
+        Load the skill named `atomic-commits` and follow its instructions exactly.
+        Analyze the current diff, plan atomic Conventional Commits with OpenSpec
+        context, and execute them. Do not archive unless the user confirms the
+        change is ready. If the user declines this action, skip it and continue.
   triggers:
     - on: change.apply.completed
       action: commit-after-apply
