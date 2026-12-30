@@ -538,6 +538,38 @@ class MatchRepositoryMutationTest {
         assertNull(stored.winnerSide)
     }
 
+    @Test
+    fun `duration saves, reads back, and clears on edit`() = runTest {
+        val matchId = (repository.insertMatch(
+            MatchWithDetailsBuilder()
+                .withMatch(
+                    MatchBuilder()
+                        .withUid(0)
+                        .withDurationMinutes(135)
+                        .build()
+                )
+                .withParticipants(emptyList())
+                .withSets(emptyList())
+                .build()
+        ) as OperationResult.Success).value
+
+        assertEquals(135, repository.getMatch(matchId).match.durationMinutes)
+
+        val cleared = MatchWithDetailsBuilder()
+            .withMatch(
+                MatchBuilder()
+                    .withUid(matchId)
+                    .withDurationMinutes(null)
+                    .build()
+            )
+            .withParticipants(emptyList())
+            .withSets(emptyList())
+            .build()
+
+        assertEquals(OperationResult.Success(Unit), repository.editMatch(cleared))
+        assertNull(repository.getMatch(matchId).match.durationMinutes)
+    }
+
     private suspend fun countRows(table: String): Int =
         database.useWriterConnection { connection ->
             connection.usePrepared("SELECT COUNT(*) FROM `$table`") { statement ->

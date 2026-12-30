@@ -91,6 +91,7 @@ class BuildersTest {
         assertEquals(MatchType.SINGLES, defaultMatch.matchType)
         assertEquals(TeamSide.TEAM_ONE, defaultMatch.winnerSide)
         assertNull(defaultMatch.surface)
+        assertNull(defaultMatch.durationMinutes)
         assertNull(defaultMatch.ruleId)
 
         val customMatch = MatchBuilder()
@@ -98,6 +99,7 @@ class BuildersTest {
             .withMatchType(MatchType.DOUBLES)
             .withWinnerSide(null)
             .withSurface(Surface.CLAY)
+            .withDurationMinutes(135)
             .withRuleId(4)
             .build()
 
@@ -105,6 +107,7 @@ class BuildersTest {
         assertEquals(MatchType.DOUBLES, customMatch.matchType)
         assertNull(customMatch.winnerSide)
         assertEquals(Surface.CLAY, customMatch.surface)
+        assertEquals(135, customMatch.durationMinutes)
         assertEquals(4, customMatch.ruleId)
     }
 

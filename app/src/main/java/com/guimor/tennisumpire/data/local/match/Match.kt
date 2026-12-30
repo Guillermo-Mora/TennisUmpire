@@ -33,6 +33,7 @@ data class Match(
     @ColumnInfo(name = "played_on") val playedOn: LocalDate = LocalDate.now(),
     @ColumnInfo(name = "winner_side") val winnerSide: TeamSide? = null,
     @ColumnInfo(name = "surface") val surface: Surface? = null,
+    @ColumnInfo(name = "duration_minutes") val durationMinutes: Int? = null,
     @ColumnInfo(name = "rule_id") val ruleId: Int? = null,
     @ColumnInfo(name = "is_deleted", defaultValue = "0") val isDeleted: Boolean = false,
 )

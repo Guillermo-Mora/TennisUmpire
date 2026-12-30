@@ -194,6 +194,7 @@ class FakeMatchRepository(
                     playedOn = LocalDate.of(2026, 6, 14),
                     winnerSide = TeamSide.TEAM_ONE,
                     surface = Surface.HARD_COURT,
+                    durationMinutes = 105,
                     ruleId = 1,
                 ),
                 participants = listOf(

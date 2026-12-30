@@ -17,6 +17,7 @@ class MatchBuilder {
     private var playedOn: LocalDate = LocalDate.of(2026, 6, 14)
     private var winnerSide: TeamSide? = TeamSide.TEAM_ONE
     private var surface: Surface? = null
+    private var durationMinutes: Int? = null
     private var ruleId: Int? = null
     private var isDeleted: Boolean = false
 
@@ -26,6 +27,7 @@ class MatchBuilder {
     fun withPlayedOn(value: LocalDate) = apply { playedOn = value }
     fun withWinnerSide(value: TeamSide?) = apply { winnerSide = value }
     fun withSurface(value: Surface?) = apply { surface = value }
+    fun withDurationMinutes(value: Int?) = apply { durationMinutes = value }
     fun withRuleId(value: Int?) = apply { ruleId = value }
     fun withIsDeleted(value: Boolean) = apply { isDeleted = value }
 
@@ -36,6 +38,7 @@ class MatchBuilder {
         playedOn = playedOn,
         winnerSide = winnerSide,
         surface = surface,
+        durationMinutes = durationMinutes,
         ruleId = ruleId,
         isDeleted = isDeleted,
     )
