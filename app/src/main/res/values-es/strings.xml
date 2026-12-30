@@ -508,7 +508,7 @@
     //Result form
     <string name="result_new">Nuevo resultado</string>
     <string name="result_edit">Editar resultado</string>
-    <string name="result_create">Crear resultado</string>
+    <string name="result_create">Añadir resultado</string>
     <string name="result_match_type">Tipo de partido</string>
     <string name="result_match_type_singles">Individuales</string>
     <string name="result_match_type_doubles">Dobles</string>
@@ -524,6 +524,7 @@
     <string name="result_winner">Ganador</string>
     <string name="result_winner_from_result">El ganador se obtiene del resultado. Solo se podrá guardar cuando exista la sección de resultado.</string>
     <string name="result_player_search_placeholder">Buscar jugadores...</string>
+    <string name="retry">Reintentar</string>
     //Matches and results placeholders
     <string name="match_placeholder">Partido x VS y</string>
     <string name="result_placeholder">Resultado x VS y</string>
@@ -541,6 +542,7 @@
     <string name="content_description_filter">Filtrar</string>
     <string name="content_description_filter_with_count">Filtrar, %1$d activos</string>
     <string name="content_description_select_none">Seleccionar ninguno</string>
+    <string name="content_description_clear_field">Borrar %1$s</string>
     <string name="content_description_remove">Eliminar</string>
     <string name="content_description_duration_minutes">Minutos, 00 a 59</string>
     <string name="content_description_duration_seconds">Segundos, 00 a 59</string>

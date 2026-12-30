@@ -86,7 +86,7 @@ class EditOrNewResultViewModelTest {
 
             viewModel.onEvent(ResultFormEvent.MatchTypeChanged(MatchType.DOUBLES))
             viewModel.onEvent(ResultFormEvent.PlayedOnChanged(playedOn))
-            viewModel.onEvent(ResultFormEvent.SurfaceToggled(Surface.CLAY))
+            viewModel.onEvent(ResultFormEvent.SurfaceSelected(Surface.CLAY))
             viewModel.onEvent(ResultFormEvent.DurationChanged(135))
             viewModel.onEvent(ResultFormEvent.PlayerSelected(ResultPlayerSlot.PLAYER_3, player))
             viewModel.onEvent(ResultFormEvent.WinnerSideChanged(TeamSide.TEAM_TWO))
@@ -102,13 +102,14 @@ class EditOrNewResultViewModelTest {
         }
 
     @Test
-    fun `toggling the selected surface clears it and duration can be cleared`() =
+    fun `selecting and clearing the surface uses explicit selected events and duration can be cleared`() =
         runTest(mainDispatcherRule.testDispatcher) {
             val viewModel = createViewModel()
 
-            viewModel.onEvent(ResultFormEvent.SurfaceToggled(Surface.GRASS))
+            viewModel.onEvent(ResultFormEvent.SurfaceSelected(Surface.GRASS))
             viewModel.onEvent(ResultFormEvent.DurationChanged(90))
-            viewModel.onEvent(ResultFormEvent.SurfaceToggled(Surface.GRASS))
+            assertEquals(Surface.GRASS, viewModel.uiState.value.surface)
+            viewModel.onEvent(ResultFormEvent.SurfaceSelected(null))
             viewModel.onEvent(ResultFormEvent.DurationChanged(null))
 
             assertNull(viewModel.uiState.value.surface)
@@ -136,15 +137,18 @@ class EditOrNewResultViewModelTest {
         }
 
     @Test
-    fun `selecting none clears a slot`() =
+    fun `clearing a slot removes the selected player and resets player search`() =
         runTest(mainDispatcherRule.testDispatcher) {
             val viewModel = createViewModel()
             val nina = player(1, "Nina", "Larsson")
 
             viewModel.onEvent(ResultFormEvent.PlayerSelected(ResultPlayerSlot.PLAYER_1, nina))
+            viewModel.onEvent(ResultFormEvent.PlayerSearchQueryChanged("nina"))
+            assertEquals("nina", viewModel.uiState.value.playerSearchQuery)
             viewModel.onEvent(ResultFormEvent.PlayerSelected(ResultPlayerSlot.PLAYER_1, null))
 
             assertNull(viewModel.uiState.value.selectedPlayerUid(ResultPlayerSlot.PLAYER_1))
+            assertEquals("", viewModel.uiState.value.playerSearchQuery)
         }
 
     @Test
@@ -164,6 +168,32 @@ class EditOrNewResultViewModelTest {
 
             assertEquals(listOf(firstRule, secondRule), viewModel.uiState.value.rules)
             assertEquals(2, viewModel.uiState.value.ruleId)
+        }
+
+    @Test
+    fun `clearing a selected rule unselects it`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            viewModel.onEvent(ResultFormEvent.RuleSelected(1))
+            assertEquals(1, viewModel.uiState.value.ruleId)
+            viewModel.onEvent(ResultFormEvent.RuleSelected(null))
+
+            assertNull(viewModel.uiState.value.ruleId)
+            assertTrue(viewModel.uiState.value.isManualWinnerRequired())
+        }
+
+    @Test
+    fun `selecting a player resets the player search query`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+            val nina = player(1, "Nina", "Larsson")
+
+            viewModel.onEvent(ResultFormEvent.PlayerSearchQueryChanged("nina"))
+            viewModel.onEvent(ResultFormEvent.PlayerSelected(ResultPlayerSlot.PLAYER_1, nina))
+
+            assertEquals(1, viewModel.uiState.value.selectedPlayerUid(ResultPlayerSlot.PLAYER_1))
+            assertEquals("", viewModel.uiState.value.playerSearchQuery)
         }
 
     @Test
@@ -227,7 +257,7 @@ class EditOrNewResultViewModelTest {
 
             viewModel.onEvent(ResultFormEvent.MatchTypeChanged(MatchType.DOUBLES))
             viewModel.onEvent(ResultFormEvent.PlayedOnChanged(playedOn))
-            viewModel.onEvent(ResultFormEvent.SurfaceToggled(Surface.HARD_COURT))
+            viewModel.onEvent(ResultFormEvent.SurfaceSelected(Surface.HARD_COURT))
             viewModel.onEvent(ResultFormEvent.DurationChanged(135))
             viewModel.onEvent(ResultFormEvent.PlayerSelected(ResultPlayerSlot.PLAYER_1, nina))
             viewModel.onEvent(ResultFormEvent.PlayerSelected(ResultPlayerSlot.PLAYER_4, ana))
@@ -309,6 +339,26 @@ class EditOrNewResultViewModelTest {
             assertNull(viewModel.uiState.value.firstInvalidField)
             assertTrue(messages.messages.isEmpty())
             assertTrue(effects.effects.isEmpty())
+        }
+
+    @Test
+    fun `clearing a selected rule restores the manual winner requirement`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val matchRepository = FakeMatchRepository(matches = emptyList())
+            val viewModel = createViewModel(matchRepository = matchRepository)
+
+            viewModel.onEvent(ResultFormEvent.RuleSelected(1))
+            viewModel.onEvent(ResultFormEvent.RuleSelected(null))
+            viewModel.onEvent(ResultFormEvent.OnSave)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.isManualWinnerRequired())
+            assertEquals(
+                EditOrNewResultRequestableFieldIDs.WINNER_SIDE,
+                viewModel.uiState.value.firstInvalidField,
+            )
+            assertEquals(ValidationError.IS_REQUIRED, viewModel.uiState.value.winnerSide.error)
+            assertTrue(matchRepository.matches.isEmpty())
         }
 
     @Test

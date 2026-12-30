@@ -56,6 +56,42 @@ class ResultFormLogicTest {
     }
 
     @Test
+    fun `singles groups the two player fields without team headings`() {
+        val groups = resultPlayerGroups(MatchType.SINGLES)
+
+        assertEquals(1, groups.size)
+        assertTrue(groups.all { group -> group.teamSide == null })
+        assertEquals(
+            listOf(ResultPlayerSlot.PLAYER_1, ResultPlayerSlot.PLAYER_2),
+            groups.single().slots,
+        )
+    }
+
+    @Test
+    fun `doubles groups the player fields under team one and team two`() {
+        val groups = resultPlayerGroups(MatchType.DOUBLES)
+
+        assertEquals(
+            listOf(TeamSide.TEAM_ONE, TeamSide.TEAM_TWO),
+            groups.map { group -> group.teamSide },
+        )
+        assertEquals(
+            listOf(ResultPlayerSlot.PLAYER_1, ResultPlayerSlot.PLAYER_2),
+            groups[0].slots,
+        )
+        assertEquals(
+            listOf(ResultPlayerSlot.PLAYER_3, ResultPlayerSlot.PLAYER_4),
+            groups[1].slots,
+        )
+    }
+
+    @Test
+    fun `manual winner is required only when no rule is selected`() {
+        assertTrue(EditOrNewResultUiState(ruleId = null).isManualWinnerRequired())
+        assertFalse(EditOrNewResultUiState(ruleId = 1).isManualWinnerRequired())
+    }
+
+    @Test
     fun `participant slots map back to form slots`() {
         assertEquals(
             ResultPlayerSlot.PLAYER_2,
@@ -108,13 +144,24 @@ class ResultFormLogicTest {
     }
 
     @Test
-    fun `selecting none clears the slot`() {
+    fun `clearing a slot resets the player search`() {
         val state = EditOrNewResultUiState()
             .withPlayerSelected(ResultPlayerSlot.PLAYER_1, nina)
+            .copy(playerSearchQuery = "nina")
             .withPlayerSelected(ResultPlayerSlot.PLAYER_1, null)
 
         assertFalse(state.playerSlots.getValue(ResultPlayerSlot.PLAYER_1).isSelected)
         assertNull(state.selectedPlayerUid(ResultPlayerSlot.PLAYER_1))
+        assertEquals("", state.playerSearchQuery)
+    }
+
+    @Test
+    fun `selected player name is only exposed for a selected slot`() {
+        val state = EditOrNewResultUiState()
+            .withPlayerSelected(ResultPlayerSlot.PLAYER_1, nina)
+
+        assertEquals("Nina Larsson", state.selectedPlayerName(ResultPlayerSlot.PLAYER_1))
+        assertNull(state.selectedPlayerName(ResultPlayerSlot.PLAYER_2))
     }
 
     @Test

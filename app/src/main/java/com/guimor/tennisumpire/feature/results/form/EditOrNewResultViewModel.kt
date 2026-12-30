@@ -80,7 +80,7 @@ class EditOrNewResultViewModel @AssistedInject constructor(
         when (event) {
             is ResultFormEvent.MatchTypeChanged -> setMatchType(event.value)
             is ResultFormEvent.PlayedOnChanged -> setPlayedOn(event.value)
-            is ResultFormEvent.SurfaceToggled -> toggleSurface(event.value)
+            is ResultFormEvent.SurfaceSelected -> setSurface(event.value)
             is ResultFormEvent.DurationChanged -> setDuration(event.value)
             is ResultFormEvent.PlayerSelected -> _uiState.update { state ->
                 state.withPlayerSelected(event.slot, event.player)
@@ -114,10 +114,8 @@ class EditOrNewResultViewModel @AssistedInject constructor(
         }
     }
 
-    private fun toggleSurface(value: Surface) {
-        _uiState.update { state ->
-            state.copy(surface = if (state.surface == value) null else value)
-        }
+    private fun setSurface(value: Surface?) {
+        _uiState.update { state -> state.copy(surface = value) }
     }
 
     private fun setDuration(value: Int?) {

@@ -96,7 +96,7 @@ fun FormHoursMinutesPicker(
         modifier = Modifier
             .widthIn(max = 560.dp)
             .fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.Start,
     ) {
         label?.let { label ->
             Row(modifier = Modifier.fillMaxWidth()) {

@@ -18,6 +18,33 @@ fun activeResultSlots(matchType: MatchType): List<ResultPlayerSlot> =
         MatchType.DOUBLES -> ResultPlayerSlot.entries.toList()
     }
 
+data class ResultPlayerGroup(
+    val teamSide: TeamSide?,
+    val slots: List<ResultPlayerSlot>,
+)
+
+/**
+ * Singles shows two fields without team headings. Doubles groups the slots under team one and
+ * team two.
+ */
+fun resultPlayerGroups(matchType: MatchType): List<ResultPlayerGroup> = when (matchType) {
+    MatchType.SINGLES -> listOf(
+        ResultPlayerGroup(
+            teamSide = null,
+            slots = activeResultSlots(MatchType.SINGLES),
+        )
+    )
+
+    MatchType.DOUBLES -> listOf(TeamSide.TEAM_ONE, TeamSide.TEAM_TWO).map { side ->
+        ResultPlayerGroup(
+            teamSide = side,
+            slots = activeResultSlots(MatchType.DOUBLES).filter { slot ->
+                resultSlotPlacement(slot, MatchType.DOUBLES)?.side == side
+            },
+        )
+    }
+}
+
 /**
  * Singles slot 1 is team one slot 1 and slot 2 is team two slot 1. Doubles slots 1-2 form team
  * one while slots 3-4 form team two.
@@ -51,6 +78,14 @@ fun resultSlotFor(
 
 fun EditOrNewResultUiState.selectedPlayerUid(slot: ResultPlayerSlot): Int? =
     playerSlots[slot]?.playerUid
+
+fun EditOrNewResultUiState.selectedPlayerName(slot: ResultPlayerSlot): String? =
+    playerSlots[slot]
+        ?.takeIf { selection -> selection.isSelected }
+        ?.displayName
+        ?.takeIf { name -> name.isNotBlank() }
+
+fun EditOrNewResultUiState.isManualWinnerRequired(): Boolean = ruleId == null
 
 fun EditOrNewResultUiState.playerSlotDisplayName(
     slot: ResultPlayerSlot,
@@ -87,12 +122,18 @@ fun EditOrNewResultUiState.withPlayerSelected(
 ): EditOrNewResultUiState {
     if (slot !in activeResultSlots(matchType)) return this
     if (player == null) {
-        return copy(playerSlots = playerSlots + (slot to PlayerSlotSelection()))
+        return copy(
+            playerSlots = playerSlots + (slot to PlayerSlotSelection()),
+            playerSearchQuery = "",
+        )
     }
     if (player.uid in excludedPlayerIds(forSlot = slot)) return this
     val selection = PlayerSlotSelection(
         playerUid = player.uid,
         displayName = "${player.firstName} ${player.lastName}",
     )
-    return copy(playerSlots = playerSlots + (slot to selection))
+    return copy(
+        playerSlots = playerSlots + (slot to selection),
+        playerSearchQuery = "",
+    )
 }

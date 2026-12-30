@@ -510,7 +510,7 @@
     //Result form
     <string name="result_new">New result</string>
     <string name="result_edit">Edit result</string>
-    <string name="result_create">Create result</string>
+    <string name="result_create">Add result</string>
     <string name="result_match_type">Match type</string>
     <string name="result_match_type_singles">Singles</string>
     <string name="result_match_type_doubles">Doubles</string>
@@ -526,6 +526,7 @@
     <string name="result_winner">Winner</string>
     <string name="result_winner_from_result">The winner comes from the result score. Saving is available once the result section exists.</string>
     <string name="result_player_search_placeholder">Search players...</string>
+    <string name="retry">Retry</string>
     //Matches and results placeholders
     <string name="match_placeholder">Match x VS y</string>
     <string name="result_placeholder">Result x VS y</string>
@@ -543,6 +544,7 @@
     <string name="content_description_filter">Filter</string>
     <string name="content_description_filter_with_count">Filter, %1$d active</string>
     <string name="content_description_select_none">Select none</string>
+    <string name="content_description_clear_field">Clear %1$s</string>
     <string name="content_description_remove">Remove</string>
     <string name="content_description_duration_minutes">Minutes, 00 to 59</string>
     <string name="content_description_duration_seconds">Seconds, 00 to 59</string>

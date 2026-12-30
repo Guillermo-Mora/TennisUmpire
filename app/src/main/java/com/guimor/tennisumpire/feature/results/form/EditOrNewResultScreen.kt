@@ -2,7 +2,6 @@ package com.guimor.tennisumpire.feature.results.form
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -14,22 +13,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import com.guimor.tennisumpire.R
@@ -41,22 +36,21 @@ import com.guimor.tennisumpire.domain.search.SearchText
 import com.guimor.tennisumpire.domain.uimessage.asString
 import com.guimor.tennisumpire.ui.designsystem.BigSpacer
 import com.guimor.tennisumpire.ui.designsystem.DefaultSpacer
-import com.guimor.tennisumpire.ui.designsystem.FilterChipGroup
 import com.guimor.tennisumpire.ui.designsystem.FormDateField
-import com.guimor.tennisumpire.ui.designsystem.FormDropDownMenuWithSearch
 import com.guimor.tennisumpire.ui.designsystem.FormHoursMinutesPicker
 import com.guimor.tennisumpire.ui.designsystem.FormInformativeText
-import com.guimor.tennisumpire.ui.designsystem.FormPagedPlayerPicker
+import com.guimor.tennisumpire.ui.designsystem.FormListSingleSelectMenu
+import com.guimor.tennisumpire.ui.designsystem.FormPagedPlayerMenu
 import com.guimor.tennisumpire.ui.designsystem.FormSingleChoiceSegmentedButtonRow
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
 import com.guimor.tennisumpire.ui.designsystem.MainTopAppBar
 import com.guimor.tennisumpire.ui.designsystem.NavigateBackIconButton
 import com.guimor.tennisumpire.ui.designsystem.OperationSnackBarHost
+import com.guimor.tennisumpire.ui.designsystem.SectionHeaderText
 import com.guimor.tennisumpire.ui.designsystem.SmallSpacer
 import com.guimor.tennisumpire.ui.designsystem.UnsavedChangesDialog
 import com.guimor.tennisumpire.ui.form.SegmentedButtonOption
 import com.guimor.tennisumpire.ui.icons.date_rangeIcon
-import com.guimor.tennisumpire.ui.icons.library_booksIcon
 import com.guimor.tennisumpire.ui.message.toUiText
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,7 +65,6 @@ fun EditOrNewResultScreen(
     val snackBarHostState = LocalSnackbarHostState.current
     val playedOnRequester = remember { BringIntoViewRequester() }
     val winnerRequester = remember { BringIntoViewRequester() }
-    var openPlayerSlot by remember { mutableStateOf<ResultPlayerSlot?>(null) }
     val saveButtonLabel = stringResource(
         if (uiState.isEditing) R.string.save_changes else R.string.result_create
     )
@@ -135,13 +128,8 @@ fun EditOrNewResultScreen(
         SegmentedButtonOption(label = teamOneLabel, value = TeamSide.TEAM_ONE),
         SegmentedButtonOption(label = teamTwoLabel, value = TeamSide.TEAM_TWO),
     )
-    val activeSlots = activeResultSlots(uiState.matchType)
-    val teamOneSlots = activeSlots.filter { slot ->
-        resultSlotPlacement(slot, uiState.matchType)?.side == TeamSide.TEAM_ONE
-    }
-    val teamTwoSlots = activeSlots.filter { slot ->
-        resultSlotPlacement(slot, uiState.matchType)?.side == TeamSide.TEAM_TWO
-    }
+    val playerGroups = resultPlayerGroups(uiState.matchType)
+    val selectedRule = uiState.rules.firstOrNull { rule -> rule.uid == uiState.ruleId }
 
     Scaffold(
         snackbarHost = {
@@ -190,12 +178,14 @@ fun EditOrNewResultScreen(
                 modifier = Modifier.bringIntoViewRequester(playedOnRequester),
             )
             DefaultSpacer()
-            FilterChipGroup(
-                title = stringResource(R.string.result_surface),
+            FormListSingleSelectMenu(
+                label = stringResource(R.string.result_surface),
+                value = uiState.surface?.let { surface -> stringResource(surface.displayName) }.orEmpty(),
                 options = Surface.entries,
-                selectedOptions = uiState.surface?.let { setOf(it) } ?: emptySet(),
+                selectedOption = uiState.surface,
+                onSelected = { onEvent(ResultFormEvent.SurfaceSelected(it)) },
+                onClear = { onEvent(ResultFormEvent.SurfaceSelected(null)) },
                 optionLabel = { surface -> stringResource(surface.displayName) },
-                onToggle = { onEvent(ResultFormEvent.SurfaceToggled(it)) },
             )
             DefaultSpacer()
             FormHoursMinutesPicker(
@@ -204,51 +194,57 @@ fun EditOrNewResultScreen(
                 label = stringResource(R.string.result_duration),
             )
             DefaultSpacer()
-            Text(
+            HorizontalDivider(
+                modifier = Modifier
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth(),
+            )
+            DefaultSpacer()
+            SectionHeaderText(
                 text = stringResource(R.string.result_players),
-                style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier
                     .widthIn(max = 560.dp)
                     .fillMaxWidth(),
             )
             SmallSpacer()
-            PlayerTeamGroup(
-                title = stringResource(R.string.result_team_one),
-                slots = teamOneSlots,
-                slotLabels = slotLabels,
-                uiState = uiState,
-                onSlotClick = { openPlayerSlot = it },
-            )
-            DefaultSpacer()
-            PlayerTeamGroup(
-                title = stringResource(R.string.result_team_two),
-                slots = teamTwoSlots,
-                slotLabels = slotLabels,
-                uiState = uiState,
-                onSlotClick = { openPlayerSlot = it },
-            )
-            DefaultSpacer()
-            FormDropDownMenuWithSearch(
-                icon = library_booksIcon,
-                label = stringResource(R.string.result_rule),
-                value = uiState.rules
-                    .firstOrNull { rule -> rule.uid == uiState.ruleId }
-                    ?.name,
-                onItemSelected = { rule ->
-                    onEvent(ResultFormEvent.RuleSelected(rule?.uid))
-                },
-                options = uiState.rules,
-                getItemValue = { rule -> rule.name },
-                searchFilter = { searchValue, rules ->
-                    rules.filter { rule -> SearchText.matches(query = searchValue, target = rule.name) }
-                },
-                required = false,
-            ) { option, _ ->
-                Text(
-                    text = option.name,
-                    color = MaterialTheme.colorScheme.onSurface,
+            playerGroups.forEachIndexed { index, group ->
+                if (index > 0) DefaultSpacer()
+                PlayerSlotGroup(
+                    title = group.teamSide?.let { side ->
+                        when (side) {
+                            TeamSide.TEAM_ONE -> stringResource(R.string.result_team_one)
+                            TeamSide.TEAM_TWO -> stringResource(R.string.result_team_two)
+                        }
+                    },
+                    slots = group.slots,
+                    slotLabels = slotLabels,
+                    uiState = uiState,
+                    players = players,
+                    onEvent = onEvent,
                 )
             }
+            DefaultSpacer()
+            HorizontalDivider(
+                modifier = Modifier
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth(),
+            )
+            DefaultSpacer()
+            FormListSingleSelectMenu(
+                label = stringResource(R.string.result_rule),
+                value = selectedRule?.name.orEmpty(),
+                options = uiState.rules,
+                selectedOption = selectedRule,
+                onSelected = { rule -> onEvent(ResultFormEvent.RuleSelected(rule.uid)) },
+                onClear = { onEvent(ResultFormEvent.RuleSelected(null)) },
+                optionLabel = { rule -> rule.name },
+                searchPlaceholder = stringResource(R.string.search_placeholder),
+                searchFilter = { searchValue, rules ->
+                    rules.filter { rule ->
+                        SearchText.matches(query = searchValue, target = rule.name)
+                    }
+                },
+            )
             DefaultSpacer()
             Column(
                 modifier = Modifier
@@ -256,25 +252,16 @@ fun EditOrNewResultScreen(
                     .bringIntoViewRequester(winnerRequester),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (uiState.ruleId == null) {
+                if (uiState.isManualWinnerRequired()) {
                     FormSingleChoiceSegmentedButtonRow(
                         label = stringResource(R.string.result_winner),
                         selectedOption = uiState.winnerSide.value,
                         options = winnerOptions,
                         onClick = { onEvent(ResultFormEvent.WinnerSideChanged(it)) },
+                        required = true,
+                        errorText = uiState.winnerSide.error?.toUiText()?.asString(),
+                        singleLineOptionLabels = true,
                     )
-                    uiState.winnerSide.error?.let { error ->
-                        SmallSpacer()
-                        Text(
-                            text = error.toUiText().asString(),
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier
-                                .widthIn(max = 560.dp)
-                                .fillMaxWidth()
-                                .padding(horizontal = 4.dp),
-                        )
-                    }
                 } else {
                     FormInformativeText(
                         title = stringResource(R.string.result_winner),
@@ -293,27 +280,6 @@ fun EditOrNewResultScreen(
         }
     }
 
-    openPlayerSlot?.let { slot ->
-        FormPagedPlayerPicker(
-            slotLabel = slotLabels.getValue(slot),
-            selectedPlayerUid = uiState.selectedPlayerUid(slot),
-            excludedPlayerIds = uiState.excludedPlayerIds(slot),
-            players = players,
-            searchQuery = uiState.playerSearchQuery,
-            onSearchQueryChange = { onEvent(ResultFormEvent.PlayerSearchQueryChanged(it)) },
-            onPlayerSelected = { player ->
-                onEvent(ResultFormEvent.PlayerSelected(slot, player))
-                openPlayerSlot = null
-                onEvent(ResultFormEvent.PlayerSearchQueryChanged(""))
-            },
-            onDismiss = {
-                openPlayerSlot = null
-                onEvent(ResultFormEvent.PlayerSearchQueryChanged(""))
-            },
-            searchPlaceholder = stringResource(R.string.result_player_search_placeholder),
-        )
-    }
-
     if (uiState.showUnsavedChangesDialog) {
         UnsavedChangesDialog(
             onDismissRequest = { onEvent(ResultFormEvent.OnUnsavedChangesDialogDismissed) },
@@ -323,12 +289,13 @@ fun EditOrNewResultScreen(
 }
 
 @Composable
-private fun PlayerTeamGroup(
-    title: String,
+private fun PlayerSlotGroup(
+    title: String?,
     slots: List<ResultPlayerSlot>,
     slotLabels: Map<ResultPlayerSlot, String>,
     uiState: EditOrNewResultUiState,
-    onSlotClick: (ResultPlayerSlot) -> Unit,
+    players: LazyPagingItems<Player>,
+    onEvent: (ResultFormEvent) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -336,36 +303,30 @@ private fun PlayerTeamGroup(
             .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-        )
+        title?.let { title ->
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+            )
+        }
         slots.forEach { slot ->
-            val slotLabel = slotLabels.getValue(slot)
-            OutlinedButton(
-                onClick = { onSlotClick(slot) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = slotLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    Text(
-                        text = uiState.playerSlotDisplayName(
-                            slot = slot,
-                            fallbackLabel = slotLabel,
-                        ),
-                        style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            FormPagedPlayerMenu(
+                label = slotLabels.getValue(slot),
+                value = uiState.selectedPlayerName(slot).orEmpty(),
+                selectedPlayerUid = uiState.selectedPlayerUid(slot),
+                excludedPlayerIds = uiState.excludedPlayerIds(slot),
+                players = players,
+                onPlayerSelected = { player ->
+                    onEvent(ResultFormEvent.PlayerSelected(slot, player))
+                },
+                onClear = {
+                    onEvent(ResultFormEvent.PlayerSelected(slot, null))
+                },
+                onSearchQueryChange = { query ->
+                    onEvent(ResultFormEvent.PlayerSearchQueryChanged(query))
+                },
+                searchPlaceholder = stringResource(R.string.result_player_search_placeholder),
+            )
         }
     }
 }

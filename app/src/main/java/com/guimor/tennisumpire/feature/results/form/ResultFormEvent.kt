@@ -13,7 +13,7 @@ import java.time.LocalDate
 sealed interface ResultFormEvent {
     data class MatchTypeChanged(val value: MatchType) : ResultFormEvent
     data class PlayedOnChanged(val value: LocalDate?) : ResultFormEvent
-    data class SurfaceToggled(val value: Surface) : ResultFormEvent
+    data class SurfaceSelected(val value: Surface?) : ResultFormEvent
     data class DurationChanged(val value: Int?) : ResultFormEvent
     data class PlayerSelected(
         val slot: ResultPlayerSlot,
