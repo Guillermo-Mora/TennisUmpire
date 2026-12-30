@@ -495,6 +495,13 @@
     <string name="form_duration_picker_minutes">Minutos</string>
     <string name="form_duration_picker_seconds">Segundos</string>
     <string name="form_duration_picker_separator">:</string>
+    <string name="form_hours_minutes_picker_preview_label">Selector de duración del partido</string>
+    <string name="form_hours_minutes_picker_title">Duración del partido</string>
+    <string name="form_hours_minutes_picker_hours">Horas</string>
+    <string name="form_hours_minutes_picker_minutes">Minutos</string>
+    <string name="form_hours_minutes_picker_unset">Sin definir</string>
+    <string name="form_hours_minutes_picker_clear">Borrar</string>
+    //Result form
     //Matches and results placeholders
     <string name="match_placeholder">Partido x VS y</string>
     <string name="result_placeholder">Resultado x VS y</string>
@@ -516,6 +523,8 @@
     <string name="content_description_duration_minutes">Minutos, 00 a 59</string>
     <string name="content_description_duration_seconds">Segundos, 00 a 59</string>
     <string name="content_description_edit_duration">Editar duración, %1$s</string>
+    <string name="content_description_duration_hours">Horas, 00 a 23</string>
+    <string name="content_description_edit_match_duration">Editar duración del partido, %1$s</string>
     <string name="content_description_remove_item">Eliminar %1$s</string>
     <string name="content_description_add">Añadir</string>
     <string name="content_description_toggle_favourite">Alternar añadir a favoritos</string>

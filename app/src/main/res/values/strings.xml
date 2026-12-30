@@ -497,6 +497,13 @@
     <string name="form_duration_picker_minutes">Minutes</string>
     <string name="form_duration_picker_seconds">Seconds</string>
     <string name="form_duration_picker_separator">:</string>
+    <string name="form_hours_minutes_picker_preview_label">Match duration picker</string>
+    <string name="form_hours_minutes_picker_title">Match duration</string>
+    <string name="form_hours_minutes_picker_hours">Hours</string>
+    <string name="form_hours_minutes_picker_minutes">Minutes</string>
+    <string name="form_hours_minutes_picker_unset">Not set</string>
+    <string name="form_hours_minutes_picker_clear">Clear</string>
+    //Result form
     //Matches and results placeholders
     <string name="match_placeholder">Match x VS y</string>
     <string name="result_placeholder">Result x VS y</string>
@@ -518,6 +525,8 @@
     <string name="content_description_duration_minutes">Minutes, 00 to 59</string>
     <string name="content_description_duration_seconds">Seconds, 00 to 59</string>
     <string name="content_description_edit_duration">Edit duration, %1$s</string>
+    <string name="content_description_duration_hours">Hours, 00 to 23</string>
+    <string name="content_description_edit_match_duration">Edit match duration, %1$s</string>
     <string name="content_description_remove_item">Remove %1$s</string>
     <string name="content_description_add">Add</string>
     <string name="content_description_toggle_favourite">Toggle add to favourites</string>

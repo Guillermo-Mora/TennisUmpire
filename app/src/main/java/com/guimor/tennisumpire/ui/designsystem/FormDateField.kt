@@ -47,13 +47,14 @@ fun FormDateField(
     formFieldDataType: FormFieldDataType<LocalDate>,
     onDateSelected: (newValue: LocalDate?) -> Unit,
     label: String,
-    required: Boolean = false
+    required: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
     var selectedDate by rememberSaveable { mutableStateOf<Long?>(null) }
     var showModal by rememberSaveable { mutableStateOf(false) }
     val dateInputPattern = stringResource(R.string.date_input_pattern)
     Row(
-        modifier = Modifier
+        modifier = modifier
             .widthIn(max = 560.dp)
             .fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(
@@ -79,7 +80,7 @@ fun FormDateField(
             label = { Text(label) },
             trailingIcon = {
                 IconButton(
-                    onClick = {}
+                    onClick = { showModal = true }
                 ) {
                     Icon(
                         imageVector = date_rangeIcon,
@@ -115,6 +116,7 @@ fun FormDateField(
         )
         if (showModal) {
             DatePickerModal(
+                initialSelectedDateMillis = formFieldDataType.value?.toUtcMillis(),
                 onDateSelected = { onDateSelected(it) },
                 onDismiss = { showModal = false }
             )
@@ -125,13 +127,19 @@ fun FormDateField(
 private fun LocalDate.formatDate(pattern: String) =
     DateTimeFormatter.ofPattern(pattern).format(this)
 
+private fun LocalDate.toUtcMillis(): Long =
+    atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DatePickerModal(
     onDateSelected: (LocalDate?) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    initialSelectedDateMillis: Long? = null,
 ) {
-    val datePickerState = rememberDatePickerState()
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = initialSelectedDateMillis,
+    )
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
