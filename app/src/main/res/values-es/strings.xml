@@ -410,8 +410,8 @@
     //Rule timing
     <string name="rule_timing_title">Tiempos</string>
     <string name="rule_change_of_ends">Cambios de lado</string>
-    <string name="rule_between_points">Entre puntos</string>
-    <string name="rule_changeover_break">Descanso de cambio de lado</string>
+    <string name="rule_between_points">Tiempo entre puntos</string>
+    <string name="rule_changeover_break">Descanso por cambio de lado</string>
     <string name="rule_set_break">Descanso entre sets</string>
     <string name="rule_timer_off">Desactivado</string>
     <string name="rule_side_changes_on">Activados</string>

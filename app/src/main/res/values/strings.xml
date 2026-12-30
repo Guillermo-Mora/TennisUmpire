@@ -412,9 +412,9 @@
     //Rule timing
     <string name="rule_timing_title">Timing</string>
     <string name="rule_change_of_ends">Change of ends</string>
-    <string name="rule_between_points">Between points</string>
-    <string name="rule_changeover_break">Changeover break</string>
-    <string name="rule_set_break">Set break</string>
+    <string name="rule_between_points">Time between points</string>
+    <string name="rule_changeover_break">Break at change of ends</string>
+    <string name="rule_set_break">Break between sets</string>
     <string name="rule_timer_off">Off</string>
     <string name="rule_side_changes_on">On</string>
     <string name="rule_side_changes_off">Off</string>
