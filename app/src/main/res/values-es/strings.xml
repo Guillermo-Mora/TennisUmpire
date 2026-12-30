@@ -282,6 +282,10 @@
     <string name="rule_updated">Regla %1$s actualizada</string>
     <string name="rule_deleted">Regla %1$s eliminada</string>
     <string name="rule_not_found">La regla %1$s ya no existe</string>
+    <string name="match_created">Resultado creado</string>
+    <string name="match_updated">Resultado actualizado</string>
+    <string name="match_deleted">Resultado eliminado</string>
+    <string name="match_not_found">El resultado ya no existe</string>
     <string name="undo">Deshacer</string>
     <string name="restore_failed">No se pudo restaurar el registro</string>
     <string name="unexpected_error">Algo salió mal</string>

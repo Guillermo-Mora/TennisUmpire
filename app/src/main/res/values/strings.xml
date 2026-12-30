@@ -282,6 +282,10 @@
     <string name="rule_updated">Rule %1$s updated</string>
     <string name="rule_deleted">Rule %1$s deleted</string>
     <string name="rule_not_found">Rule %1$s no longer exists</string>
+    <string name="match_created">Result created</string>
+    <string name="match_updated">Result updated</string>
+    <string name="match_deleted">Result deleted</string>
+    <string name="match_not_found">The result no longer exists</string>
     <string name="undo">Undo</string>
     <string name="restore_failed">Couldn\'t restore the record</string>
     <string name="unexpected_error">Something went wrong</string>

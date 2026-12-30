@@ -35,6 +35,42 @@ class OperationMessagesTest {
     }
 
     @Test
+    fun `match success messages use the result resource without name arguments`() {
+        val created = OperationMessages.success(EntityType.MATCH, OperationAction.CREATED, "")
+        val updated = OperationMessages.success(EntityType.MATCH, OperationAction.UPDATED, "")
+
+        assertEquals(R.string.match_created, created.text.resourceId)
+        assertEquals(R.string.match_updated, updated.text.resourceId)
+        assertEquals(emptyList<String>(), created.text.args)
+        assertEquals(emptyList<String>(), updated.text.args)
+    }
+
+    @Test
+    fun `match deleted message carries the undo delete action without name arguments`() {
+        val message = OperationMessages.deleted(
+            entityType = EntityType.MATCH,
+            name = "",
+            uid = 9
+        )
+
+        assertEquals(R.string.match_deleted, message.text.resourceId)
+        assertEquals(emptyList<String>(), message.text.args)
+        assertEquals(
+            UiMessageAction.UndoDelete(entityType = EntityType.MATCH, uid = 9),
+            message.action
+        )
+    }
+
+    @Test
+    fun `match not found error uses the match resource without name arguments`() {
+        val message = OperationMessages.error(EntityType.MATCH, OperationError.NotFound, "")
+
+        assertEquals(R.string.match_not_found, message.text.resourceId)
+        assertEquals(emptyList<String>(), message.text.args)
+        assertEquals(UiMessageType.ERROR, message.type)
+    }
+
+    @Test
     fun `player deleted message carries the undo delete action with the uid`() {
         val name = "N. Larsson"
 

@@ -27,6 +27,7 @@ class UndoDeleteHandler @Inject constructor(
                 when (action.entityType) {
                     EntityType.PLAYER -> softDeleteManager.restorePlayer(action.uid)
                     EntityType.RULE -> softDeleteManager.restoreRule(action.uid)
+                    EntityType.MATCH -> softDeleteManager.restoreMatch(action.uid)
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation

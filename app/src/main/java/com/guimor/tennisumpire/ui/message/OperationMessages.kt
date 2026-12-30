@@ -6,7 +6,8 @@ import com.guimor.tennisumpire.domain.uimessage.UiText
 
 enum class EntityType {
     PLAYER,
-    RULE
+    RULE,
+    MATCH
 }
 
 enum class OperationAction {
@@ -34,9 +35,15 @@ object OperationMessages {
                 OperationAction.CREATED -> R.string.rule_created
                 OperationAction.UPDATED -> R.string.rule_updated
             }
+
+            EntityType.MATCH -> when (action) {
+                OperationAction.CREATED -> R.string.match_created
+                OperationAction.UPDATED -> R.string.match_updated
+            }
         }
+        val args = if (entityType == EntityType.MATCH) emptyList() else listOf(name)
         return UiMessage(
-            text = UiText(resourceId = resourceId, args = listOf(name)),
+            text = UiText(resourceId = resourceId, args = args),
             type = UiMessageType.SUCCESS
         )
     }
@@ -53,9 +60,11 @@ object OperationMessages {
         val resourceId = when (entityType) {
             EntityType.PLAYER -> R.string.player_deleted
             EntityType.RULE -> R.string.rule_deleted
+            EntityType.MATCH -> R.string.match_deleted
         }
+        val args = if (entityType == EntityType.MATCH) emptyList() else listOf(name)
         return UiMessage(
-            text = UiText(resourceId = resourceId, args = listOf(name)),
+            text = UiText(resourceId = resourceId, args = args),
             type = UiMessageType.SUCCESS,
             action = UiMessageAction.UndoDelete(entityType = entityType, uid = uid)
         )
@@ -70,15 +79,17 @@ object OperationMessages {
             OperationError.NotFound -> when (entityType) {
                 EntityType.PLAYER -> R.string.player_not_found
                 EntityType.RULE -> R.string.rule_not_found
+                EntityType.MATCH -> R.string.match_not_found
             }
 
             OperationError.FileNotFound -> R.string.file_doesn_t_exists
             OperationError.CannotCreateDirectory -> R.string.can_t_create_directory
             is OperationError.Unexpected -> R.string.unexpected_error
         }
-        val args = when (error) {
-            OperationError.NotFound -> listOf(name)
-            else -> emptyList()
+        val args = when {
+            error != OperationError.NotFound -> emptyList()
+            entityType == EntityType.MATCH -> emptyList()
+            else -> listOf(name)
         }
         return UiMessage(
             text = UiText(resourceId = resourceId, args = args),
