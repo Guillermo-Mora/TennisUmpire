@@ -521,7 +521,7 @@
     <string name="result_team_one">Team 1</string>
     <string name="result_team_two">Team 2</string>
     <string name="result_player_slot">Player %1$d</string>
-    <string name="result_team_pair">%1$s &amp; %2$s</string>
+    <string name="result_team_pair">%1$s / %2$s</string>
     <string name="result_rule">Rule</string>
     <string name="result_winner">Winner</string>
     <string name="result_winner_from_result">The winner comes from the result score. Saving is available once the result section exists.</string>

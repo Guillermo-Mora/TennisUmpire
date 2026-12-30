@@ -519,7 +519,7 @@
     <string name="result_team_one">Equipo 1</string>
     <string name="result_team_two">Equipo 2</string>
     <string name="result_player_slot">Jugador %1$d</string>
-    <string name="result_team_pair">%1$s y %2$s</string>
+    <string name="result_team_pair">%1$s / %2$s</string>
     <string name="result_rule">Regla</string>
     <string name="result_winner">Ganador</string>
     <string name="result_winner_from_result">El ganador se obtiene del resultado. Solo se podrá guardar cuando exista la sección de resultado.</string>
