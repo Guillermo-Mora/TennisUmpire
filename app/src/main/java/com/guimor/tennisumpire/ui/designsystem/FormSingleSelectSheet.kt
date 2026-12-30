@@ -78,7 +78,7 @@ fun FormSingleSelectSheetField(
         } else {
             null
         },
-        colors = ExposedDropdownMenuDefaults.textFieldColors(),
+        colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
         modifier = modifier
             .widthIn(max = 560.dp)
             .fillMaxWidth()
