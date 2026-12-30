@@ -506,6 +506,24 @@
     <string name="form_hours_minutes_picker_unset">Sin definir</string>
     <string name="form_hours_minutes_picker_clear">Borrar</string>
     //Result form
+    <string name="result_new">Nuevo resultado</string>
+    <string name="result_edit">Editar resultado</string>
+    <string name="result_create">Crear resultado</string>
+    <string name="result_match_type">Tipo de partido</string>
+    <string name="result_match_type_singles">Individuales</string>
+    <string name="result_match_type_doubles">Dobles</string>
+    <string name="result_date">Fecha</string>
+    <string name="result_surface">Superficie</string>
+    <string name="result_duration">Duración</string>
+    <string name="result_players">Jugadores</string>
+    <string name="result_team_one">Equipo 1</string>
+    <string name="result_team_two">Equipo 2</string>
+    <string name="result_player_slot">Jugador %1$d</string>
+    <string name="result_team_pair">%1$s y %2$s</string>
+    <string name="result_rule">Regla</string>
+    <string name="result_winner">Ganador</string>
+    <string name="result_winner_from_result">El ganador se obtiene del resultado. Solo se podrá guardar cuando exista la sección de resultado.</string>
+    <string name="result_player_search_placeholder">Buscar jugadores...</string>
     //Matches and results placeholders
     <string name="match_placeholder">Partido x VS y</string>
     <string name="result_placeholder">Resultado x VS y</string>

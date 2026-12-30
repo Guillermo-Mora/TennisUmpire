@@ -26,7 +26,7 @@ import com.guimor.tennisumpire.feature.players.form.PlayerFormRoot
 import com.guimor.tennisumpire.feature.rules.form.RuleFormRoot
 import com.guimor.tennisumpire.feature.main.MainRoot
 import com.guimor.tennisumpire.feature.matches.NewMatchScreen
-import com.guimor.tennisumpire.feature.results.NewResultScreen
+import com.guimor.tennisumpire.feature.results.form.EditOrNewResultRoot
 import com.guimor.tennisumpire.feature.onboarding.OnboardingRoot
 import com.guimor.tennisumpire.feature.players.profile.PlayerProfileRoot
 import com.guimor.tennisumpire.feature.rules.details.RuleDetailsRoot
@@ -139,8 +139,9 @@ fun NavigationRoot(
             )
         }
         entry<NavRoutesRoot.NewResult> {
-            NewResultScreen(
-                onNavigateBack = navigator::goBack
+            EditOrNewResultRoot(
+                matchUid = null,
+                onNavigateBack = navigator::goBack,
             )
         }
         entry<NavRoutesRoot.NewPlayer> {

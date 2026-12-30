@@ -508,6 +508,24 @@
     <string name="form_hours_minutes_picker_unset">Not set</string>
     <string name="form_hours_minutes_picker_clear">Clear</string>
     //Result form
+    <string name="result_new">New result</string>
+    <string name="result_edit">Edit result</string>
+    <string name="result_create">Create result</string>
+    <string name="result_match_type">Match type</string>
+    <string name="result_match_type_singles">Singles</string>
+    <string name="result_match_type_doubles">Doubles</string>
+    <string name="result_date">Date</string>
+    <string name="result_surface">Surface</string>
+    <string name="result_duration">Duration</string>
+    <string name="result_players">Players</string>
+    <string name="result_team_one">Team 1</string>
+    <string name="result_team_two">Team 2</string>
+    <string name="result_player_slot">Player %1$d</string>
+    <string name="result_team_pair">%1$s &amp; %2$s</string>
+    <string name="result_rule">Rule</string>
+    <string name="result_winner">Winner</string>
+    <string name="result_winner_from_result">The winner comes from the result score. Saving is available once the result section exists.</string>
+    <string name="result_player_search_placeholder">Search players...</string>
     //Matches and results placeholders
     <string name="match_placeholder">Match x VS y</string>
     <string name="result_placeholder">Result x VS y</string>
