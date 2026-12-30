@@ -122,7 +122,7 @@ class MatchRepositoryReadTest {
             ) as OperationResult.Success).value
 
             val singles = repository.getMatch(singlesId)
-            assertNull(singles.match.surfaceId)
+            assertNull(singles.match.surface)
             assertEquals(
                 listOf(TeamSide.TEAM_ONE to 1, TeamSide.TEAM_TWO to 1),
                 singles.participants.map { it.side to it.slot }

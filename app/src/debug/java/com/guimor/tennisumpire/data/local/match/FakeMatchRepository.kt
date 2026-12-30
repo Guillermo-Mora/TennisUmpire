@@ -5,6 +5,7 @@ import androidx.paging.PagingState
 import com.guimor.tennisumpire.domain.model.match.MatchStatus
 import com.guimor.tennisumpire.domain.model.match.MatchType
 import com.guimor.tennisumpire.domain.model.match.TeamSide
+import com.guimor.tennisumpire.domain.model.surface.Surface
 import com.guimor.tennisumpire.domain.operationresult.MutationResult
 import com.guimor.tennisumpire.domain.operationresult.OperationError
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
@@ -192,7 +193,7 @@ class FakeMatchRepository(
                     matchType = MatchType.SINGLES,
                     playedOn = LocalDate.of(2026, 6, 14),
                     winnerSide = TeamSide.TEAM_ONE,
-                    surfaceId = 1,
+                    surface = Surface.HARD_COURT,
                     ruleId = 1,
                 ),
                 participants = listOf(

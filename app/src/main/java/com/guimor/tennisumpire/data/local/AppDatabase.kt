@@ -14,18 +14,15 @@ import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.data.local.player.PlayerDao
 import com.guimor.tennisumpire.data.local.rule.Rule
 import com.guimor.tennisumpire.data.local.rule.RuleDao
-import com.guimor.tennisumpire.data.local.surface.Surface
-import com.guimor.tennisumpire.data.local.surface.SurfaceDao
 
 @Database(
-    version = 8,
+    version = 9,
     entities = [
         Player::class,
         Rule::class,
         Match::class,
         MatchParticipant::class,
         MatchSet::class,
-        Surface::class,
     ],
     exportSchema = true,
     autoMigrations = [
@@ -41,5 +38,4 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun playerDao(): PlayerDao
     abstract fun ruleDao(): RuleDao
     abstract fun matchDao(): MatchDao
-    abstract fun surfaceDao(): SurfaceDao
 }

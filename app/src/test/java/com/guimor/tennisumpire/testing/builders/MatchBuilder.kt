@@ -4,6 +4,7 @@ import com.guimor.tennisumpire.data.local.match.Match
 import com.guimor.tennisumpire.domain.model.match.MatchStatus
 import com.guimor.tennisumpire.domain.model.match.MatchType
 import com.guimor.tennisumpire.domain.model.match.TeamSide
+import com.guimor.tennisumpire.domain.model.surface.Surface
 import java.time.LocalDate
 
 /**
@@ -15,7 +16,7 @@ class MatchBuilder {
     private var matchType: MatchType = MatchType.SINGLES
     private var playedOn: LocalDate = LocalDate.of(2026, 6, 14)
     private var winnerSide: TeamSide? = TeamSide.TEAM_ONE
-    private var surfaceId: Int? = null
+    private var surface: Surface? = null
     private var ruleId: Int? = null
     private var isDeleted: Boolean = false
 
@@ -24,7 +25,7 @@ class MatchBuilder {
     fun withMatchType(value: MatchType) = apply { matchType = value }
     fun withPlayedOn(value: LocalDate) = apply { playedOn = value }
     fun withWinnerSide(value: TeamSide?) = apply { winnerSide = value }
-    fun withSurfaceId(value: Int?) = apply { surfaceId = value }
+    fun withSurface(value: Surface?) = apply { surface = value }
     fun withRuleId(value: Int?) = apply { ruleId = value }
     fun withIsDeleted(value: Boolean) = apply { isDeleted = value }
 
@@ -34,7 +35,7 @@ class MatchBuilder {
         matchType = matchType,
         playedOn = playedOn,
         winnerSide = winnerSide,
-        surfaceId = surfaceId,
+        surface = surface,
         ruleId = ruleId,
         isDeleted = isDeleted,
     )

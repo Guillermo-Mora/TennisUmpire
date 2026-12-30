@@ -1,15 +1,13 @@
 package com.guimor.tennisumpire.data.local.match
 
 import androidx.room.Room
-import androidx.room.execSQL
-import androidx.room.useWriterConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.guimor.tennisumpire.data.local.AppDatabase
 import com.guimor.tennisumpire.data.local.player.PlayerRepositoryImpl
 import com.guimor.tennisumpire.data.local.rule.RuleRepositoryImpl
-import com.guimor.tennisumpire.data.local.surface.SurfaceRepositoryImpl
 import com.guimor.tennisumpire.domain.model.match.TeamSide
+import com.guimor.tennisumpire.domain.model.surface.Surface
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
 import com.guimor.tennisumpire.testing.builders.MatchBuilder
 import com.guimor.tennisumpire.testing.builders.MatchParticipantBuilder
@@ -17,7 +15,6 @@ import com.guimor.tennisumpire.testing.builders.MatchSetBuilder
 import com.guimor.tennisumpire.testing.builders.MatchWithDetailsBuilder
 import com.guimor.tennisumpire.testing.builders.PlayerBuilder
 import com.guimor.tennisumpire.testing.builders.RuleBuilder
-import com.guimor.tennisumpire.testing.builders.SurfaceBuilder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -35,7 +32,6 @@ class MatchRepositoryReferenceTest {
     private lateinit var matchRepository: MatchRepositoryImpl
     private lateinit var ruleRepository: RuleRepositoryImpl
     private lateinit var playerRepository: PlayerRepositoryImpl
-    private lateinit var surfaceRepository: SurfaceRepositoryImpl
 
     @Before
     fun setUp() {
@@ -49,7 +45,6 @@ class MatchRepositoryReferenceTest {
         matchRepository = MatchRepositoryImpl(database.matchDao())
         ruleRepository = RuleRepositoryImpl(database.ruleDao())
         playerRepository = PlayerRepositoryImpl(database.playerDao())
-        surfaceRepository = SurfaceRepositoryImpl(database.surfaceDao())
     }
 
     @After
@@ -159,31 +154,25 @@ class MatchRepositoryReferenceTest {
         }
 
     @Test
-    fun `removing a referenced surface clears the match surface reference and keeps results`() =
-        runTest {
-            val surfaceId = (surfaceRepository.insertSurface(
-                SurfaceBuilder().withUid(0).withName("Cemento").build()
-            ) as OperationResult.Success).value
-            val matchId = insertMatch(surfaceId = surfaceId)
-            val before = matchRepository.getMatch(matchId)
-            assertEquals(surfaceId, before.match.surfaceId)
+    fun `saving a match without a surface reads back null`() = runTest {
+        val matchId = insertMatch()
 
-            database.useWriterConnection { connection ->
-                connection.execSQL("DELETE FROM Surface WHERE uid = $surfaceId")
-            }
+        assertNull(matchRepository.getMatch(matchId).match.surface)
+    }
 
-            val after = matchRepository.getMatch(matchId)
-            assertNull(after.match.surfaceId)
-            assertEquals(before.match.copy(surfaceId = null), after.match)
-            assertEquals(before.participants, after.participants)
-            assertEquals(before.sets, after.sets)
-            assertEquals(matchId, matchRepository.getMatchFlow(matchId).first()?.match?.uid)
+    @Test
+    fun `saving a match with a fixed surface reads back the same value`() = runTest {
+        Surface.entries.forEach { surface ->
+            val matchId = insertMatch(surface = surface)
+
+            assertEquals(surface, matchRepository.getMatch(matchId).match.surface)
         }
+    }
 
     private suspend fun insertMatch(
         ruleId: Int? = null,
-        surfaceId: Int? = null,
         withPlayer: Boolean = false,
+        surface: Surface? = null,
     ): Int {
         val participants = listOf(
             MatchParticipantBuilder()
@@ -221,8 +210,8 @@ class MatchRepositoryReferenceTest {
                     MatchBuilder()
                         .withUid(0)
                         .withRuleId(ruleId)
-                        .withSurfaceId(surfaceId)
                         .withWinnerSide(TeamSide.TEAM_ONE)
+                        .withSurface(surface)
                         .build()
                 )
                 .withParticipants(participants)

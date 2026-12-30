@@ -6,6 +6,7 @@ import com.guimor.tennisumpire.domain.model.match.MatchType
 import com.guimor.tennisumpire.domain.model.match.TeamSide
 import com.guimor.tennisumpire.domain.model.player.PlayerGender
 import com.guimor.tennisumpire.domain.model.rule.RuleSetsQuantityType
+import com.guimor.tennisumpire.domain.model.surface.Surface
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -89,21 +90,21 @@ class BuildersTest {
         assertEquals(MatchStatus.COMPLETED, defaultMatch.status)
         assertEquals(MatchType.SINGLES, defaultMatch.matchType)
         assertEquals(TeamSide.TEAM_ONE, defaultMatch.winnerSide)
-        assertNull(defaultMatch.surfaceId)
+        assertNull(defaultMatch.surface)
         assertNull(defaultMatch.ruleId)
 
         val customMatch = MatchBuilder()
             .withStatus(MatchStatus.IN_PROGRESS)
             .withMatchType(MatchType.DOUBLES)
             .withWinnerSide(null)
-            .withSurfaceId(3)
+            .withSurface(Surface.CLAY)
             .withRuleId(4)
             .build()
 
         assertEquals(MatchStatus.IN_PROGRESS, customMatch.status)
         assertEquals(MatchType.DOUBLES, customMatch.matchType)
         assertNull(customMatch.winnerSide)
-        assertEquals(3, customMatch.surfaceId)
+        assertEquals(Surface.CLAY, customMatch.surface)
         assertEquals(4, customMatch.ruleId)
     }
 
@@ -179,20 +180,5 @@ class BuildersTest {
         assertEquals(7, customDetails.match.uid)
         assertEquals(participants, customDetails.participants)
         assertEquals(sets, customDetails.sets)
-    }
-
-    @Test
-    fun `surface builder keeps realistic defaults and applies overrides`() {
-        val defaultSurface = SurfaceBuilder().build()
-        assertEquals(1, defaultSurface.uid)
-        assertEquals("Cemento", defaultSurface.name)
-
-        val customSurface = SurfaceBuilder()
-            .withUid(4)
-            .withName("Synthetic")
-            .build()
-
-        assertEquals(4, customSurface.uid)
-        assertEquals("Synthetic", customSurface.name)
     }
 }
