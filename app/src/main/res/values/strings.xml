@@ -526,6 +526,8 @@
     <string name="result_winner">Winner</string>
     <string name="result_winner_from_result">The winner comes from the result score. Saving is available once the result section exists.</string>
     <string name="result_player_search_placeholder">Search players...</string>
+    <string name="result_rule_search_placeholder">Search rules...</string>
+    <string name="result_selector_clear">Clear</string>
     <string name="retry">Retry</string>
     //Matches and results placeholders
     <string name="match_placeholder">Match x VS y</string>

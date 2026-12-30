@@ -524,6 +524,8 @@
     <string name="result_winner">Ganador</string>
     <string name="result_winner_from_result">El ganador se obtiene del resultado. Solo se podrá guardar cuando exista la sección de resultado.</string>
     <string name="result_player_search_placeholder">Buscar jugadores...</string>
+    <string name="result_rule_search_placeholder">Buscar reglas...</string>
+    <string name="result_selector_clear">Borrar</string>
     <string name="retry">Reintentar</string>
     //Matches and results placeholders
     <string name="match_placeholder">Partido x VS y</string>

@@ -4,7 +4,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class FormPagedPlayerMenuTest {
+class FormPagedPlayerSheetTest {
     @Test
     fun `players selected in another slot are excluded`() {
         assertFalse(isPlayerSelectable(playerUid = 2, excludedPlayerIds = setOf(1, 2)))
