@@ -165,23 +165,6 @@ its stored display name.
 - **THEN** the participant's player reference becomes null while its row, display name, match,
   and other children remain
 
-### Requirement: Surface reference is optional and deletion-safe
-A match SHALL store an optional surface reference, and leaving the surface unset SHALL store
-null. Removing a referenced surface SHALL clear the match's surface reference without removing
-the match, participants, or sets.
-
-#### Scenario: Save without a surface
-- **WHEN** a result is saved without a surface
-- **THEN** its surface reference is stored as null
-
-#### Scenario: Save with a surface
-- **WHEN** a result is saved referencing an existing surface
-- **THEN** its surface reference stores that surface identifier
-
-#### Scenario: Remove a referenced surface
-- **WHEN** a surface referenced by a match is permanently removed
-- **THEN** the match's surface reference becomes null and the match and its children remain
-
 ### Requirement: Soft delete hides matches and restore reveals them
 Soft-deleting an active match SHALL mark it deleted without removing its header, participants,
 or sets. Restoring a soft-deleted match SHALL make it active again with all children intact.
@@ -235,3 +218,37 @@ continues, and cancellation SHALL propagate.
 #### Scenario: Propagate purge cancellation
 - **WHEN** a match purge is cancelled during startup maintenance
 - **THEN** cancellation propagates instead of being swallowed
+
+### Requirement: Match surface selection is optional
+A match SHALL store an optional fixed surface value, and leaving the surface unset SHALL store
+null. Stored surface values SHALL remain readable independently of any other stored records.
+
+#### Scenario: Save without a surface
+- **WHEN** a result is saved without a surface
+- **THEN** its surface value is stored as null
+
+#### Scenario: Save with a surface
+- **WHEN** a result is saved with a fixed surface selected
+- **THEN** its stored surface value is that fixed surface
+
+#### Scenario: Read a stored surface
+- **WHEN** a result saved with a surface is read back
+- **THEN** it returns the same fixed surface value
+
+### Requirement: Existing surface references migrate to fixed surfaces
+Upgrading an existing database SHALL map stored match surface references whose names match
+`Cemento`, `Hierba`, `Tierra batida`, or `Moqueta` to the corresponding fixed surface. References
+to custom or unknown surfaces SHALL become null. Matches, participants, and sets SHALL be
+preserved.
+
+#### Scenario: Migrate a default surface reference
+- **WHEN** an existing match references a stored surface named `Cemento`
+- **THEN** after upgrade the match references the hard court surface
+
+#### Scenario: Migrate a custom surface reference
+- **WHEN** an existing match references a stored surface named `Synthetic`
+- **THEN** after upgrade the match surface is null and the match and its children remain
+
+#### Scenario: Migrate a match without a surface
+- **WHEN** an existing match has no surface reference
+- **THEN** after upgrade the match surface remains null
