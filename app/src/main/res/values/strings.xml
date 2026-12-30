@@ -500,6 +500,11 @@
     //Matches and results placeholders
     <string name="match_placeholder">Match x VS y</string>
     <string name="result_placeholder">Result x VS y</string>
+    //Surfaces
+    <string name="hard_court">Hard court</string>
+    <string name="grass">Grass</string>
+    <string name="clay">Clay</string>
+    <string name="carpet">Carpet</string>
     //Accessibility descriptions
     <string name="content_description_settings">Settings</string>
     <string name="content_description_navigate_back">Navigate back</string>

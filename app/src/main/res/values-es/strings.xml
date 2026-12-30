@@ -498,6 +498,11 @@
     //Matches and results placeholders
     <string name="match_placeholder">Partido x VS y</string>
     <string name="result_placeholder">Resultado x VS y</string>
+    //Surfaces
+    <string name="hard_court">Cemento</string>
+    <string name="grass">Hierba</string>
+    <string name="clay">Tierra batida</string>
+    <string name="carpet">Moqueta</string>
     //Accessibility descriptions
     <string name="content_description_settings">Ajustes</string>
     <string name="content_description_navigate_back">Navegar atrás</string>
