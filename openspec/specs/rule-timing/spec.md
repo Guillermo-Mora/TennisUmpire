@@ -105,9 +105,9 @@ enable switch.
 
 The rule editor SHALL show a `Tiempos`/`Timing` section after the deciding-set section. The
 section SHALL contain a `Cambios de lado`/`Change of ends` switch and one row for each timer
-(`Entre puntos`/`Between points`, `Descanso de cambio de lado`/`Changeover break`,
-`Descanso entre sets`/`Set break`), each row with an enable switch and a duration control
-that opens the duration picker.
+(`Tiempo entre puntos`/`Time between points`, `Descanso por cambio de lado`/`Break at change
+of ends`, `Descanso entre sets`/`Break between sets`), each row with an enable switch and a
+duration control that opens the duration picker.
 
 #### Scenario: Timing section appears in the rule form
 
@@ -118,8 +118,8 @@ that opens the duration picker.
 #### Scenario: Timing section shows every control
 
 - **WHEN** side changes are enabled and all three timers are enabled
-- **THEN** the section shows the side-changes switch, the between-points row, the changeover
-  row and the set-break row
+- **THEN** the section shows the side-changes switch, the time-between-points row, the
+  break-at-change-of-ends row and the break-between-sets row
 - **AND** each timer row shows its enable switch and duration control
 
 ### Requirement: Timer switches gate their duration control without losing it
@@ -206,26 +206,29 @@ the prompt.
 
 The rule details screen SHALL show a `Tiempos`/`Timing` card after the deciding-set card. It
 SHALL show the side-changes state, every enabled timer with its `MM:SS` duration, and every
-disabled timer as `Desactivado`/`Off`. When side changes are off, the changeover timer entry
-SHALL be omitted.
+disabled timer as `Desactivado`/`Off`. When side changes are off, the break-at-change-of-ends
+timer entry SHALL be omitted.
 
 #### Scenario: Details show enabled timers with durations
 
 - **WHEN** the details screen shows a rule with traditional timing
 - **THEN** the timing card shows side changes as `Activados`/`On`
-- **AND** it shows between points as 00:25, changeover as 01:30 and set break as 02:00
+- **AND** it shows `Tiempo entre puntos`/`Time between points` as 00:25, `Descanso por
+  cambio de lado`/`Break at change of ends` as 01:30 and `Descanso entre sets`/`Break between
+  sets` as 02:00
 
 #### Scenario: Details mark a disabled timer
 
-- **WHEN** the details screen shows a rule with the set-break timer disabled
-- **THEN** the set-break entry shows `Desactivado`/`Off`
+- **WHEN** the details screen shows a rule with the break-between-sets timer disabled
+- **THEN** the `Descanso entre sets`/`Break between sets` entry shows
+  `Desactivado`/`Off`
 
 #### Scenario: Details omit changeover when side changes are off
 
 - **WHEN** the details screen shows a rule with side changes disabled
 - **THEN** the timing card shows side changes as `Desactivados`/`Off`
-- **AND** the changeover timer entry is not shown
-- **AND** the between-points and set-break entries remain shown
+- **AND** the break-at-change-of-ends timer entry is not shown
+- **AND** the time-between-points and break-between-sets entries remain shown
 
 ### Requirement: Duration picker opens from a compact tappable control
 
