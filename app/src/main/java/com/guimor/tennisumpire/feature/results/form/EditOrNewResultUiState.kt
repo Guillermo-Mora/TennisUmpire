@@ -1,9 +1,8 @@
 package com.guimor.tennisumpire.feature.results.form
 
-import com.guimor.tennisumpire.data.local.rule.Rule
 import com.guimor.tennisumpire.domain.model.match.MatchType
-import com.guimor.tennisumpire.domain.model.match.TeamSide
 import com.guimor.tennisumpire.domain.model.surface.Surface
+import com.guimor.tennisumpire.domain.uimessage.UiText
 import com.guimor.tennisumpire.ui.form.FormFieldDataType
 import java.time.LocalDate
 
@@ -30,11 +29,11 @@ data class EditOrNewResultUiState(
     val firstInvalidField: EditOrNewResultRequestableFieldIDs? = null,
     val matchType: MatchType = MatchType.SINGLES,
     val playedOn: FormFieldDataType<LocalDate> = FormFieldDataType(value = LocalDate.now()),
-    val winnerSide: FormFieldDataType<TeamSide> = FormFieldDataType(),
     val surface: Surface? = null,
     val durationMinutes: Int? = null,
     val playerSlots: Map<ResultPlayerSlot, PlayerSlotSelection> = defaultPlayerSlots(),
-    val rules: List<Rule> = emptyList(),
+    val sets: List<ResultSetEntry> = emptyList(),
+    val scoreError: UiText? = null,
     val ruleId: Int? = null,
     val playerSearchQuery: String = "",
     val showUnsavedChangesDialog: Boolean = false,

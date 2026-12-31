@@ -20,8 +20,14 @@ sealed interface ResultFormEvent {
         val player: Player?,
     ) : ResultFormEvent
 
-    data class RuleSelected(val value: Int?) : ResultFormEvent
-    data class WinnerSideChanged(val value: TeamSide) : ResultFormEvent
+    data class AddSet(val type: ResultSetType) : ResultFormEvent
+    data object RemoveLastSet : ResultFormEvent
+    data class SetScoreChanged(
+        val setIndex: Int,
+        val teamSide: TeamSide,
+        val value: String,
+    ) : ResultFormEvent
+
     data class PlayerSearchQueryChanged(val value: String) : ResultFormEvent
     data object OnSave : ResultFormEvent
     data object OnBackPressed : ResultFormEvent

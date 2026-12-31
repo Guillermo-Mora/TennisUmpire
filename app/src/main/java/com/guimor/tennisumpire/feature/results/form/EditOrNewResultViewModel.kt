@@ -10,9 +10,7 @@ import androidx.paging.filter
 import com.guimor.tennisumpire.data.local.match.MatchRepository
 import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.data.local.player.PlayerRepository
-import com.guimor.tennisumpire.data.local.rule.RuleRepository
 import com.guimor.tennisumpire.domain.model.match.MatchType
-import com.guimor.tennisumpire.domain.model.match.TeamSide
 import com.guimor.tennisumpire.domain.model.surface.Surface
 import com.guimor.tennisumpire.domain.operationresult.OperationError
 import com.guimor.tennisumpire.domain.operationresult.OperationResult
@@ -46,7 +44,6 @@ import java.time.LocalDate
 class EditOrNewResultViewModel @AssistedInject constructor(
     private val matchRepository: MatchRepository,
     private val playerRepository: PlayerRepository,
-    private val ruleRepository: RuleRepository,
     private val uiMessageManager: UiMessageManager,
     @Assisted("matchUid") private val matchUid: Int? = null,
 ) : ViewModel() {
@@ -86,8 +83,22 @@ class EditOrNewResultViewModel @AssistedInject constructor(
                 state.withPlayerSelected(event.slot, event.player)
             }
 
-            is ResultFormEvent.RuleSelected -> setRuleId(event.value)
-            is ResultFormEvent.WinnerSideChanged -> setWinnerSide(event.value)
+            is ResultFormEvent.AddSet -> _uiState.update { state ->
+                state.withSetAdded(event.type)
+            }
+
+            ResultFormEvent.RemoveLastSet -> _uiState.update { state ->
+                state.withLastSetRemoved()
+            }
+
+            is ResultFormEvent.SetScoreChanged -> _uiState.update { state ->
+                state.withScoreChanged(
+                    setIndex = event.setIndex,
+                    side = event.teamSide,
+                    value = event.value,
+                )
+            }
+
             is ResultFormEvent.PlayerSearchQueryChanged -> _uiState.update { state ->
                 state.copy(playerSearchQuery = event.value)
             }
@@ -122,30 +133,6 @@ class EditOrNewResultViewModel @AssistedInject constructor(
         _uiState.update { state -> state.copy(durationMinutes = value) }
     }
 
-    private fun setRuleId(value: Int?) {
-        _uiState.update { state ->
-            state.copy(
-                ruleId = value,
-                winnerSide = if (value != null) {
-                    state.winnerSide.copy(error = null)
-                } else {
-                    state.winnerSide
-                },
-            )
-        }
-    }
-
-    private fun setWinnerSide(value: TeamSide) {
-        _uiState.update { state ->
-            state.copy(
-                winnerSide = FormFieldDataType(
-                    value = value,
-                    error = null,
-                )
-            )
-        }
-    }
-
     private fun requestBack() {
         if (hasUnsavedChanges()) {
             _uiState.update { state -> state.copy(showUnsavedChangesDialog = true) }
@@ -172,13 +159,12 @@ class EditOrNewResultViewModel @AssistedInject constructor(
 
     private fun save() {
         if (uiState.value.isSaving) return
-        if (uiState.value.ruleId != null) return
         var firstErrorFieldID: EditOrNewResultRequestableFieldIDs? = null
         if (validatePlayedOn() && firstErrorFieldID == null) {
             firstErrorFieldID = EditOrNewResultRequestableFieldIDs.PLAYED_ON
         }
-        if (validateWinnerSide() && firstErrorFieldID == null) {
-            firstErrorFieldID = EditOrNewResultRequestableFieldIDs.WINNER_SIDE
+        if (validateScore() && firstErrorFieldID == null) {
+            firstErrorFieldID = EditOrNewResultRequestableFieldIDs.SCORE
         }
         _uiState.update { state ->
             state.copy(
@@ -256,14 +242,11 @@ class EditOrNewResultViewModel @AssistedInject constructor(
             true
         } ?: false
 
-    private fun validateWinnerSide(): Boolean =
-        ResultFormValidator.validateWinnerSide(
-            formFieldData = uiState.value.winnerSide,
-            ruleId = uiState.value.ruleId,
-        )?.let { updatedField ->
-            _uiState.update { state -> state.copy(winnerSide = updatedField) }
-            true
-        } ?: false
+    private fun validateScore(): Boolean {
+        val error = ResultFormValidator.validateScore(uiState.value.sets)
+        _uiState.update { state -> state.copy(scoreError = error) }
+        return error != null
+    }
 
     init {
         if (matchUid == null) {
@@ -273,15 +256,8 @@ class EditOrNewResultViewModel @AssistedInject constructor(
                 val loadedState = ResultFormMapper.stateFromMatch(
                     matchWithDetails = matchRepository.getMatch(matchUid)
                 )
-                _uiState.update { current ->
-                    loadedState.copy(rules = current.rules)
-                }
+                _uiState.update { loadedState }
                 savedSnapshot = ResultFormSnapshot.from(_uiState.value)
-            }
-        }
-        viewModelScope.launch {
-            ruleRepository.getAllRules().collect { rules ->
-                _uiState.update { state -> state.copy(rules = rules) }
             }
         }
     }
@@ -289,20 +265,20 @@ class EditOrNewResultViewModel @AssistedInject constructor(
     private data class ResultFormSnapshot(
         val matchType: MatchType,
         val playedOn: LocalDate?,
-        val winnerSide: TeamSide?,
         val surface: Surface?,
         val durationMinutes: Int?,
         val playerSlots: Map<ResultPlayerSlot, PlayerSlotSelection>,
+        val sets: List<ResultSetEntry>,
         val ruleId: Int?,
     ) {
         companion object {
             fun from(state: EditOrNewResultUiState) = ResultFormSnapshot(
                 matchType = state.matchType,
                 playedOn = state.playedOn.value,
-                winnerSide = state.winnerSide.value,
                 surface = state.surface,
                 durationMinutes = state.durationMinutes,
                 playerSlots = state.playerSlots,
+                sets = state.sets,
                 ruleId = state.ruleId,
             )
         }

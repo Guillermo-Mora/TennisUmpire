@@ -522,11 +522,22 @@
     <string name="result_team_two">Team 2</string>
     <string name="result_player_slot">Player %1$d</string>
     <string name="result_team_pair">%1$s / %2$s</string>
-    <string name="result_rule">Rule</string>
-    <string name="result_winner">Winner</string>
-    <string name="result_winner_from_result">The winner comes from the result score. Saving is available once the result section exists.</string>
+    <string name="result_score">Score</string>
+    <string name="result_add_set">Add set</string>
+    <string name="result_remove_last_set">Remove last set</string>
+    <string name="result_add_set_dialog_body">Choose the type of set to add</string>
+    <string name="result_set_type_games">Games set</string>
+    <string name="result_set_type_games_example">e.g. 6-4</string>
+    <string name="result_set_type_tiebreak">Tiebreak set</string>
+    <string name="result_set_type_tiebreak_example">e.g. 11-9</string>
+    <string name="result_set_tiebreak_badge" translatable="false">TB</string>
+    <string name="result_score_validation_error">Add at least one complete set</string>
+    <string name="result_match_draw">Draw</string>
+    <string name="content_description_tiebreak_set">Tiebreak set</string>
+    <string name="content_description_set_winner">Set won by %1$s</string>
+    <string name="content_description_match_winner">Match winner: %1$s</string>
+    <string name="content_description_match_draw">Match draw</string>
     <string name="result_player_search_placeholder">Search players...</string>
-    <string name="result_rule_search_placeholder">Search rules...</string>
     <string name="result_selector_clear">Clear</string>
     <string name="retry">Retry</string>
     //Matches and results placeholders

@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,14 +39,11 @@ import com.guimor.tennisumpire.data.local.player.Player
 import com.guimor.tennisumpire.domain.model.match.MatchType
 import com.guimor.tennisumpire.domain.model.match.TeamSide
 import com.guimor.tennisumpire.domain.model.surface.Surface
-import com.guimor.tennisumpire.domain.uimessage.asString
 import com.guimor.tennisumpire.ui.designsystem.BigSpacer
 import com.guimor.tennisumpire.ui.designsystem.DefaultSpacer
 import com.guimor.tennisumpire.ui.designsystem.FormDateField
 import com.guimor.tennisumpire.ui.designsystem.FormHoursMinutesPicker
-import com.guimor.tennisumpire.ui.designsystem.FormInformativeText
 import com.guimor.tennisumpire.ui.designsystem.FormListSingleSelectMenu
-import com.guimor.tennisumpire.ui.designsystem.FormListSingleSelectSheet
 import com.guimor.tennisumpire.ui.designsystem.FormPagedPlayerSheet
 import com.guimor.tennisumpire.ui.designsystem.FormSingleChoiceSegmentedButtonRow
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
@@ -57,7 +55,6 @@ import com.guimor.tennisumpire.ui.designsystem.SmallSpacer
 import com.guimor.tennisumpire.ui.designsystem.UnsavedChangesDialog
 import com.guimor.tennisumpire.ui.form.SegmentedButtonOption
 import com.guimor.tennisumpire.ui.icons.date_rangeIcon
-import com.guimor.tennisumpire.ui.message.toUiText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,27 +67,23 @@ fun EditOrNewResultScreen(
 ) {
     val snackBarHostState = LocalSnackbarHostState.current
     val playedOnRequester = remember { BringIntoViewRequester() }
-    val winnerRequester = remember { BringIntoViewRequester() }
+    val scoreRequester = remember { BringIntoViewRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
-    var selectorState by remember { mutableStateOf(ResultFormSelectorState()) }
+    var openPlayerSlot by remember { mutableStateOf<ResultPlayerSlot?>(null) }
+    var showAddSetDialog by rememberSaveable { mutableStateOf(false) }
     val saveButtonLabel = stringResource(
         if (uiState.isEditing) R.string.save_changes else R.string.result_create
     )
 
-    fun openSelector(selector: ResultFormSelector) {
-        selectorState = selectorState.opened(selector)
-        if (selector is ResultFormSelector.Player) {
-            onEvent(ResultFormEvent.PlayerSearchQueryChanged(""))
-        }
+    fun openPlayerSelector(slot: ResultPlayerSlot) {
+        openPlayerSlot = slot
+        onEvent(ResultFormEvent.PlayerSearchQueryChanged(""))
     }
 
     fun closeSelector() {
-        val activeSelector = selectorState.openSelector
-        selectorState = selectorState.dismissed()
-        if (activeSelector is ResultFormSelector.Player) {
-            onEvent(ResultFormEvent.PlayerSearchQueryChanged(""))
-        }
+        openPlayerSlot = null
+        onEvent(ResultFormEvent.PlayerSearchQueryChanged(""))
         keyboardController?.hide()
         focusManager.clearFocus()
     }
@@ -98,7 +91,7 @@ fun EditOrNewResultScreen(
     LaunchedEffect(uiState.saveAttempt) {
         when (uiState.firstInvalidField) {
             EditOrNewResultRequestableFieldIDs.PLAYED_ON -> playedOnRequester.bringIntoView()
-            EditOrNewResultRequestableFieldIDs.WINNER_SIDE -> winnerRequester.bringIntoView()
+            EditOrNewResultRequestableFieldIDs.SCORE -> scoreRequester.bringIntoView()
             null -> Unit
         }
     }
@@ -115,48 +108,19 @@ fun EditOrNewResultScreen(
     val slotLabels = ResultPlayerSlot.entries.associateWith { slot ->
         stringResource(R.string.result_player_slot, slot.labelNumber)
     }
-    val teamOneLabel = if (uiState.matchType == MatchType.SINGLES) {
-        uiState.playerSlotDisplayName(
-            slot = ResultPlayerSlot.PLAYER_1,
-            fallbackLabel = slotLabels.getValue(ResultPlayerSlot.PLAYER_1),
-        )
+    val teamOneParts = uiState.scoreTeamLabelParts(TeamSide.TEAM_ONE, slotLabels)
+    val teamOneScoreLabel = if (teamOneParts.size > 1) {
+        stringResource(R.string.result_team_pair, teamOneParts[0], teamOneParts[1])
     } else {
-        stringResource(
-            R.string.result_team_pair,
-            uiState.playerSlotDisplayName(
-                slot = ResultPlayerSlot.PLAYER_1,
-                fallbackLabel = slotLabels.getValue(ResultPlayerSlot.PLAYER_1),
-            ),
-            uiState.playerSlotDisplayName(
-                slot = ResultPlayerSlot.PLAYER_2,
-                fallbackLabel = slotLabels.getValue(ResultPlayerSlot.PLAYER_2),
-            ),
-        )
+        teamOneParts.firstOrNull().orEmpty()
     }
-    val teamTwoLabel = if (uiState.matchType == MatchType.SINGLES) {
-        uiState.playerSlotDisplayName(
-            slot = ResultPlayerSlot.PLAYER_2,
-            fallbackLabel = slotLabels.getValue(ResultPlayerSlot.PLAYER_2),
-        )
+    val teamTwoParts = uiState.scoreTeamLabelParts(TeamSide.TEAM_TWO, slotLabels)
+    val teamTwoScoreLabel = if (teamTwoParts.size > 1) {
+        stringResource(R.string.result_team_pair, teamTwoParts[0], teamTwoParts[1])
     } else {
-        stringResource(
-            R.string.result_team_pair,
-            uiState.playerSlotDisplayName(
-                slot = ResultPlayerSlot.PLAYER_3,
-                fallbackLabel = slotLabels.getValue(ResultPlayerSlot.PLAYER_3),
-            ),
-            uiState.playerSlotDisplayName(
-                slot = ResultPlayerSlot.PLAYER_4,
-                fallbackLabel = slotLabels.getValue(ResultPlayerSlot.PLAYER_4),
-            ),
-        )
+        teamTwoParts.firstOrNull().orEmpty()
     }
-    val winnerOptions = listOf(
-        SegmentedButtonOption(label = teamOneLabel, value = TeamSide.TEAM_ONE),
-        SegmentedButtonOption(label = teamTwoLabel, value = TeamSide.TEAM_TWO),
-    )
     val playerGroups = resultPlayerGroups(uiState.matchType)
-    val selectedRule = uiState.rules.firstOrNull { rule -> rule.uid == uiState.ruleId }
 
     Scaffold(
         snackbarHost = {
@@ -245,12 +209,9 @@ fun EditOrNewResultScreen(
                         slotLabels = slotLabels,
                         uiState = uiState,
                         players = players,
-                        selectorState = selectorState,
-                        onOpenSlot = { slot ->
-                            openSelector(ResultFormSelector.Player(slot))
-                        },
+                        openPlayerSlot = openPlayerSlot,
+                        onOpenSlot = { slot -> openPlayerSelector(slot) },
                         onSearchQueryChange = { query ->
-                            selectorState = selectorState.withSearchQuery(query)
                             onEvent(ResultFormEvent.PlayerSearchQueryChanged(query))
                         },
                         onCloseSelector = { closeSelector() },
@@ -260,60 +221,33 @@ fun EditOrNewResultScreen(
                 DefaultSpacer()
             }
             HorizontalDivider(modifier = Modifier.fillMaxWidth())
-            ResultFormSection {
+            ResultFormSection(
+                modifier = Modifier.bringIntoViewRequester(scoreRequester),
+            ) {
                 DefaultSpacer()
-                FormListSingleSelectSheet(
-                    label = stringResource(R.string.result_rule),
-                    value = selectedRule?.name.orEmpty(),
-                    options = uiState.rules,
-                    selectedOption = selectedRule,
-                    isOpen = selectorState.openSelector == ResultFormSelector.Rule,
-                    searchQuery = selectorState.searchQuery,
-                    onSearchQueryChange = { query ->
-                        selectorState = selectorState.withSearchQuery(query)
+                ResultScoreSection(
+                    sets = uiState.sets,
+                    scoreError = uiState.scoreError,
+                    teamOneLabel = teamOneScoreLabel,
+                    teamTwoLabel = teamTwoScoreLabel,
+                    addSetEnabled = canAddResultSet(uiState.sets),
+                    showAddSetDialog = showAddSetDialog,
+                    onAddSetClick = { showAddSetDialog = true },
+                    onDismissAddSetDialog = { showAddSetDialog = false },
+                    onAddSet = { type ->
+                        onEvent(ResultFormEvent.AddSet(type))
                     },
-                    onOpen = { openSelector(ResultFormSelector.Rule) },
-                    onDismissRequest = { closeSelector() },
-                    onSelected = { rule ->
-                        onEvent(ResultFormEvent.RuleSelected(rule.uid))
-                        closeSelector()
+                    onRemoveLastSet = {
+                        onEvent(ResultFormEvent.RemoveLastSet)
                     },
-                    onClear = {
-                        onEvent(ResultFormEvent.RuleSelected(null))
-                        closeSelector()
+                    onScoreChanged = { setIndex, side, value ->
+                        onEvent(ResultFormEvent.SetScoreChanged(setIndex, side, value))
                     },
-                    optionLabel = { rule -> rule.name },
-                    searchFilter = { query, rules -> filterRulesByQuery(rules, query) },
-                    searchPlaceholder = stringResource(R.string.result_rule_search_placeholder),
                 )
-                DefaultSpacer()
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .bringIntoViewRequester(winnerRequester),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    if (uiState.isManualWinnerRequired()) {
-                        FormSingleChoiceSegmentedButtonRow(
-                            label = stringResource(R.string.result_winner),
-                            selectedOption = uiState.winnerSide.value,
-                            options = winnerOptions,
-                            onClick = { onEvent(ResultFormEvent.WinnerSideChanged(it)) },
-                            required = true,
-                            errorText = uiState.winnerSide.error?.toUiText()?.asString(),
-                            singleLineOptionLabels = true,
-                        )
-                    } else {
-                        FormInformativeText(
-                            title = stringResource(R.string.result_winner),
-                            text = stringResource(R.string.result_winner_from_result),
-                        )
-                    }
-                }
                 BigSpacer()
                 Button(
                     onClick = { onEvent(ResultFormEvent.OnSave) },
-                    enabled = !uiState.isSaving && uiState.ruleId == null,
+                    enabled = !uiState.isSaving,
                 ) {
                     Text(saveButtonLabel)
                 }
@@ -332,13 +266,15 @@ fun EditOrNewResultScreen(
 
 @Composable
 private fun ResultFormSection(
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier = Modifier
             .padding(horizontal = 16.dp)
             .widthIn(max = 560.dp)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .then(modifier),
         horizontalAlignment = Alignment.CenterHorizontally,
         content = content,
     )
@@ -351,7 +287,7 @@ private fun PlayerSlotGroup(
     slotLabels: Map<ResultPlayerSlot, String>,
     uiState: EditOrNewResultUiState,
     players: LazyPagingItems<Player>,
-    selectorState: ResultFormSelectorState,
+    openPlayerSlot: ResultPlayerSlot?,
     onOpenSlot: (ResultPlayerSlot) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onCloseSelector: () -> Unit,
@@ -374,8 +310,8 @@ private fun PlayerSlotGroup(
                 selectedPlayerUid = uiState.selectedPlayerUid(slot),
                 excludedPlayerIds = uiState.excludedPlayerIds(slot),
                 players = players,
-                isOpen = selectorState.openSelector == ResultFormSelector.Player(slot),
-                searchQuery = selectorState.searchQuery,
+                isOpen = openPlayerSlot == slot,
+                searchQuery = uiState.playerSearchQuery,
                 onOpen = { onOpenSlot(slot) },
                 onDismissRequest = onCloseSelector,
                 onPlayerSelected = { player ->

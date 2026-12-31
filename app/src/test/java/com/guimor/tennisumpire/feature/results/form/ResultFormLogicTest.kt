@@ -3,7 +3,6 @@ package com.guimor.tennisumpire.feature.results.form
 import com.guimor.tennisumpire.domain.model.match.MatchType
 import com.guimor.tennisumpire.domain.model.match.TeamSide
 import com.guimor.tennisumpire.testing.builders.PlayerBuilder
-import com.guimor.tennisumpire.testing.builders.RuleBuilder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -84,12 +83,6 @@ class ResultFormLogicTest {
             listOf(ResultPlayerSlot.PLAYER_3, ResultPlayerSlot.PLAYER_4),
             groups[1].slots,
         )
-    }
-
-    @Test
-    fun `manual winner is required only when no rule is selected`() {
-        assertTrue(EditOrNewResultUiState(ruleId = null).isManualWinnerRequired())
-        assertFalse(EditOrNewResultUiState(ruleId = 1).isManualWinnerRequired())
     }
 
     @Test
@@ -189,14 +182,4 @@ class ResultFormLogicTest {
         )
     }
 
-    @Test
-    fun `rule search filters active rules locally and ignores case and accents`() {
-        val first = RuleBuilder().withUid(1).withName("First to three").build()
-        val second = RuleBuilder().withUid(2).withName("Regla rápida").build()
-        val rules = listOf(first, second)
-
-        assertEquals(rules, filterRulesByQuery(rules, ""))
-        assertEquals(listOf(first), filterRulesByQuery(rules, "THREE"))
-        assertEquals(listOf(second), filterRulesByQuery(rules, "rapida"))
-    }
 }

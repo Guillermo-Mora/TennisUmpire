@@ -1,10 +1,8 @@
 package com.guimor.tennisumpire.feature.results.form
 
 import com.guimor.tennisumpire.data.local.player.Player
-import com.guimor.tennisumpire.data.local.rule.Rule
 import com.guimor.tennisumpire.domain.model.match.MatchType
 import com.guimor.tennisumpire.domain.model.match.TeamSide
-import com.guimor.tennisumpire.domain.search.SearchText
 
 /**
  * Placement of a form player slot in the persisted match participants.
@@ -87,8 +85,6 @@ fun EditOrNewResultUiState.selectedPlayerName(slot: ResultPlayerSlot): String? =
         ?.displayName
         ?.takeIf { name -> name.isNotBlank() }
 
-fun EditOrNewResultUiState.isManualWinnerRequired(): Boolean = ruleId == null
-
 fun EditOrNewResultUiState.playerSlotDisplayName(
     slot: ResultPlayerSlot,
     fallbackLabel: String,
@@ -104,9 +100,6 @@ fun EditOrNewResultUiState.excludedPlayerIds(
     .filter { (slot, _) -> slot != forSlot }
     .mapNotNull { (_, selection) -> selection.playerUid }
     .toSet()
-
-fun filterRulesByQuery(rules: List<Rule>, query: String): List<Rule> =
-    rules.filter { rule -> SearchText.matches(query = query, target = rule.name) }
 
 fun EditOrNewResultUiState.withMatchType(
     value: MatchType,

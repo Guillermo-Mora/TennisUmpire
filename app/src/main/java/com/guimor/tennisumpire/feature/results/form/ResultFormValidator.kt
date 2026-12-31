@@ -1,6 +1,7 @@
 package com.guimor.tennisumpire.feature.results.form
 
-import com.guimor.tennisumpire.domain.model.match.TeamSide
+import com.guimor.tennisumpire.R
+import com.guimor.tennisumpire.domain.uimessage.UiText
 import com.guimor.tennisumpire.ui.form.FormFieldDataType
 import com.guimor.tennisumpire.ui.form.ViewModelHelper
 import java.time.LocalDate
@@ -13,18 +14,8 @@ object ResultFormValidator {
         required = true,
     )
 
-    /**
-     * The manual winner is only required when no rule is selected. With a rule the winner will
-     * come from the result score in a future change.
-     */
-    fun validateWinnerSide(
-        formFieldData: FormFieldDataType<TeamSide>,
-        ruleId: Int?,
-    ): FormFieldDataType<TeamSide>? {
-        if (ruleId != null) return null
-        return ViewModelHelper.validateField(
-            formFieldData = formFieldData,
-            required = true,
-        )
+    fun validateScore(sets: List<ResultSetEntry>): UiText? {
+        val isValid = sets.isNotEmpty() && sets.all { entry -> entry.isComplete() }
+        return if (isValid) null else UiText(R.string.result_score_validation_error)
     }
 }

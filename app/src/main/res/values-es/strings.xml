@@ -520,11 +520,22 @@
     <string name="result_team_two">Equipo 2</string>
     <string name="result_player_slot">Jugador %1$d</string>
     <string name="result_team_pair">%1$s / %2$s</string>
-    <string name="result_rule">Regla</string>
-    <string name="result_winner">Ganador</string>
-    <string name="result_winner_from_result">El ganador se obtiene del resultado. Solo se podrá guardar cuando exista la sección de resultado.</string>
+    <string name="result_score">Puntuación</string>
+    <string name="result_add_set">Añadir set</string>
+    <string name="result_remove_last_set">Quitar último set</string>
+    <string name="result_add_set_dialog_body">Elige el tipo de set que quieres añadir</string>
+    <string name="result_set_type_games">Set de juegos</string>
+    <string name="result_set_type_games_example">p. ej. 6-4</string>
+    <string name="result_set_type_tiebreak">Set de tie-break</string>
+    <string name="result_set_type_tiebreak_example">p. ej. 11-9</string>
+    <string name="result_set_tiebreak_badge" translatable="false">TB</string>
+    <string name="result_score_validation_error">Añade al menos un set completo</string>
+    <string name="result_match_draw">Empate</string>
+    <string name="content_description_tiebreak_set">Set de tie-break</string>
+    <string name="content_description_set_winner">Set ganado por %1$s</string>
+    <string name="content_description_match_winner">Ganador del partido: %1$s</string>
+    <string name="content_description_match_draw">Empate en el partido</string>
     <string name="result_player_search_placeholder">Buscar jugadores...</string>
-    <string name="result_rule_search_placeholder">Buscar reglas...</string>
     <string name="result_selector_clear">Borrar</string>
     <string name="retry">Reintentar</string>
     //Matches and results placeholders

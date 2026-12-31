@@ -4,5 +4,5 @@ import com.guimor.tennisumpire.ui.form.RequestableFieldIDs
 
 enum class EditOrNewResultRequestableFieldIDs : RequestableFieldIDs {
     PLAYED_ON,
-    WINNER_SIDE,
+    SCORE,
 }

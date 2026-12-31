@@ -1,6 +1,6 @@
 package com.guimor.tennisumpire.feature.results.form
 
-import com.guimor.tennisumpire.domain.model.match.TeamSide
+import com.guimor.tennisumpire.R
 import com.guimor.tennisumpire.domain.validation.ValidationError
 import com.guimor.tennisumpire.ui.form.FormFieldDataType
 import org.junit.Assert.assertEquals
@@ -26,30 +26,41 @@ class ResultFormValidatorTest {
     }
 
     @Test
-    fun `winner is required when no rule is selected`() {
-        val result = ResultFormValidator.validateWinnerSide(
-            formFieldData = FormFieldDataType(),
-            ruleId = null,
-        )
+    fun `no sets fails score validation`() {
+        val result = ResultFormValidator.validateScore(emptyList())
 
-        assertEquals(ValidationError.IS_REQUIRED, result?.error)
+        assertEquals(R.string.result_score_validation_error, result?.resourceId)
     }
 
     @Test
-    fun `winner is valid when selected`() {
-        val result = ResultFormValidator.validateWinnerSide(
-            formFieldData = FormFieldDataType(value = TeamSide.TEAM_ONE),
-            ruleId = null,
+    fun `a set missing either score fails score validation`() {
+        val missingTeamTwo = ResultFormValidator.validateScore(
+            listOf(ResultSetEntry(teamOne = "6", teamTwo = ""))
+        )
+        val missingTeamOne = ResultFormValidator.validateScore(
+            listOf(ResultSetEntry(teamOne = "", teamTwo = "4"))
+        )
+
+        assertEquals(R.string.result_score_validation_error, missingTeamTwo?.resourceId)
+        assertEquals(R.string.result_score_validation_error, missingTeamOne?.resourceId)
+    }
+
+    @Test
+    fun `equal scores are valid`() {
+        val result = ResultFormValidator.validateScore(
+            listOf(ResultSetEntry(teamOne = "6", teamTwo = "6"))
         )
 
         assertNull(result)
     }
 
     @Test
-    fun `winner is not required when a rule is selected`() {
-        val result = ResultFormValidator.validateWinnerSide(
-            formFieldData = FormFieldDataType(),
-            ruleId = 3,
+    fun `complete scores across games and tiebreak sets are valid`() {
+        val result = ResultFormValidator.validateScore(
+            listOf(
+                ResultSetEntry(type = ResultSetType.GAMES, teamOne = "6", teamTwo = "4"),
+                ResultSetEntry(type = ResultSetType.TIEBREAK, teamOne = "10", teamTwo = "8"),
+            )
         )
 
         assertNull(result)
