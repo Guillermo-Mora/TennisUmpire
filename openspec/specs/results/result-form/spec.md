@@ -9,13 +9,13 @@ selections, score entry, validation, winner derivation, and save eligibility.
 
 ### Requirement: Form opens with creation defaults
 The result form SHALL default to a singles match, today's date, no surface, no duration, no
-selected players, and no selected rule.
+selected players, and no score sets.
 
 #### Scenario: Open a new result
 - **WHEN** the user opens the result creation form
 - **THEN** match type is singles
 - **AND** the date field shows the current date
-- **AND** surface, duration, all player slots, and rule are unselected
+- **AND** surface, duration, all player slots, and the score section are empty
 
 #### Scenario: Match type options
 - **WHEN** the user selects the match type
@@ -117,59 +117,9 @@ reveal the date field without storing anything.
 - **THEN** the date field shows a required error
 - **AND** no result is stored
 
-### Requirement: Rule is optional and searchable
-The form SHALL offer the active rules through a read-only field that opens a modal bottom sheet
-for single selection, and SHALL allow leaving the rule unselected. The sheet SHALL contain an
-auto-focused search field in its header and a lazy list of matching active rules below it. The
-field SHALL NOT show a trailing chevron. The sheet SHALL NOT include a `None` option. The sheet
-SHALL expose a clear action that removes the selected rule and closes the sheet. The rule
-options SHALL reflect changes to the stored active rules.
-
-#### Scenario: Leave rule unselected
-- **WHEN** the user does not choose a rule
-- **THEN** the result is stored without a rule reference
-
-#### Scenario: Search and select a rule
-- **WHEN** the user searches for a rule and selects it
-- **THEN** the selected rule is shown in the form
-- **AND** the sheet closes and the search query is reset
-
-#### Scenario: Clear a selected rule
-- **WHEN** the user opens the rule sheet with a selected rule and activates the clear action
-- **THEN** the rule becomes unselected and the sheet closes
-
-#### Scenario: Active rules change
-- **WHEN** an active rule is added or removed while the form is open
-- **THEN** the searchable rule options update to match the active rules
-
-### Requirement: Winner is manual only without a rule
-When no rule is selected, the form SHALL require choosing the winner between team one and team
-two and SHALL display a required indicator for that choice. When a rule is selected, the manual
-winner selector SHALL NOT be used because the winner will be derived from the result score, and
-saving SHALL be unavailable until that result section exists.
-
-#### Scenario: Manual winner shows required state
-- **WHEN** no rule is selected
-- **THEN** the winner control displays the required indicator with the same style and placement as the Date field
-
-#### Scenario: Manual winner required without a rule
-- **WHEN** no rule is selected and the user attempts to save without choosing a winner
-- **THEN** validation fails, the winner control reports an error, and no result is stored
-
-#### Scenario: Save a completed result without a rule
-- **WHEN** no rule is selected and the user chooses a winner and saves
-- **THEN** a completed result is stored with the chosen winner, selected participants, date,
-  type, optional surface, and optional duration
-
-#### Scenario: Rule selected blocks saving
-- **WHEN** the user selects a rule
-- **THEN** the manual winner selector and its required indicator are replaced by guidance that the winner comes from the result
-- **AND** saving is disabled
-- **AND** the selected rule is not persisted by this form yet
-
 ### Requirement: Form supports creation and edit-ready state
 The form SHALL initialize with defaults for creation and SHALL be able to initialize from an
-existing match for editing. Only creation is connected to navigation in this change. Modified
+existing match for editing. Edited matches SHALL retain their stored rule reference. Modified
 forms SHALL ask for confirmation before leaving.
 
 #### Scenario: Back with unsaved changes
@@ -182,15 +132,11 @@ forms SHALL ask for confirmation before leaving.
 
 #### Scenario: Edit mode loads existing values
 - **WHEN** the form is initialized for an existing match
-- **THEN** its editable fields and participants are populated from that match
+- **THEN** its editable fields, participants, and score sets are populated from that match
 
-### Requirement: Winner choices truncate long names
-Each manual winner choice SHALL display its player or team label on a single line and SHALL
-truncate overflow with an ellipsis so the choice remains within the available width.
-
-#### Scenario: Long winner name
-- **WHEN** a player or team name does not fit in a winner choice
-- **THEN** the label is truncated with an ellipsis instead of expanding or overflowing the control
+#### Scenario: Edit mode preserves the stored rule reference
+- **WHEN** an existing match with a stored rule reference is edited and saved
+- **THEN** the stored rule reference remains unchanged
 
 ### Requirement: Creation action is labeled Add result
 The result creation form SHALL label its save action `Add result` instead of `Create result`.
@@ -201,21 +147,22 @@ Edit mode SHALL retain its existing save-changes label.
 - **THEN** the save action reads Add result in English and its localized equivalent in Spanish
 
 ### Requirement: Result form fields align to the content edge
-The surface label, duration pill, and rule field SHALL align to the same left content edge as the
-other form sections. The rule field SHALL NOT show a leading icon or reserve space for one.
+The surface label and duration pill SHALL align to the same left content edge as the other form
+sections.
 
 #### Scenario: Field alignment
 - **WHEN** the result form is displayed
-- **THEN** the surface label, duration pill, and rule field start at the form content edge without extra horizontal indentation
+- **THEN** the surface label and duration pill start at the form content edge without extra
+  horizontal indentation
 
 ### Requirement: Players section is visually separated
 The Players section SHALL be preceded and followed by a horizontal divider that spans the full
-screen width, and SHALL show its title with the same emphasized color treatment used by rule
-section headers.
+screen width, and SHALL show its title with the emphasized section-header color treatment.
 
 #### Scenario: Players section boundaries
 - **WHEN** the Players section is displayed
-- **THEN** a horizontal divider appears above it and another appears below it, spanning from the left edge to the right edge of the screen
+- **THEN** a horizontal divider appears above it and another appears below it, spanning from the
+  left edge to the right edge of the screen
 - **AND** its title uses the colored section-header treatment
 
 ### Requirement: Duration control aligns left
@@ -224,3 +171,218 @@ The duration pill SHALL align to the left edge of the form content instead of be
 #### Scenario: Duration alignment
 - **WHEN** the duration field is displayed
 - **THEN** the duration pill is positioned at the left of its field area
+
+### Requirement: Score section follows Players
+The result form SHALL show a score section after the Players section. The section SHALL show
+team one in the top score row and team two in the bottom score row, sharing ordered set columns.
+Set columns SHALL scroll horizontally when needed while the team labels stay visible.
+
+#### Scenario: Score section placement
+- **WHEN** the result form is displayed
+- **THEN** the score section appears after the Players section
+
+#### Scenario: Team rows align to set columns
+- **WHEN** the score section has sets
+- **THEN** team one scores occupy the top row and team two scores occupy the bottom row of the
+  same ordered set columns
+
+#### Scenario: Many sets scroll horizontally
+- **WHEN** the set columns exceed the available width
+- **THEN** the set columns scroll horizontally while the team labels remain visible
+
+### Requirement: Score rows show shortened team labels
+Team rows SHALL label selected players with the first-name initial and last name (for example
+`G. Mora`), with doubles pairs separated by `/`. Unselected slots SHALL keep their existing
+Player slot labels. Labels SHALL remain within the label area by wrapping or truncating.
+
+#### Scenario: Singles abbreviation
+- **WHEN** Guillermo Mora is selected as team one's player
+- **THEN** the team one score label reads `G. Mora`
+
+#### Scenario: Doubles abbreviation
+- **WHEN** Guillermo Mora and Marcos Hernández are selected as team one's pair
+- **THEN** the team one score label reads `G. Mora / M. Hernández`
+
+#### Scenario: Unselected team label
+- **WHEN** a team's player slots are unselected
+- **THEN** its score label uses the existing default Player slot labels
+
+### Requirement: Sets start empty and are added by type
+The score section SHALL start with no sets and an `Add set` action. Activating it SHALL offer a
+games set or a tiebreak set; choosing one SHALL append an empty set column. Up to 9 sets SHALL be
+allowed; adding SHALL be disabled at 9. Only the last set SHALL be removable, and a set's type
+SHALL NOT be changeable after it is added.
+
+#### Scenario: Add a games set
+- **WHEN** the user chooses a games set from the `Add set` action
+- **THEN** an empty games set column is appended at the end
+
+#### Scenario: Add a tiebreak set
+- **WHEN** the user chooses a tiebreak set from the `Add set` action
+- **THEN** an empty tiebreak set column is appended at the end
+
+#### Scenario: Add disabled at nine sets
+- **WHEN** the score section has 9 sets
+- **THEN** the `Add set` action is disabled
+
+#### Scenario: Remove the last set
+- **WHEN** the user removes the last set
+- **THEN** only the final set column is removed
+
+#### Scenario: Removing the only set restores the empty state
+- **WHEN** the score section has one set and the user removes it
+- **THEN** the score section returns to the empty state with `Add set`
+
+#### Scenario: Set type cannot be changed
+- **WHEN** a set column already exists
+- **THEN** the form offers no control to change its type
+
+### Requirement: Only tiebreak sets carry a type badge
+Games set columns SHALL show no set number or type label. Tiebreak set columns SHALL show a `TB`
+badge above the column.
+
+#### Scenario: Games set header
+- **WHEN** a games set column is displayed
+- **THEN** its header shows no set number or type label
+
+#### Scenario: Tiebreak set header
+- **WHEN** a tiebreak set column is displayed
+- **THEN** its header shows a `TB` badge
+
+### Requirement: Score cells accept numeric input
+Each score cell SHALL be an editable field accepting only digits, at most two characters long,
+and focusing it SHALL open a numeric keyboard. Empty cells SHALL be allowed while editing.
+
+#### Scenario: Numeric keyboard
+- **WHEN** the user focuses a score cell
+- **THEN** a numeric keyboard is requested
+
+#### Scenario: Non-digit input is rejected
+- **WHEN** the user enters a non-digit character into a score cell
+- **THEN** the character is not accepted
+
+#### Scenario: Input is limited to two digits
+- **WHEN** the user enters more than two digits into a score cell
+- **THEN** only the first two digits are kept
+
+#### Scenario: Empty cell
+- **WHEN** a score cell has not been filled
+- **THEN** it remains empty without error while editing
+
+### Requirement: Set and match winners come from scores
+A set SHALL have a winner when both scores are filled and unequal; the higher score wins and
+equal scores make the set a draw with no winner. When all existing sets are complete, the match
+winner SHALL be the team with more set wins; equal set wins SHALL be a match draw. A tiebreak set
+counts as one set. If any existing set is incomplete, no match winner SHALL be shown.
+
+#### Scenario: Higher score wins a set
+- **WHEN** a set has scores 6 and 4
+- **THEN** the team with 6 wins that set
+
+#### Scenario: Equal scores draw a set
+- **WHEN** a set has equal scores for both teams
+- **THEN** that set has no winner
+
+#### Scenario: Tiebreak set counts as a set
+- **WHEN** a completed match includes a tiebreak set won by a team
+- **THEN** that set counts toward the team's set wins
+
+#### Scenario: Equal sets won draw the match
+- **WHEN** all sets are complete and both teams have won the same number of sets
+- **THEN** the match is a draw
+
+#### Scenario: A drawn set does not award a win
+- **WHEN** a completed match has sets 6-4 and 6-6
+- **THEN** team one wins the match with one set win to zero
+
+#### Scenario: Incomplete set hides the match winner
+- **WHEN** any existing set is missing a score
+- **THEN** the form shows no match winner
+
+### Requirement: Score winners are highlighted visually
+The winning cell of a decided set SHALL have a distinct filled background while losing and drawn
+cells keep the base background; all score cells SHALL keep the same border color. When a match
+winner exists, that team's label SHALL be emphasized with a container and a non-color cue; a
+draw SHALL show a draw label without highlighting either team. Highlight changes SHALL not block
+input.
+
+#### Scenario: Winning set cell is filled
+- **WHEN** a set has a winner
+- **THEN** only the winning team's cell uses the winning background
+
+#### Scenario: Drawn set has no highlighted cell
+- **WHEN** a set has equal scores
+- **THEN** neither cell uses the winning background
+
+#### Scenario: Match winner label is emphasized
+- **WHEN** the match has a winner
+- **THEN** that team's label shows the emphasized container and non-color indicator
+
+#### Scenario: Draw shows no highlighted team
+- **WHEN** the match is a draw
+- **THEN** a draw label is shown and neither team label is emphasized
+
+### Requirement: Score validation gates saving
+Saving SHALL require at least one set and both scores filled in every existing set. Equal scores
+SHALL be valid. When score validation fails, the form SHALL report an error, reveal the score
+section, and store nothing; date validation SHALL still apply.
+
+#### Scenario: Save with no sets fails
+- **WHEN** the user attempts to save with no sets
+- **THEN** score validation fails, the score section is revealed, and no result is stored
+
+#### Scenario: Save with an incomplete set fails
+- **WHEN** the user attempts to save while any set is missing a score
+- **THEN** score validation fails, the score section is revealed, and no result is stored
+
+#### Scenario: Equal set scores are valid
+- **WHEN** every set has both scores filled, including equal scores
+- **THEN** score validation passes
+
+#### Scenario: Missing date still blocks saving
+- **WHEN** the date is missing and the score is valid
+- **THEN** date validation fails and no result is stored
+
+### Requirement: Saving stores score set types and order
+Saved sets SHALL be numbered by their column order. Games sets SHALL store both teams' game
+scores with tiebreak points unset; tiebreak sets SHALL store both teams' tiebreak points with
+game scores unset. Normal sets SHALL NOT record detailed tiebreak points. Editing SHALL load
+stored games sets and tiebreak sets as their corresponding column types.
+
+#### Scenario: Save games sets
+- **WHEN** the user saves games sets 6-4 and 5-7
+- **THEN** sets 1 and 2 store those game scores with no tiebreak points
+
+#### Scenario: Save tiebreak set
+- **WHEN** the user saves a tiebreak set 10-8
+- **THEN** the set stores tiebreak points 10-8 with game scores unset
+
+#### Scenario: Normal set does not record tiebreak points
+- **WHEN** the user enters 7-6 in a games set and saves
+- **THEN** the set stores game scores 7-6 with tiebreak points unset
+
+#### Scenario: Edit loads stored set types
+- **WHEN** the form loads a match with a games set and a tiebreak set
+- **THEN** the games set appears as a games column and the tiebreak set appears with a `TB` badge
+
+### Requirement: Saving derives the winner and preserves rule references
+When validation passes, saving SHALL store the match as `COMPLETED` with the derived winner, or
+with no winner for a draw. New results SHALL be stored without a rule reference; editing an
+existing match SHALL preserve its stored rule reference. Saving SHALL NOT require selecting a
+rule or a manual winner.
+
+#### Scenario: Save a won result
+- **WHEN** a valid score is saved and a team has more set wins
+- **THEN** the match is stored as `COMPLETED` with that team as winner
+
+#### Scenario: Save a drawn result
+- **WHEN** a valid score is saved with equal set wins
+- **THEN** the match is stored as `COMPLETED` with no winner
+
+#### Scenario: New result has no rule reference
+- **WHEN** a new result is saved
+- **THEN** its rule reference is unset
+
+#### Scenario: Editing preserves a stored rule reference
+- **WHEN** a match with a stored rule reference is edited and saved
+- **THEN** its rule reference is unchanged
