@@ -26,14 +26,23 @@ class ResultFormValidatorTest {
     }
 
     @Test
-    fun `no sets fails score validation`() {
+    fun `no sets fails score validation with the empty sets message`() {
         val result = ResultFormValidator.validateScore(emptyList())
 
-        assertEquals(R.string.result_score_validation_error, result?.resourceId)
+        assertEquals(R.string.result_score_validation_error_empty, result?.resourceId)
     }
 
     @Test
-    fun `a set missing either score fails score validation`() {
+    fun `an empty set fails score validation with the incomplete sets message`() {
+        val result = ResultFormValidator.validateScore(
+            listOf(ResultSetEntry(teamOne = "", teamTwo = ""))
+        )
+
+        assertEquals(R.string.result_score_validation_error_incomplete, result?.resourceId)
+    }
+
+    @Test
+    fun `a set missing either score fails score validation with the incomplete sets message`() {
         val missingTeamTwo = ResultFormValidator.validateScore(
             listOf(ResultSetEntry(teamOne = "6", teamTwo = ""))
         )
@@ -41,8 +50,26 @@ class ResultFormValidatorTest {
             listOf(ResultSetEntry(teamOne = "", teamTwo = "4"))
         )
 
-        assertEquals(R.string.result_score_validation_error, missingTeamTwo?.resourceId)
-        assertEquals(R.string.result_score_validation_error, missingTeamOne?.resourceId)
+        assertEquals(
+            R.string.result_score_validation_error_incomplete,
+            missingTeamTwo?.resourceId,
+        )
+        assertEquals(
+            R.string.result_score_validation_error_incomplete,
+            missingTeamOne?.resourceId,
+        )
+    }
+
+    @Test
+    fun `mixed complete and incomplete sets fail score validation with the incomplete sets message`() {
+        val result = ResultFormValidator.validateScore(
+            listOf(
+                ResultSetEntry(type = ResultSetType.GAMES, teamOne = "6", teamTwo = "4"),
+                ResultSetEntry(type = ResultSetType.GAMES, teamOne = "6", teamTwo = ""),
+            )
+        )
+
+        assertEquals(R.string.result_score_validation_error_incomplete, result?.resourceId)
     }
 
     @Test

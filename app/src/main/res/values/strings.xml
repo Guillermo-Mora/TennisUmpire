@@ -531,7 +531,8 @@
     <string name="result_set_type_tiebreak">Tiebreak set</string>
     <string name="result_set_type_tiebreak_example">e.g. 11-9</string>
     <string name="result_set_tiebreak_badge" translatable="false">TB</string>
-    <string name="result_score_validation_error">Add at least one complete set</string>
+    <string name="result_score_validation_error_empty">Add at least one set</string>
+    <string name="result_score_validation_error_incomplete">Fill in both scores for every set</string>
     <string name="result_match_draw">Draw</string>
     <string name="content_description_tiebreak_set">Tiebreak set</string>
     <string name="content_description_set_winner">Set won by %1$s</string>

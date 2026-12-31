@@ -208,7 +208,7 @@ class EditOrNewResultViewModelTest {
             viewModel.onEvent(ResultFormEvent.AddSet(ResultSetType.GAMES))
             viewModel.onEvent(ResultFormEvent.OnSave)
             assertEquals(
-                R.string.result_score_validation_error,
+                R.string.result_score_validation_error_incomplete,
                 viewModel.uiState.value.scoreError?.resourceId,
             )
 
@@ -298,7 +298,7 @@ class EditOrNewResultViewModelTest {
             val state = viewModel.uiState.value
             assertEquals(EditOrNewResultRequestableFieldIDs.SCORE, state.firstInvalidField)
             assertEquals(
-                R.string.result_score_validation_error,
+                R.string.result_score_validation_error_empty,
                 state.scoreError?.resourceId,
             )
             assertEquals(1, state.saveAttempt)
@@ -323,7 +323,7 @@ class EditOrNewResultViewModelTest {
             val state = viewModel.uiState.value
             assertEquals(EditOrNewResultRequestableFieldIDs.SCORE, state.firstInvalidField)
             assertEquals(
-                R.string.result_score_validation_error,
+                R.string.result_score_validation_error_incomplete,
                 state.scoreError?.resourceId,
             )
             assertTrue(matchRepository.matches.isEmpty())
@@ -497,7 +497,7 @@ class EditOrNewResultViewModelTest {
             assertEquals(EditOrNewResultRequestableFieldIDs.PLAYED_ON, state.firstInvalidField)
             assertEquals(ValidationError.IS_REQUIRED, state.playedOn.error)
             assertEquals(
-                R.string.result_score_validation_error,
+                R.string.result_score_validation_error_empty,
                 state.scoreError?.resourceId,
             )
             assertTrue(matchRepository.matches.isEmpty())

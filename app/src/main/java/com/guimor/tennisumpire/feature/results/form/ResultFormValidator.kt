@@ -14,8 +14,10 @@ object ResultFormValidator {
         required = true,
     )
 
-    fun validateScore(sets: List<ResultSetEntry>): UiText? {
-        val isValid = sets.isNotEmpty() && sets.all { entry -> entry.isComplete() }
-        return if (isValid) null else UiText(R.string.result_score_validation_error)
+    fun validateScore(sets: List<ResultSetEntry>): UiText? = when {
+        sets.isEmpty() -> UiText(R.string.result_score_validation_error_empty)
+        sets.any { entry -> !entry.isComplete() } ->
+            UiText(R.string.result_score_validation_error_incomplete)
+        else -> null
     }
 }
