@@ -2,9 +2,8 @@
 
 ## Purpose
 
-Defines the creation and edit-ready result form: its fields, defaults, player and rule pickers,
-optional selections, winner rules, validation, and save eligibility before the score/result
-section exists.
+Defines the creation and edit-ready result form: its fields, defaults, player picker, optional
+selections, score entry, validation, winner derivation, and save eligibility.
 
 ## Requirements
 
