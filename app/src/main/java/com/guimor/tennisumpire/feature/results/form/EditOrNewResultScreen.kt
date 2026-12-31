@@ -1,5 +1,6 @@
 package com.guimor.tennisumpire.feature.results.form
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -72,6 +73,7 @@ fun EditOrNewResultScreen(
     val focusManager = LocalFocusManager.current
     var openPlayerSlot by remember { mutableStateOf<ResultPlayerSlot?>(null) }
     var showAddSetDialog by rememberSaveable { mutableStateOf(false) }
+    var focusNewSet by remember { mutableStateOf(false) }
     val saveButtonLabel = stringResource(
         if (uiState.isEditing) R.string.save_changes else R.string.result_create
     )
@@ -235,6 +237,7 @@ fun EditOrNewResultScreen(
                     onAddSetClick = { showAddSetDialog = true },
                     onDismissAddSetDialog = { showAddSetDialog = false },
                     onAddSet = { type ->
+                        focusNewSet = true
                         onEvent(ResultFormEvent.AddSet(type))
                     },
                     onRemoveLastSet = {
@@ -243,7 +246,13 @@ fun EditOrNewResultScreen(
                     onScoreChanged = { setIndex, side, value ->
                         onEvent(ResultFormEvent.SetScoreChanged(setIndex, side, value))
                     },
+                    focusNewSet = focusNewSet,
+                    onNewSetFocused = { focusNewSet = false },
                 )
+                DefaultSpacer()
+            }
+            HorizontalDivider(modifier = Modifier.fillMaxWidth())
+            ResultFormSection {
                 BigSpacer()
                 Button(
                     onClick = { onEvent(ResultFormEvent.OnSave) },
@@ -274,6 +283,7 @@ private fun ResultFormSection(
             .padding(horizontal = 16.dp)
             .widthIn(max = 560.dp)
             .fillMaxWidth()
+            .animateContentSize()
             .then(modifier),
         horizontalAlignment = Alignment.CenterHorizontally,
         content = content,

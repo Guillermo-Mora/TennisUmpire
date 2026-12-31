@@ -35,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -92,6 +93,8 @@ fun ResultScoreSection(
     onAddSet: (ResultSetType) -> Unit,
     onRemoveLastSet: () -> Unit,
     onScoreChanged: (setIndex: Int, side: TeamSide, value: String) -> Unit,
+    focusNewSet: Boolean,
+    onNewSetFocused: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val outcome = resultMatchOutcome(sets)
@@ -140,6 +143,8 @@ fun ResultScoreSection(
                     teamOneLabel = teamOneLabel,
                     teamTwoLabel = teamTwoLabel,
                     onScoreChanged = onScoreChanged,
+                    focusNewSet = focusNewSet,
+                    onNewSetFocused = onNewSetFocused,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -274,6 +279,8 @@ private fun ScoreGrid(
     teamOneLabel: String,
     teamTwoLabel: String,
     onScoreChanged: (setIndex: Int, side: TeamSide, value: String) -> Unit,
+    focusNewSet: Boolean,
+    onNewSetFocused: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusRequesters = remember(sets.size) {
@@ -282,6 +289,14 @@ private fun ScoreGrid(
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val lastCellIndex = sets.size * CELLS_PER_SET - 1
+
+    LaunchedEffect(sets.size, focusNewSet) {
+        if (focusNewSet && sets.isNotEmpty()) {
+            focusRequesters[(sets.size - 1) * CELLS_PER_SET].requestFocus()
+            keyboardController?.show()
+            onNewSetFocused()
+        }
+    }
 
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
