@@ -17,18 +17,24 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.guimor.tennisumpire.R
-import com.guimor.tennisumpire.feature.settings.components.PreferencesForm
+import com.guimor.tennisumpire.feature.settings.components.SettingsSectionSurface
+import com.guimor.tennisumpire.ui.designsystem.DefaultSpacer
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
-import com.guimor.tennisumpire.ui.designsystem.OperationSnackBarHost
 import com.guimor.tennisumpire.ui.designsystem.MainTopAppBar
 import com.guimor.tennisumpire.ui.designsystem.NavigateBackIconButton
+import com.guimor.tennisumpire.ui.designsystem.OperationSnackBarHost
+import com.guimor.tennisumpire.ui.designsystem.SmallSpacer
+import com.guimor.tennisumpire.ui.icons.infoIcon
+import com.guimor.tennisumpire.ui.icons.paletteIcon
+import com.guimor.tennisumpire.ui.icons.straightenIcon
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    uiState: SettingsUiState,
-    onEvent: (SettingsEvent) -> Unit,
     onNavigateBack: () -> Unit,
+    onNavigateToUserInterface: () -> Unit,
+    onNavigateToUnits: () -> Unit,
+    onNavigateToAbout: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior
 ) {
     val snackBarHostState = LocalSnackbarHostState.current
@@ -58,9 +64,26 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            PreferencesForm(
-                uiState = uiState.preferences,
-                onEvent = onEvent
+            DefaultSpacer()
+            SettingsSectionSurface(
+                icon = paletteIcon,
+                title = stringResource(R.string.settings_user_interface_title),
+                subtitle = stringResource(R.string.settings_user_interface_subtitle),
+                onClick = onNavigateToUserInterface,
+            )
+            SmallSpacer()
+            SettingsSectionSurface(
+                icon = straightenIcon,
+                title = stringResource(R.string.settings_units_title),
+                subtitle = stringResource(R.string.settings_units_subtitle),
+                onClick = onNavigateToUnits,
+            )
+            SmallSpacer()
+            SettingsSectionSurface(
+                icon = infoIcon,
+                title = stringResource(R.string.settings_about_title),
+                subtitle = stringResource(R.string.settings_about_subtitle),
+                onClick = onNavigateToAbout,
             )
         }
     }

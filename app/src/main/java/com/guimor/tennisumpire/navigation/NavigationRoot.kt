@@ -30,7 +30,10 @@ import com.guimor.tennisumpire.feature.results.form.EditOrNewResultRoot
 import com.guimor.tennisumpire.feature.onboarding.OnboardingRoot
 import com.guimor.tennisumpire.feature.players.profile.PlayerProfileRoot
 import com.guimor.tennisumpire.feature.rules.details.RuleDetailsRoot
+import com.guimor.tennisumpire.feature.settings.SettingsAboutScreen
 import com.guimor.tennisumpire.feature.settings.SettingsRoot
+import com.guimor.tennisumpire.feature.settings.SettingsUnitsRoot
+import com.guimor.tennisumpire.feature.settings.SettingsUserInterfaceRoot
 import com.guimor.tennisumpire.ui.message.UiMessageAction
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collect
@@ -130,6 +133,30 @@ fun NavigationRoot(
         }
         entry<NavRoutesRoot.Settings> {
             SettingsRoot(
+                onNavigateBack = navigator::goBack,
+                onNavigateToUserInterface = {
+                    navigator.navigate(NavRoutesRoot.SettingsUserInterface)
+                },
+                onNavigateToUnits = {
+                    navigator.navigate(NavRoutesRoot.SettingsUnits)
+                },
+                onNavigateToAbout = {
+                    navigator.navigate(NavRoutesRoot.SettingsAbout)
+                },
+            )
+        }
+        entry<NavRoutesRoot.SettingsUserInterface> {
+            SettingsUserInterfaceRoot(
+                onNavigateBack = navigator::goBack,
+            )
+        }
+        entry<NavRoutesRoot.SettingsUnits> {
+            SettingsUnitsRoot(
+                onNavigateBack = navigator::goBack,
+            )
+        }
+        entry<NavRoutesRoot.SettingsAbout> {
+            SettingsAboutScreen(
                 onNavigateBack = navigator::goBack,
             )
         }

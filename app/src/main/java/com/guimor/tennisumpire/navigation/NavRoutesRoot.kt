@@ -17,6 +17,18 @@ sealed interface NavRoutesRoot {
         NavKey
 
     @Serializable
+    data object SettingsUserInterface :
+        NavKey
+
+    @Serializable
+    data object SettingsUnits :
+        NavKey
+
+    @Serializable
+    data object SettingsAbout :
+        NavKey
+
+    @Serializable
     data object NewMatch :
         NavKey
 

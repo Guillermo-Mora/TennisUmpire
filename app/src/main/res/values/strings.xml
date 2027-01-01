@@ -456,6 +456,21 @@
     <string name="onboarding_preferences_title">Set up your preferences</string>
     <string name="settings_language">Language</string>
     <string name="settings_theme">Theme</string>
+    <!-- Settings sections -->
+    <string name="settings_user_interface_title">User interface</string>
+    <string name="settings_user_interface_subtitle">Theme, Language</string>
+    <string name="settings_units_title">Units</string>
+    <string name="settings_units_subtitle">Height, Weight</string>
+    <string name="settings_about_title">About</string>
+    <string name="settings_about_subtitle">Version, developer, GitHub</string>
+    <!-- About -->
+    <string name="settings_about_version_label">Version</string>
+    <string name="settings_about_version_format">Version %1$s</string>
+    <string name="settings_about_developer_label">Developer</string>
+    <string name="settings_about_developer_name" translatable="false">Guillermo Mora Mortes</string>
+    <string name="settings_about_github_label">GitHub</string>
+    <string name="settings_about_github_url" translatable="false">https://github.com/Guillermo-Mora/TennisUmpire</string>
+    <string name="settings_about_open_link_error">Couldn\'t open the link</string>
     //Empty lists
     <string name="no_players_yet">No players yet</string>
     <string name="tap_to_add_player">Tap the + button to add a player</string>
