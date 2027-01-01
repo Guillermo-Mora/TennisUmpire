@@ -40,7 +40,6 @@ import com.guimor.tennisumpire.navigation.rememberNavigationState
 import com.guimor.tennisumpire.navigation.toEntries
 import com.guimor.tennisumpire.ui.designsystem.BaseNavigationBarItemData
 import com.guimor.tennisumpire.ui.designsystem.LocalSnackbarHostState
-import com.guimor.tennisumpire.ui.designsystem.MainTopAppBar
 import com.guimor.tennisumpire.ui.icons.assignmentFilledIcon
 import com.guimor.tennisumpire.ui.icons.assignmentIcon
 import com.guimor.tennisumpire.ui.icons.groupsFilledIcon
@@ -48,25 +47,6 @@ import com.guimor.tennisumpire.ui.icons.groupsIcon
 import com.guimor.tennisumpire.ui.icons.sports_tennisFilledIcon
 import com.guimor.tennisumpire.ui.icons.sports_tennisIcon
 
-/*
-Text("On app launch, you will appear in matches screen")
-Text("Inside here, you will be able to se matches ordered by date")
-Text("You will also be able to filter them by player")
-Text("You will also be able to delete matches")
-Text("You will also be able to create folders for storing matches in custom folders" +
-" Such as tournament x, or summer matches, etc")
-Text("You will also be able to add matches to favourites")
-Text("Inside each match, you can see all statistics (Do it like Sofascore)")
-Text("On the players tab, you can create new players, add name, style (" +
-"Backhand, weight, height, born date, profile picture, etc)")
-Text("On each player tab, you can see their matches and global stats")
-Text("When tapping on creating a new match, you will navigate to a different new window" +
-" where you select all details before starting it, such as best of x, etc")
-Text("For storing everything, I think I will use SQLDelight")
-Text("I will also add an option for exporting the data from the app database")
- */
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     onNavigateBack: () -> Unit,
